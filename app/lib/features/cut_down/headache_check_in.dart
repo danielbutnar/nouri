@@ -33,6 +33,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/current_date.dart';
 import '../../design/design.dart';
 import '../../router.dart';
+import '../chat_me/me_state.dart';
 import '../chat_me/safety_state.dart';
 import '../onboarding/profile_state.dart';
 import 'cut_down_copy.dart';
@@ -46,6 +47,15 @@ class HeadacheCheckIn extends ConsumerStatefulWidget {
 }
 
 enum _After { hold, back, keepGoing }
+
+/// The lithium questions, asked at every check-in whatever the answer.
+const _lithiumQuestions = {
+  RedFlag.lithiumConfusion,
+  RedFlag.lithiumUnsteady,
+  RedFlag.lithiumShaking,
+  RedFlag.lithiumShakingMild,
+  RedFlag.lithiumVomitingOrDiarrhoea,
+};
 
 class _HeadacheCheckInState extends ConsumerState<HeadacheCheckIn> {
   HeadacheAnswer? _answer;
@@ -211,7 +221,12 @@ class _HeadacheCheckInState extends ConsumerState<HeadacheCheckIn> {
 
   List<Widget> _askPage(CutDownAccess access) {
     final answer = _answer;
+    final settings = ref.watch(settingsProvider);
     return [
+      // The check-in is in English for now (its Romanian waits for a native
+      // speaker's review): in Romanian the person is told so, first.
+      if (settings.language == Language.romanian)
+        NouriNote(text: settings.address == Address.formal ? englishOnlyNoteRoFormal : englishOnlyNoteRoInformal),
       Wrap(
         spacing: NouriSpace.x8,
         runSpacing: NouriSpace.x8,
@@ -220,7 +235,18 @@ class _HeadacheCheckInState extends ConsumerState<HeadacheCheckIn> {
             NouriChoiceChip(
               label: headacheAnswerLabel(a),
               selected: answer == a,
-              onTap: () => setState(() => _answer = a),
+              onTap: () => setState(() {
+                _answer = a;
+                // "Fine" hides the headache questions, so their answers go
+                // too: a yes left from "a bit" never counts unseen. The
+                // lithium questions are asked at every check-in and stay.
+                if (a == HeadacheAnswer.fine) {
+                  _flags.removeWhere((flag, _) => !_lithiumQuestions.contains(flag));
+                  _painRelievers = null;
+                  _overAWeek = null;
+                  _birth = null;
+                }
+              }),
             ),
         ],
       ),
@@ -293,7 +319,13 @@ class _HeadacheCheckInState extends ConsumerState<HeadacheCheckIn> {
       ],
       _ when answer == HeadacheAnswer.fine => [Text(fineLine, style: NouriText.body), done],
       _ => [
-        Text(commonLine, style: NouriText.body),
+        // "Very bad or unusual" is never called "common", and hold is
+        // pre-selected (holdPreselected); a Nouri choice, C (browser review,
+        // 2026-12-17).
+        if (answer == HeadacheAnswer.veryBad)
+          const NouriNote(text: veryBadLine)
+        else
+          Text(commonLine, style: NouriText.body),
         Text(holdOfferLine, style: NouriText.bodyStrong),
         Wrap(
           spacing: NouriSpace.x8,

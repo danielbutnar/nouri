@@ -777,7 +777,7 @@ String headacheAnswerLabel(HeadacheAnswer answer) => switch (answer) {
 /// CG150 1.1.1 the same day, G1–G3). Romanian: [redFlagQuestionRo].
 String redFlagQuestion(RedFlag flag) => switch (flag) {
   RedFlag.thunderclap =>
-    'Did it start suddenly, and either reach its worst within about 5 minutes or is it extremely painful?',
+    'Did it start suddenly, and either reach its worst within about 5 minutes or become extremely painful?',
   RedFlag.feverStiffNeckOrRash =>
     'Do you have a very high temperature, a stiff neck, a rash, or does bright light bother '
         'your eyes?',
@@ -841,6 +841,25 @@ const commonLine =
     "That's common in the first couple of days. For most people it passes within a few days to a week; sometimes it "
     'takes up to about 9 days.';
 const holdOfferLine = 'Want to hold this step?';
+
+/// "Very bad or unusual" with no to every red flag, at level 0: never called
+/// "common" (the person has just called it unusual), and hold is pre-selected
+/// as for "hard". Added 2026-12-17 after the browser review, a tightening; no
+/// behaviour evidence exists either way (a Nouri choice, C).
+const veryBadLine =
+    'Thanks for telling Nouri. None of those signs is there, but a very bad or unusual headache is still worth a '
+    'talk with your GP.';
+
+/// Shown at the top of the check-in when the app is in Romanian: the
+/// check-in is still in English (its Romanian waits for a native speaker's
+/// review), so the person knows the safety questions are not hidden from
+/// them. Formal and informal, by the form of address. Added 2026-12-17 after
+/// the browser review.
+const englishOnlyNoteRoFormal =
+    'Întrebările de siguranță sunt deocamdată în engleză. Dacă nu sunteți sigur(ă) și vă simțiți foarte rău, '
+    'sunați la 112.';
+const englishOnlyNoteRoInformal =
+    'Întrebările de siguranță sunt deocamdată în engleză. Dacă nu ești sigur(ă) și te simți foarte rău, sună la 112.';
 const fineLine = 'Good. Keep going at your pace.';
 
 /// Romanian for the check-in questions (the cutting-down screens are in
@@ -850,7 +869,7 @@ const fineLine = 'Good. Keep going at your pace.';
 /// 2026-12-17 (G1–G3): native review pending.
 String redFlagQuestionRo(RedFlag flag) => switch (flag) {
   RedFlag.thunderclap =>
-    'A început brusc și fie a ajuns la maximum în aproximativ 5 minute, fie este extrem de dureroasă?',
+    'A început brusc și fie a ajuns la maximum în aproximativ 5 minute, fie a devenit extrem de dureroasă?',
   RedFlag.feverStiffNeckOrRash =>
     'Aveți febră foarte mare, gâtul înțepenit, o erupție pe piele, sau vă deranjează ochii lumina puternică?',
   RedFlag.fever => 'Aveți febră, sau aveți senzație de căldură și frisoane?',
@@ -866,7 +885,8 @@ String redFlagQuestionRo(RedFlag flag) => switch (flag) {
     'O declanșează tusea, strănutul, efortul sau sportul, ori e mai rea culcat sau în picioare?',
   RedFlag.worseDayByDay => 'Se înrăutățește de la o zi la alta?',
   RedFlag.newKind =>
-    'Este un fel nou de durere de cap pentru dumneavoastră, sau foarte diferită de durerile de cap obișnuite?',
+    'Este un fel nou de durere de cap pentru dumneavoastră, sau este foarte diferită de durerile de cap pe care le '
+        'aveți de obicei?',
   RedFlag.cancerOrWeakImmunity => 'Ați avut cancer sau aveți imunitatea slăbită?',
   RedFlag.painfulRedEye => 'Aveți un ochi roșu și dureros, sau ceva nou în neregulă cu ochii sau cu vederea?',
   RedFlag.vomiting => 'Aveți vărsături (vomitați)?',
@@ -1069,6 +1089,7 @@ const cutDownFixedStrings = [
   newMedicineLine,
   commonLine,
   holdOfferLine,
+  veryBadLine,
   limitNoNumberLine,
   sweetsDistanceIdea,
   fineLine,

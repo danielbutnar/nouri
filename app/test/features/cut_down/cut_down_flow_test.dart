@@ -14,6 +14,7 @@ import 'package:nouri/data/storage/records.dart';
 import 'package:nouri/data/storage/user_data_repository.dart';
 import 'package:nouri/design/design.dart';
 import 'package:nouri/features/chat_me/export/data_export.dart';
+import 'package:nouri/features/chat_me/me_state.dart';
 import 'package:nouri/features/chat_me/safety_state.dart';
 import 'package:nouri/features/cut_down/cut_down_card.dart';
 import 'package:nouri/features/cut_down/cut_down_copy.dart';
@@ -795,6 +796,49 @@ void main() {
       await answerAll(tester, yes: redFlagQuestion(RedFlag.newKind));
       expect(find.text(notUsualPatternLine), findsOneWidget);
       expect(find.text(commonLine), findsNothing);
+    });
+
+    // Browser review, 2026-12-17 (a Nouri choice, C; no behaviour evidence
+    // either way): "very bad or unusual" with every answer no is never
+    // called "common", and hold is pre-selected as for "hard".
+    testWidgets('very bad with every answer no on day 1: the GP line, no "common", hold pre-selected', (tester) async {
+      final app = await checkIn(tester, HeadacheAnswer.veryBad);
+      await answerAll(tester);
+      expect(find.text(veryBadLine), findsOneWidget);
+      expect(find.text(commonLine), findsNothing);
+      expect(find.text(holdOfferLine), findsOneWidget);
+      await tap(tester, find.text(doneLabel));
+      expect(app.read(cutDownProvider).goal!.offerFrom, addDays(today, 7));
+    });
+
+    testWidgets('a yes under "a bit", then "Fine": the yes is cleared, Continue gives the fine line', (tester) async {
+      await checkIn(tester, HeadacheAnswer.aBit);
+      final row = find
+          .ancestor(of: find.text(redFlagQuestion(RedFlag.thunderclap)), matching: find.byType(Column))
+          .first;
+      await tap(tester, find.descendant(of: row, matching: find.text(yesLabel)));
+      await tap(tester, find.text(headacheAnswerLabel(HeadacheAnswer.fine)));
+      expect(find.text(redFlagQuestion(RedFlag.thunderclap)), findsNothing);
+      await tap(tester, find.text(continueLabel));
+      expect(location(tester), isNot(Routes.emergency));
+      expect(find.text(fineLine), findsOneWidget);
+    });
+
+    testWidgets('in Romanian the check-in says first that its questions are in English', (tester) async {
+      final app = await open(
+        tester,
+        Routes.today,
+        store: storeFor(profile: knownMedicines(), record: caffeineGoal()),
+      );
+      app.read(settingsProvider.notifier)
+        ..setLanguage(Language.romanian)
+        ..setAddress(Address.informal);
+      await tester.pumpAndSettle();
+      await tap(tester, find.text(somethingWrongLabel, skipOffstage: false));
+      expect(find.text(englishOnlyNoteRoInformal), findsOneWidget);
+      app.read(settingsProvider.notifier).setAddress(Address.formal);
+      await tester.pumpAndSettle();
+      expect(find.text(englishOnlyNoteRoFormal), findsOneWidget);
     });
 
     testWidgets('stopping all at once: day 1 is inside the window', (tester) async {

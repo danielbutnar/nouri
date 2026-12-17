@@ -8,10 +8,10 @@ Help with "things like sugar addiction and coffee addiction, fast food addiction
 ## What ships, and what waits
 | Goal | Built and tested | In the family build (Pages) | What it waits for |
 |---|---|---|---|
-| Less coffee or caffeine | yes | **no**, behind `NOURI_CUT_DOWN` | Release gate (c): NICE CKS headache red flags opened and checked. ICHD-3, NHS and SNNOOP10 are done and their fixes are built (research/behaviour/headache-check.md). |
+| Less coffee or caffeine | yes | ~~**no**, behind `NOURI_CUT_DOWN`~~ **yes** *(2026-12-17: gate (c) met with NICE CG150 standing in for NICE CKS; see "Gate (c) on NICE CG150 and the caffeine release")* | ~~Release gate (c): NICE CKS headache red flags opened and checked. ICHD-3, NHS and SNNOOP10 are done and their fixes are built (research/behaviour/headache-check.md).~~ Nothing *(2026-12-17)*. NICE CKS is still to be opened; it can only add flags. |
 | Fewer sweet drinks, fewer sweets, less fast food | yes | **no**, behind `NOURI_CUT_DOWN` | The binge-eating screen (BEDS-7, chosen in research/behaviour/binge-screen.md) built in both languages (0003 part 2.3), **and** the 0003 part 4.4 check-in screen (design rule 9: `cutDownShippable` also needs `fourFourCheckInExists`, false today). |
 
-Build every goal with `--dart-define=NOURI_CUT_DOWN=caffeine,sweets,sweetDrinks,fastFood`. Without the flag, no goal, Me row or route shows; a typed `/cut-down` address shows "This goal is not in Nouri yet."
+Build every goal with `--dart-define=NOURI_CUT_DOWN=caffeine,sweets,sweetDrinks,fastFood`. ~~Without the flag, no goal, Me row or route shows; a typed `/cut-down` address shows "This goal is not in Nouri yet."~~ *(2026-12-17: without the flag the family build shows caffeine only, in the Me row, the picker and Today; a typed address for sweets, sweet drinks or fast food shows "This goal is not in Nouri yet.")*
 
 ## Research (research/behaviour/)
 - **[habits.md](../../research/behaviour/habits.md):** about 112 primary sources graded A/B/C. It went through two independent fact-check passes (verdict: sound after fixes). It covers:
@@ -22,7 +22,7 @@ Build every goal with `--dart-define=NOURI_CUT_DOWN=caffeine,sweets,sweetDrinks,
   - what harms: forbidden lists, "detox", framing it as quitting for good, shame;
   - the "Who gets what" safety table: which form of a goal each group gets.
 - **[binge-screen.md](../../research/behaviour/binge-screen.md):** the instrument for the eating-disorder gate. Decision: BEDS-7, asked and scored as published, with one Nouri tightening on the vomiting item. It was independently fact-checked against 28 PubMed references. The item text is copyrighted (Shire/Takeda), so it goes to the private store, never this repo (0002, private first).
-- **[headache-check.md](../../research/behaviour/headache-check.md):** release gate (c), checking `headache.dart` against ICHD-3 8.3.1/8.3/8.2/4.4, NHS "Headaches" and SNNOOP10. The fact-checked verdict was "failed with fixes". All the fixes are built. NICE CKS could not be opened.
+- **[headache-check.md](../../research/behaviour/headache-check.md):** release gate (c), checking `headache.dart` against ICHD-3 8.3.1/8.3/8.2/4.4, NHS "Headaches" and SNNOOP10. The fact-checked verdict was "failed with fixes". All the fixes are built. NICE CKS could not be opened. *(2026-12-17: NICE CG150 was opened and checked in its place, fixes G1–G4 built; see "Gate (c) on NICE CG150 and the caffeine release".)*
 
 ## What was built
 - **Engine, `packages/engine/lib/src/cut_down/`** (pure Dart; the engine owns every number):
@@ -65,13 +65,13 @@ Final checks, run by me on the merged branch (2026-12-17, after merging `claude/
 | Engine `dart test` | 2665 passed |
 | App `flutter analyze --fatal-infos` | no issues |
 | App `flutter test` (goldens included) | 679 passed |
-| Web build, family (no defines, `--base-href /nouri/`) + `node tool/web_walk.mjs --base /nouri/ --no-demo` | 76 steps, no console errors; no cutting-down UI shows |
+| Web build, family (no defines, `--base-href /nouri/`) + `node tool/web_walk.mjs --base /nouri/ --no-demo` | 76 steps, no console errors; no cutting-down UI shows *(true of that build; since 2026-12-17 the family build shows the caffeine goal, see the gate (c) section)* |
 | Web build, demo (`NOURI_DEMO=true`) + walk | 86 steps, no console errors |
 | Web build, all goals (`NOURI_CUT_DOWN=caffeine,sweets,sweetDrinks,fastFood`) + walk `--no-demo --cut-down` | 91 steps, no console errors. Covers caffeine setup, Today card, check-in, hold, stop, and delete-all clearing the record. I looked at the screenshots: no overflow or clipping. |
 
 An earlier browser slice also went through sweet drinks, sweets and fast food in a flag build with Playwright at 390x844: lost-control twice leads to the paused card, and the caffeine red flag leads to the emergency screen, then the safe screen. That ran as a scratch script, not as part of `web_walk.mjs`.
 
-## 0003 changes (all pure tightenings)
+## 0003 changes (all pure tightenings) *(2026-12-17: except the gate (c) decision note, which changes which source meets a release gate, as the ICHD-3 note allows, and loosens no rule row; see the gate (c) section)*
 Against `claude/focused-hawking-xurfby`, the 0003 diff has **0 removed lines**. Old wording is struck through and replaced, never deleted. All changes are dated 2026-12-16 or 2026-12-17 and sit under entries marked "phase 8, tightening only". The two 2026-12-17 lithium rows in part 2.1 had misaligned table cells; fixed in the same commit as this note, with no rule text changed:
 - **Part 2.1:**
   - Lithium during any caffeine change. Confusion or unsteady walking is level 3. Large, jerky shaking is level 3. A bit more shaky after vomiting or diarrhoea is level 3. Milder worse shaking is level 2.
@@ -125,7 +125,7 @@ Outside the new `cut_down/` folders, research and phase 8 docs:
 Phase 4 and phase 6 should look at the edits in their own files at merge. All are additions or tightenings, with their tests passing.
 
 ## Blind spots (not verified)
-- **NICE CKS headache red flags were never opened.** The host was added to the network allowlist, but the site refuses automated fetches (HTTP 403), and the fetch tool does not resolve it (recorded in headache-check.md). This is why caffeine stays off.
+- **NICE CKS headache red flags were never opened.** The host was added to the network allowlist, but the site refuses automated fetches (HTTP 403), and the fetch tool does not resolve it (recorded in headache-check.md). ~~This is why caffeine stays off.~~ *(2026-12-17: caffeine ships; NICE CG150 stands in for CKS, 0003 part 2.4 decision note.)*
 - **0003 4.4 (d) and (e) are not read in typed chat yet** (see "0003 changes"): the readers are ready; phase 4's wiring calls them.
 - **No binge-eating screen and no 0003 4.4 check-in screen in the app,** so sweets, sweet drinks and fast food stay off. BEDS-7 is only chosen, not built.
 - **No real phone was tested** (iPhone or Android). Cue reminders on iPhone are in-app only. The browser walks use Chromium at 390x844.
@@ -197,8 +197,62 @@ All three builds `--release --no-web-resources-cdn --base-href /nouri/`, walked 
 
 Shared files changed in this round: phase 4's `packages/engine/lib/src/safety/red_flag_rules.dart` (guards moved to `redFlagRuleGuards`, four guard exceptions) and `red_flags.dart` (a per-rule mask; `_combo` takes the mask), `packages/engine/test/safety/red_flag_test.dart`, `everyday_3.json` (writer note), the new `cross_rule_1.json`; `docs/decisions/0003-safety-boundary.md` (two dated status notes, parts 2.1 and 2.4; no row changed).
 
+## Gate (c) on NICE CG150 and the caffeine release (2026-12-17)
+NICE CKS "Headache – assessment" refuses automated fetches (HTTP 403), so NICE CG150 "Headaches in over 12s" (the guideline CKS's red flags draw on) was opened in its place and `headache.dart` checked against it (research/behaviour/headache-check.md, "NICE CG150 (standing in for NICE CKS)", independently fact-checked: failed with fixes G1–G4).
+
+**Built.**
+- **G1–G4** in 0fbe0a0 (noted in headache-check.md in c0526c0): (G1) the level-3 sudden-headache question also asks whether it reached its worst within about 5 minutes; (G2) the level-3 confusion question names a change in personality or behaviour, and typed words agree (`L3.headacheRedFlag`); (G3) a new kind of headache, or one very different from the usual, is level 1 under 50 and level 2 at 50 or over or with no age; (G4) "a bit" asks the full red-flag list at every point of the window, and the one screening question is gone. Each only adds a question or raises a level.
+- **The release** in 1d5afb5: `headacheLevelsChecked = true` (`app/lib/features/cut_down/cut_down_flags.dart`), so with `cutDownShippable` the family build exposes caffeine only; sweets, sweet drinks and fast food still need the binge-eating screen and the part 4.4 check-in.
+- **Independent verifier's verdict (rounds: 1): gate (c) holds.** It ran both suites and analyzers, read every change, and ran an exhaustive probe over every headache answer, lithium, MAOI, pregnancy asked or not, ages null/17/35/49/50/80, days 0/1/2/3/7/8 and the window, with a yes to each asked flag alone: none ended at level 0. That probe is now a committed engine test ("gate (c): a yes to any asked flag alone is never level 0, on any path", `packages/engine/test/cut_down/headache_test.dart`), and the check is logged in headache-check.md ("Build check of G1–G4 and gate (c)"). A browser review the same day drove the family build as a new user: all four headache paths reach the right level, with no console errors.
+- **Dated in 0003 part 2.4:** the gate (c) note and the decision note "NICE CG150 stands in for NICE CKS". After review both are relabelled: the decision note changes which source meets a release gate, as the ICHD-3 note allows; it removes no question, lowers no level and removes no rule text, and CKS is still to be opened and can only add flags. The claims "www.nice.org.uk approved by Daniel" (no typed direction is recorded in docs/directions.md; the host was added to the allowlist) and "quotes checked from memory" (the fact-check re-opened CG150, HTTP 200) are struck and corrected, dated.
+- **Goldens regenerated:** `me_delete.png`, `me_end.png` and `sign_in_sheet.png` in 1d5afb5 (the Me row for Cutting down now shows in the family build); `cut_down_check_in.png` in 0fbe0a0 and again in this round (the thunderclap wording).
+- **The walk change** (1d5afb5, `tool/web_walk.mjs`): the caffeine steps (Me › Cutting down, setup, the Today card, the check-in, stopping the goal) run in every walk, family and demo; `--cut-down` now limits its picker names to sweets, sweet drinks and fast food.
+
+**Review fixes (this round).** Two independent reviews (code and safety; browser) of the CG150 build and the release. Recorded in 0003 part 2.4 "Review fixes after gate (c)".
+
+| Finding | Severity | Outcome |
+|---|---|---|
+| G2 typed words send "I changed my behaviour around coffee … headache" to 112 | should | **Fixed** with the reviewer's guard option: a guard scoped to `L3.headacheRedFlag` masks a behaviour word within three words of coffee, caffeine, sugar, sweets or a habit (EN, RO). Eating, drinking and food were left out of the guard so "his behaviour while eating is strange" still fires. The verb-first arm stays. Decoys p8-en-309..311 and p8-ro-306 at level 0; new level-3 item p8-en-312 ("his behaviour has changed since he stopped coffee"). Every level-3 item still fires; only the `phase8_2_4.json` summary changed (99 items, 38 level 3, 0 missed; 31 decoys, 0 false level 3). docs/safety/red-flags.md names the example next to "Acting weird". |
+| 0003 decision note labelled "tightening only" | should | **Fixed**: both notes relabelled, with the reviewer's sentence. |
+| 0003 gate note: unrecorded verification, "from memory", "approved by Daniel" | should | **Fixed**: the exhaustive check is a committed test, the build check is in headache-check.md's fact-check log, "from memory" is corrected, and "approved by Daniel" is struck in 0003 and headache-check.md (no typed direction recorded). If Daniel did approve it in a typed message, the lead session can add the directions.md entry. |
+| "Very bad or unusual" with every no gets the "common" line | should | **Fixed** (both options, tightening): a GP line instead of "common", and hold pre-selected as for "hard" (`holdPreselected`). No behaviour evidence exists either way; a Nouri choice (C), recorded in the design doc and 0003. Engine and widget tests. |
+| Romanian: the check-in stays English | should | **Fixed with option (b)**: in Română the check-in opens with one Romanian line, tu or dumneavoastră by the form of address, saying the safety questions are in English for now and to call 112 if unsure and very unwell. Option (a), the full Romanian check-in, waits for a native speaker's review; recorded under "Release" in the design doc. Widget test. |
+| RO newKind agreement; EN thunderclap tense | nit (both reviews) | **Fixed**: "… sau este foarte diferită de durerile de cap pe care le aveți de obicei?"; "… or become extremely painful?" (RO "… fie a devenit extrem de dureroasă?"). The question was not split in two: one question keeps one `RedFlag`. Copy test and golden updated. |
+| `_peakInMinutes` comment | nit | **Fixed**. |
+| "Fine" after a yes keeps the hidden yes | nit | **Fixed**: choosing "Fine" clears the hidden answers (lithium answers stay); widget test. |
+| Copy test `isNot(contains('minute '))` | nit | **Fixed**: `isNot(contains('a minute'))` and `contains('5 minutes')`. |
+| `headache.dart` header still says caffeine stays behind its flag | nit | **Fixed**. |
+| Emergency heading "these signs" names none | nit | **Fixed**: "A headache like this needs a doctor now." (English only: this screen has no Romanian text yet). |
+
+No finding was rejected; none would have loosened 0003.
+
+**Checks (2026-12-17, this round, run by me on this branch):**
+
+| Check | Result |
+|---|---|
+| `dart format --line-length 120 .` | 326 files, 0 changed |
+| Engine `dart analyze --fatal-infos` | no issues |
+| Engine `dart test` (release gate included) | 2927 passed |
+| App `flutter analyze --fatal-infos` | no issues |
+| App `flutter test` (goldens included) | 762 passed |
+| Web build, family (no defines) + walk `--no-demo` | 91 steps (76 before: the caffeine steps now run), no console errors |
+| Web build, demo (`NOURI_DEMO=true`) + walk | 101 steps, no console errors |
+| Web build, all goals (`NOURI_CUT_DOWN=…`) + walk `--no-demo --cut-down` | 91 steps, no console errors |
+
+All three builds `--release --no-web-resources-cdn --base-href /nouri/`. Screenshots compared with the previous round's: the cut-down walk is pixel-identical; the family and demo walks differ where caffeine now ships (the picker with caffeine only, the Me row, the caffeine steps). I looked at the changed ones: no overflow or clipping. The walk does not open the result pages, so the "very bad" line, the Romanian note and the new emergency heading are covered by widget tests only.
+
+**Shared files touched (gate (c) and this round):** `tool/web_walk.mjs`; app `chat_me/safety_state.dart` (heading) and three Me/reminders goldens; phase 4's `packages/engine/lib/src/safety/red_flag_rules.dart` (G2 and peak groups, one rule-scoped guard) and `packages/engine/test/safety/phase8_2_4.json`; `docs/safety/red-flags.md`; `docs/decisions/0003-safety-boundary.md` (dated notes only, no rule row changed).
+
+**Blind spots.**
+- **NICE CKS is still unopened.** CG150 stands in for it; the CKS pointers ("wakes you from sleep", carbon monoxide) are unverified optional tightenings.
+- **Romanian copy awaits a native speaker's review**, including the two new note lines and the reworded questions; the check-in itself still shows English in Română.
+- **The www.nice.org.uk approval** is not in docs/directions.md; it is recorded only as an allowlist change.
+- **CG150 was not re-fetched in the build check**; its quotes rest on the earlier fact-check (HTTP 200).
+- **Not checked in a browser:** age 50 or over with a new kind, "Hard", lithium, MAO-inhibitor and pregnancy profiles, the Romanian note, touch devices, real phones.
+- **The guard narrows a word match added the same day.** It masks only behaviour words next to coffee, caffeine, sugar, sweets or a habit; a real change of behaviour said right next to coffee ("his behaviour around coffee has changed", with a headache) is read as a habit by typed words; the check-in still asks about personality and behaviour.
+
 ## Open questions and next steps
-1. **Gate (c), NICE CKS.** Option one: allow `www.nice.org.uk` and check the levels against NICE guideline CG150 (the guideline CKS is built on), then decide in the decision record whether CG150 can stand in for CKS. Option two: someone opens CKS in a browser. Once that is done, set `headacheLevelsChecked = true` and caffeine can ship. This is a research step and needs no decision from Daniel.
+1. ~~**Gate (c), NICE CKS.** Option one: allow `www.nice.org.uk` and check the levels against NICE guideline CG150 (the guideline CKS is built on), then decide in the decision record whether CG150 can stand in for CKS. Option two: someone opens CKS in a browser. Once that is done, set `headacheLevelsChecked = true` and caffeine can ship. This is a research step and needs no decision from Daniel.~~ *(Done 2026-12-17 by option one: see "Gate (c) on NICE CG150 and the caffeine release". Still open: open NICE CKS when it becomes reachable.)*
 2. **Build the BEDS-7 screen** in both languages, with the item text in the private store, and feed `BingeScreen` from it. This, together with the 0003 4.4 check-in screen, unblocks the other three goals. It touches setup, so it belongs in its own slice or in the combined audit after phases 3–8 (directions 2026-12-17).
 3. **Phase 4 should review** the rules phase 8 added to its files (`L3/L2.headacheRedFlag`, `L2.pregnancyHeadache`, `L2.newHeadacheOver50`, `L2.lithiumShakingWorse`, the MAOI phrases).
 4. **Make one medicine table the source.** Phase 4's `safety/medicines.dart` and phase 6's `medicine_classes.dart` still both exist. A test keeps them in agreement on lithium and MAOI names.

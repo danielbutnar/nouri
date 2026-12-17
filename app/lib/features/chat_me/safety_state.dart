@@ -61,7 +61,7 @@ const chestPainStop = RedFlagStop(
 const headacheRedFlagStop = RedFlagStop(
   id: 'headache',
   message: 'Headache with a warning sign',
-  headline: 'A headache with these signs needs a doctor now.',
+  headline: 'A headache like this needs a doctor now.',
   steps: ["Don't drive yourself.", 'Unlock the door so help can get in.', 'Keep the phone with you, on speaker.'],
 );
 

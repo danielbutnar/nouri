@@ -15,9 +15,9 @@
 // CG150 1.1.1 (standing in for NICE CKS; headache-check.md G1–G4, tightening
 // only): the sudden-headache and confusion questions widened, a new or
 // changed headache under 50 is level 1, and "a bit" asks the full list.
-// NICE CKS is still unopened, so release
-// gate (c) stays open and caffeine stays behind its flag (design
-// "Release"). Withdrawal itself: 12–24 h after the last dose, peaking
+// NICE CG150 stands in for NICE CKS (0003 part 2.4 decision note,
+// 2026-12-17), so release gate (c) is met and caffeine ships in every
+// build; NICE CKS itself is still unopened. Withdrawal itself: 12–24 h after the last dose, peaking
 // around day 1–2, lasting 2–9 days [1] (B).
 //
 // Levels: 3 = call 112 now; 2 = see a doctor soon (same day if pregnant);
@@ -365,12 +365,14 @@ bool pregnantOrPostpartum(Profile profile, {bool gaveBirthRecently = false}) =>
     (profile.asksPregnancy &&
         (profile.pregnancy == Pregnancy.pregnant || profile.pregnancy == Pregnancy.breastfeeding));
 
-/// Whether "hold this step" is pre-selected: for "hard", except under
+/// Whether "hold this step" is pre-selected: for "hard" and, since
+/// 2026-12-17 (browser review; a Nouri choice, C, no behaviour evidence
+/// either way), for "very bad or unusual", except under
 /// `noDefaultHold` (pregnancy, breastfeeding) or after a yes to the birth
 /// question, [gaveBirthRecently] (H pregnancy row: in pregnancy and the 6
 /// weeks after birth hold is not the default answer).
 bool holdPreselected(HeadacheAnswer answer, {required bool noDefaultHold, bool gaveBirthRecently = false}) =>
-    answer == HeadacheAnswer.hard && !noDefaultHold && !gaveBirthRecently;
+    (answer == HeadacheAnswer.hard || answer == HeadacheAnswer.veryBad) && !noDefaultHold && !gaveBirthRecently;
 
 /// Why a check-in is due.
 enum HeadacheCheckInDue {

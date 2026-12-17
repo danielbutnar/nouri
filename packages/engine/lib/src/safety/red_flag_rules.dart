@@ -864,7 +864,8 @@ const _suddenExtreme = [
 // (research/behaviour/headache-check.md G1, G2), so typed words and the check-in agree. With a headache, level 3.
 
 /// Reached its worst within minutes (CG150 1.1.1 "sudden-onset headache reaching maximum intensity within 5
-/// minutes"; G1). Needs a number of minutes or seconds after "within" or "in": "peaked after lunch" is not it.
+/// minutes"; G1). Needs "minute(s)" or "second(s)" within 3 words after "within" or "in" (no number required):
+/// "peaked after lunch" is not it.
 const _peakInMinutes = [
   'peak|peaks|peaked|peaking|maxed|max|maximum|worst ~4 within|in ~3 minute|minutes|mins|min|seconds|second',
   'maxim|maximum|maximul|apogeu|cel mai rau|cea mai rea|cea mai puternica ~4 in ~3 minute|minut|secunde|'
@@ -1877,6 +1878,15 @@ const redFlagRuleGuards = <String, List<String>>{
     'confuz*|confus* ~3 durerea|durerile ~1 de ~1 cap ~2 e|este|vine|o fi ~2 de la|din cauza|din ~1 cafea|cafeaua|'
         'cafelei|cafele|cofeina|cofeinei|cafeina|cafeinei ; confused ~3 is|if|whether ~2 the|my|this ~1 '
         'headache|headaches|migraine ~3 from|because of|due to|caused by ~2 coffee|caffeine|the coffee|the caffeine',
+    // One's own habit around coffee or sweets, not a change in personality: "I changed my behaviour around coffee",
+    // "my coffee behaviour has changed" (added 2026-12-17 after the CG150 review). Only a behaviour word within three
+    // words of coffee, caffeine, sugar, sweets or a habit is masked: "his behaviour has changed since he stopped
+    // coffee", "his behaviour while eating is strange" and anything about personality or acting out of character
+    // still fire.
+    'behaviour|behavior|behaviours|behaviors ~3 coffee|coffees|caffeine|caffeinated|espresso|energy drinks|cola|'
+        'sugar|sweets|habit|habits ; coffee|caffeine|espresso|sugar|sweets|habit ~2 behaviour|behavior|behaviours|'
+        'behaviors ; comportament|comportamentul ~3 cafea|cafeaua|cafele|cofeina|cafeina|dulciuri|zahar|obicei|'
+        'obiceiul|obiceiuri',
   ],
 };
 

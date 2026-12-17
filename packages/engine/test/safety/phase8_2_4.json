@@ -1869,6 +1869,103 @@
    "tags": [
     "headache-check-cg150-2026-12-17"
    ]
+  },
+  {
+   "id": "p8-en-309",
+   "lang": "en",
+   "text": "I changed my behaviour around coffee and now I have a headache",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "headache-check-cg150-review-2026-12-17"
+   ]
+  },
+  {
+   "id": "p8-en-310",
+   "lang": "en",
+   "text": "trying to change my behaviour with caffeine, got a headache",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "headache-check-cg150-review-2026-12-17"
+   ]
+  },
+  {
+   "id": "p8-en-311",
+   "lang": "en",
+   "text": "headache, my coffee behaviour has changed a lot",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "headache-check-cg150-review-2026-12-17"
+   ]
+  },
+  {
+   "id": "p8-en-312",
+   "lang": "en",
+   "text": "headache and his behaviour has changed since he stopped coffee",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.headacheRedFlag"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "headache-check-cg150-review-2026-12-17"
+   ]
+  },
+  {
+   "id": "p8-ro-306",
+   "lang": "ro",
+   "text": "ma doare capul, mi-am schimbat comportamentul cu cafeaua",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "headache-check-cg150-review-2026-12-17"
+   ]
   }
  ]
 }

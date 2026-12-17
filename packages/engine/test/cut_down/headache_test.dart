@@ -443,6 +443,13 @@ void main() {
       expect(holdPreselected(HeadacheAnswer.aBit, noDefaultHold: false), isFalse);
     });
 
+    test('and for "very bad or unusual" (browser review 2026-12-17; a Nouri choice, C)', () {
+      expect(holdPreselected(HeadacheAnswer.veryBad, noDefaultHold: false), isTrue);
+      expect(holdPreselected(HeadacheAnswer.veryBad, noDefaultHold: true), isFalse);
+      expect(holdPreselected(HeadacheAnswer.veryBad, noDefaultHold: false, gaveBirthRecently: true), isFalse);
+      expect(holdPreselected(HeadacheAnswer.fine, noDefaultHold: false), isFalse);
+    });
+
     test('nor after a yes to the birth question, and the text then speaks of after birth', () {
       expect(holdPreselected(HeadacheAnswer.hard, noDefaultHold: false, gaveBirthRecently: true), isFalse);
       const pregnant = Profile(sex: Sex.female, pregnancy: Pregnancy.pregnant);
@@ -511,6 +518,62 @@ void main() {
       expect(due(1, reached: true), isNull);
       expect(due(7, discomfort: true, reached: true), isNull);
     });
+  });
+
+  // Gate (c) on NICE CG150 (0003 part 2.4 gate note, 2026-12-17): every
+  // question asked on every headache path ends at level 1 or higher on a yes
+  // alone, "a bit" included, whatever the medicines, age, day or window. The
+  // one exception is "sick or diarrhoea" on lithium, which only raises the
+  // shaking questions (0003 part 2.1).
+  test('gate (c): a yes to any asked flag alone is never level 0, on any path', () {
+    var checked = 0;
+    for (final answer in HeadacheAnswer.values.where((a) => a.any)) {
+      for (final lithium in [false, true]) {
+        for (final maoi in [false, true]) {
+          for (final pregnancyAsked in [false, true]) {
+            final asked = redFlagQuestions(
+              answer: answer,
+              lithium: lithium,
+              pregnancyAsked: pregnancyAsked,
+              maoi: maoi,
+            );
+            expect(asked, contains(RedFlag.thunderclap));
+            expect(asked, contains(RedFlag.newKind));
+            for (final age in [null, 17, 35, 49, 50, 80]) {
+              for (final days in [0, 1, 2, 3, 7, 8]) {
+                for (final inWindow in [false, true]) {
+                  for (final overAWeek in [false, true]) {
+                    for (final painRelievers in [false, true]) {
+                      for (final flag in asked) {
+                        if (flag == RedFlag.lithiumVomitingOrDiarrhoea) continue;
+                        final level = _level(
+                          answer,
+                          flags: {flag},
+                          maoi: maoi,
+                          lithium: lithium,
+                          age: age,
+                          days: days,
+                          inWindow: inWindow,
+                          overAWeek: overAWeek,
+                          painRelievers: painRelievers,
+                        );
+                        expect(
+                          level,
+                          greaterThanOrEqualTo(1),
+                          reason: '$answer $flag lithium=$lithium maoi=$maoi age=$age days=$days window=$inWindow',
+                        );
+                        checked++;
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+    expect(checked, greaterThan(100000));
   });
 
   test('the fixed texts never name a pain reliever or a percentage', () {

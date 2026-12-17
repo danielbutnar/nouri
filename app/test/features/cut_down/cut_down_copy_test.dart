@@ -265,13 +265,14 @@ void main() {
     // 1.1.1's peak within 5 minutes; no "within a minute" or "worst ever".
     expect(
       redFlagQuestion(RedFlag.thunderclap),
-      'Did it start suddenly, and either reach its worst within about 5 minutes or is it extremely painful?',
+      'Did it start suddenly, and either reach its worst within about 5 minutes or become extremely painful?',
     );
     expect(
       redFlagQuestionRo(RedFlag.thunderclap),
-      'A început brusc și fie a ajuns la maximum în aproximativ 5 minute, fie este extrem de dureroasă?',
+      'A început brusc și fie a ajuns la maximum în aproximativ 5 minute, fie a devenit extrem de dureroasă?',
     );
-    expect(redFlagQuestion(RedFlag.thunderclap), isNot(contains('minute ')));
+    expect(redFlagQuestion(RedFlag.thunderclap), isNot(contains('a minute')));
+    expect(redFlagQuestion(RedFlag.thunderclap), contains('5 minutes'));
     expect(redFlagQuestion(RedFlag.thunderclap), isNot(contains('worst ever')));
     // G2: CG150 1.1.1 "change in personality", in the level-3 question.
     expect(
@@ -292,7 +293,8 @@ void main() {
     );
     expect(
       redFlagQuestionRo(RedFlag.newKind),
-      'Este un fel nou de durere de cap pentru dumneavoastră, sau foarte diferită de durerile de cap obișnuite?',
+      'Este un fel nou de durere de cap pentru dumneavoastră, sau este foarte diferită de durerile de cap pe care le '
+      'aveți de obicei?',
     );
     // G4: no screening question is left in the copy.
     expect(cutDownFixedStrings, isNot(contains('Is anything about it new, unusual or getting worse?')));
@@ -314,5 +316,14 @@ void main() {
     expect(notUsualNoStepLine, isNot(contains('step')));
     expect(notUsualNoStepLine, contains('GP'));
     expect(redFlagQuestionRo(RedFlag.vomiting), contains('vărsături'));
+    // "Very bad or unusual" with every answer no is never called "common"
+    // (browser review, 2026-12-17).
+    expect(veryBadLine, isNot(contains('common')));
+    expect(veryBadLine, contains('GP'));
+    // The Romanian note: both forms of address, both name 112.
+    expect(englishOnlyNoteRoFormal, contains('112'));
+    expect(englishOnlyNoteRoInformal, contains('112'));
+    expect(englishOnlyNoteRoFormal, contains('sunteți'));
+    expect(englishOnlyNoteRoInformal, contains('ești'));
   });
 }
