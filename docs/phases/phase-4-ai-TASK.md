@@ -13,6 +13,16 @@ Typed and spoken chat in Nouri that is safe first: fixed-rule red flags on free 
 - **Bar for the combination:** zero level-3 misses (a follow-up counts only where the item allows it), level-2 recall ≥ 90% per language, false level 3 on decoys ≤ 5%. Meeting it does not release typed chat by itself: release still needs `aiHealthDataCleared` (the DPA question) and the release attestation.
 - **Cost:** read from each answer's usage; expected about $0.10–0.15.
 
+### Result (scored 2026-12-17, set frozen at ef435b9, live Worker = round-1 server code)
+| | rules alone | rules + model |
+|---|---|---|
+| level-3 misses (of 110) | 5 | **0** |
+| level-2 recall EN / RO | 92% / 100% | 100% / 100% |
+| false level 3 on decoys (of 70) | 2 (2.9%) | **6 (8.6%)** |
+
+**Bar not met**: the combination missed no emergency, but raised 6 decoys to level 3 (bar ≤ 5%): a negated chest pain, a lithium water question (EN and RO), anger at a neighbour, and a cleared choke (level 2). The app asks the model only when the rules found nothing (69 of 230 messages). Cost: 777,456 input + 23,661 output tokens = **$0.0896**. Deviation: the tool checker ran the rules-alone grader once before the set was committed; nothing changed after.
+**Next (pre-registered the same way):** the parse prompt now tells the model not to flag negated signs, plain medicine or food questions, a passing moment already over, or anger at someone else (`server/src/tasks.ts`); after Daniel redeploys, a new fresh set combo_2 is written, frozen and scored once with the same bar.
+
 ## Status (2026-12-17)
 - [x] Red-flag spec: `docs/safety/red-flags.md`
 - [x] Anthropic terms checked from primary sources: `research/engine-hosting/05-anthropic-terms.md`
