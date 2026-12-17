@@ -3,7 +3,7 @@
 // follow from it are in gates.dart, so every rule is in one place and
 // tested without Flutter.
 //
-// What is deliberately not stored (0003 part 4.1, 0015 §8 "store the
+// What is deliberately not stored (0003 part 4.1, 0015 criterion 5 "store the
 // least"): the answers to the five SCOFF questions. Only whether the screen
 // was positive, and when it was taken, are kept, because those are what the
 // protections need. Nothing here is ever shown back as a score or a label.
@@ -96,6 +96,27 @@ class ClinicianLimit {
 /// from least to most protective.
 enum EatingDisorderHistory { no, ratherNotSay, yes }
 
+/// What the person chose, on screen, when a reported binge-eating disorder
+/// is unticked or the "conditions and medicines" consent is withdrawn and
+/// the eating answers alone would not keep its protections on (0003 part 6,
+/// added 2026-12-17; 0015 decision 7). The condition itself is deleted
+/// either way: withdrawing consent deletes what it covered (GDPR Art. 7(3),
+/// 17(1)(b)).
+enum BingeEatingRemoval {
+  /// Kept as an eating answer the person confirms: "yes" to "Have you ever
+  /// had an eating disorder?". The eating answers are safety answers, always
+  /// kept and disclosed as such before consent (0003 part 4.1), so the
+  /// protections stay on lawfully and honestly.
+  keepAsEatingAnswer,
+
+  /// Not kept. 0003 part 4.1's route for a declined screen applies: an
+  /// earlier answer that would lift the protections is cleared (the person
+  /// has since reported an eating disorder, so it can no longer be relied
+  /// on), so numbers, calorie targets and weight-loss goals stay off until
+  /// the eating questions are answered again. No reason is asked.
+  letGo,
+}
+
 /// The outcome of the eating questions (0003 part 4.1). A gate, never a
 /// result: the app never shows [positive] to the person.
 class EatingScreen {
@@ -118,10 +139,18 @@ class EatingScreen {
   /// weight leads to the 4.4 check-in.
   final bool restrictsForOtherReasons;
 
+  /// These answers alone switch on every protection a reported binge-eating
+  /// disorder does (gates.dart): numbers off, no deficit, one reminder a day
+  /// and the GP note. "Rather not say" keeps all but the GP note.
+  bool get keepsAllEatingProtections => positive || history == EatingDisorderHistory.yes;
+
   /// The screen taken again on [on]. Protections never relax through a
   /// retake: a positive screen stays positive and an eating-disorder answer
-  /// keeps its most protective value (lifting them is open for Daniel; see
-  /// docs/decisions/0003 part 4 and the onboarding report).
+  /// keeps its most protective value. Decided from the evidence (0003 parts
+  /// 4.1 and 6, 2026-12-17): a negative screen is never reassurance, and
+  /// "ever had" does not expire. What may lift numbers off and the deficit
+  /// block is a value set by the person's clinician (0003 part 7, level 1b),
+  /// not a retake.
   EatingScreen retake({
     required DateTime on,
     required bool positive,
@@ -302,10 +331,49 @@ class Profile {
     completedOn: completedOn ?? this.completedOn,
   );
 
+  /// Saving this profile over [previous] removes a reported binge-eating
+  /// disorder (unticked after setup, or its consent withdrawn at any time)
+  /// whose protections the eating answers alone would not keep: the app
+  /// asks the person first ([BingeEatingRemoval]; 0003 part 6, 2026-12-17).
+  /// During setup an untick is a mis-tap corrected, as for a retake.
+  bool asksAboutEatingProtections(Profile previous) =>
+      previous.conditions.contains(Condition.bingeEating) &&
+      (!consent.conditionsAndMedicines || (previous.isComplete && !conditions.contains(Condition.bingeEating))) &&
+      !(eatingScreen?.keepsAllEatingProtections ?? false);
+
+  /// This profile with the person's [choice] applied (see
+  /// [asksAboutEatingProtections]); [today] dates an eating answer that
+  /// did not exist yet. The reported condition is removed by the caller
+  /// (the untick itself, or [withoutConditionsAndMedicines]).
+  Profile resolvingBingeEatingRemoval(BingeEatingRemoval choice, DateTime today) {
+    final screen = eatingScreen;
+    return switch (choice) {
+      // "Yes" to the history question; the other answers stay as they are.
+      // With no screen yet, the SCOFF and ARFID answers read as not
+      // positive: the history answer already locks numbers and deficits,
+      // and a later retake can only add to it.
+      BingeEatingRemoval.keepAsEatingAnswer => copyWith(
+        eatingScreen: EatingScreen(
+          takenOn: screen?.takenOn ?? calendarDate(today),
+          positive: screen?.positive ?? false,
+          history: EatingDisorderHistory.yes,
+          restrictsForOtherReasons: screen?.restrictsForOtherReasons ?? false,
+        ),
+      ),
+      // "Rather not say" or a positive screen still protects: kept.
+      BingeEatingRemoval.letGo when screen != null && (screen.positive || screen.history != EatingDisorderHistory.no) =>
+        this,
+      BingeEatingRemoval.letGo => _rebuild(eatingScreen: null),
+    };
+  }
+
   /// This profile without the body answers (consent withdrawn).
   Profile withoutBody() => _rebuild(heightCm: null, weightKg: null);
 
-  /// This profile without conditions, medicines and limits (consent withdrawn).
+  /// This profile without conditions, medicines and limits (consent
+  /// withdrawn). Nothing derived from them is kept: a reported binge-eating
+  /// disorder's protections stay only as an eating answer the person
+  /// confirmed ([resolvingBingeEatingRemoval]; 0003 part 6).
   Profile withoutConditionsAndMedicines() => _rebuild(
     conditions: const {},
     otherCondition: '',
@@ -329,6 +397,7 @@ class Profile {
     bool? noMedicines,
     List<ClinicianLimit>? limits,
     bool? noLimits,
+    Object? eatingScreen = _keep,
   }) => Profile(
     name: name,
     birthDate: birthDate,
@@ -348,7 +417,7 @@ class Profile {
     noMedicines: noMedicines ?? this.noMedicines,
     limits: limits ?? this.limits,
     noLimits: noLimits ?? this.noLimits,
-    eatingScreen: eatingScreen,
+    eatingScreen: identical(eatingScreen, _keep) ? this.eatingScreen : eatingScreen as EatingScreen?,
     goals: goals,
     whys: whys,
     activity: activity,

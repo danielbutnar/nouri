@@ -4,37 +4,37 @@ import 'package:test/test.dart';
 void main() {
   group('medicineClasses: INN and brands, folded, whole words', () {
     final cases = {
-      'Clozapină 100 mg': MedicineClass.clozapine,
-      'LEPONEX': MedicineClass.clozapine,
-      'Zyprexa': MedicineClass.olanzapine,
-      'olanzapină': MedicineClass.olanzapine,
-      'Carbonat de litiu': MedicineClass.lithium,
-      'Priadel 400': MedicineClass.lithium,
-      'Teofilină': MedicineClass.theophylline,
-      'Miofilin': MedicineClass.theophylline,
-      'Fevarin': MedicineClass.fluvoxamine,
-      'fluvoxamină': MedicineClass.fluvoxamine,
-      'Ciprinol': MedicineClass.ciprofloxacin,
-      'ciprofloxacină 500': MedicineClass.ciprofloxacin,
-      'Euthyrox 75': MedicineClass.levothyroxine,
-      'L-Thyroxin': MedicineClass.levothyroxine,
-      'Levotiroxină sodică': MedicineClass.levothyroxine,
-      'Acid alendronic': MedicineClass.bisphosphonate,
-      'Fosamax': MedicineClass.bisphosphonate,
-      'Nardil': MedicineClass.maoiIrreversible,
-      'tranilcipromină': MedicineClass.maoiIrreversible,
-      'Azilect': MedicineClass.maoiIrreversible,
-      'Moclobemidă': MedicineClass.maoiReversible,
-      'Aurorix 150': MedicineClass.maoiReversible,
-      'Ritalin': MedicineClass.stimulant,
-      'Elvanse': MedicineClass.stimulant,
-      'metilfenidat': MedicineClass.stimulant,
-      'Insulină glargină': MedicineClass.insulin,
-      'NovoRapid': MedicineClass.insulin,
-      'Lantus SoloStar': MedicineClass.insulin,
-      'Diaprel MR': MedicineClass.sulfonylurea,
-      'glimepiridă': MedicineClass.sulfonylurea,
-      'Amaryl': MedicineClass.sulfonylurea,
+      'Clozapină 100 mg': CutDownMedicine.clozapine,
+      'LEPONEX': CutDownMedicine.clozapine,
+      'Zyprexa': CutDownMedicine.olanzapine,
+      'olanzapină': CutDownMedicine.olanzapine,
+      'Carbonat de litiu': CutDownMedicine.lithium,
+      'Priadel 400': CutDownMedicine.lithium,
+      'Teofilină': CutDownMedicine.theophylline,
+      'Miofilin': CutDownMedicine.theophylline,
+      'Fevarin': CutDownMedicine.fluvoxamine,
+      'fluvoxamină': CutDownMedicine.fluvoxamine,
+      'Ciprinol': CutDownMedicine.ciprofloxacin,
+      'ciprofloxacină 500': CutDownMedicine.ciprofloxacin,
+      'Euthyrox 75': CutDownMedicine.levothyroxine,
+      'L-Thyroxin': CutDownMedicine.levothyroxine,
+      'Levotiroxină sodică': CutDownMedicine.levothyroxine,
+      'Acid alendronic': CutDownMedicine.bisphosphonate,
+      'Fosamax': CutDownMedicine.bisphosphonate,
+      'Nardil': CutDownMedicine.maoiIrreversible,
+      'tranilcipromină': CutDownMedicine.maoiIrreversible,
+      'Azilect': CutDownMedicine.maoiIrreversible,
+      'Moclobemidă': CutDownMedicine.maoiReversible,
+      'Aurorix 150': CutDownMedicine.maoiReversible,
+      'Ritalin': CutDownMedicine.stimulant,
+      'Elvanse': CutDownMedicine.stimulant,
+      'metilfenidat': CutDownMedicine.stimulant,
+      'Insulină glargină': CutDownMedicine.insulin,
+      'NovoRapid': CutDownMedicine.insulin,
+      'Lantus SoloStar': CutDownMedicine.insulin,
+      'Diaprel MR': CutDownMedicine.sulfonylurea,
+      'glimepiridă': CutDownMedicine.sulfonylurea,
+      'Amaryl': CutDownMedicine.sulfonylurea,
     };
 
     for (final MapEntry(key: name, value: cls) in cases.entries) {
@@ -49,9 +49,9 @@ void main() {
 
     test('several medicines give several classes', () {
       expect(medicineClasses(['Leponex', 'Fevarin', 'Lantus']), {
-        MedicineClass.clozapine,
-        MedicineClass.fluvoxamine,
-        MedicineClass.insulin,
+        CutDownMedicine.clozapine,
+        CutDownMedicine.fluvoxamine,
+        CutDownMedicine.insulin,
       });
     });
   });
@@ -70,8 +70,8 @@ void main() {
     test('a "yes" answer stands for each of the four; moclobemide gets every MAO-inhibitor rule', () {
       expect(effectiveMedicineClasses(Profile.empty, answer: CaffeineMedicineAnswer.yes), answeredYesClasses);
       expect(effectiveMedicineClasses(Profile.empty, answer: CaffeineMedicineAnswer.noneOfThese), isEmpty);
-      expect(maoiClasses, containsAll({MedicineClass.maoiIrreversible, MedicineClass.maoiReversible}));
-      expect(doctorFirstClasses, {MedicineClass.clozapine, MedicineClass.lithium, MedicineClass.theophylline});
+      expect(maoiClasses, containsAll({CutDownMedicine.maoiIrreversible, CutDownMedicine.maoiReversible}));
+      expect(doctorFirstClasses, {CutDownMedicine.clozapine, CutDownMedicine.lithium, CutDownMedicine.theophylline});
     });
 
     test('typed medicines are ignored without consent', () {

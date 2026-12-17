@@ -396,14 +396,14 @@ class CutDownAccess {
         if (!doctorFirst) notes.add(CutDownNote.helpfulToCut);
         notes.add(CutDownNote.riseWarning);
       }
-      if (meds.contains(MedicineClass.levothyroxine)) notes.add(CutDownNote.levothyroxineTiming);
+      if (meds.contains(CutDownMedicine.levothyroxine)) notes.add(CutDownNote.levothyroxineTiming);
       if (conditions.contains(Condition.quittingSmoking)) {
         notes.add(CutDownNote.smokingStopped);
-        if (meds.contains(MedicineClass.clozapine) || meds.contains(MedicineClass.olanzapine)) {
+        if (meds.contains(CutDownMedicine.clozapine) || meds.contains(CutDownMedicine.olanzapine)) {
           notes.add(CutDownNote.smokingRuleFirst);
         }
       }
-      if (meds.contains(MedicineClass.stimulant) || conditions.contains(Condition.adhd)) {
+      if (meds.contains(CutDownMedicine.stimulant) || conditions.contains(Condition.adhd)) {
         notes.add(CutDownNote.stimulantNote);
       }
     }
@@ -466,12 +466,12 @@ class CutDownAccess {
 
     // Row: bisphosphonate (H S3: every swap passes the medicine rules; area
     // 06 A14: plain water only). Caffeine swaps offer water too.
-    if ((sugar || caffeine) && meds.contains(MedicineClass.bisphosphonate)) flags.add(CutDownFlag.plainWaterOnly);
+    if ((sugar || caffeine) && meds.contains(CutDownMedicine.bisphosphonate)) flags.add(CutDownFlag.plainWaterOnly);
 
     // Caffeine hidden in swaps (H "More fixed rules"; C): for every kind,
     // since a sweet-drink or fast-food swap can change caffeine too. Age
     // unknown counts as under 18 (more protective).
-    if (!adult || pregnantOrFeeding || meds.any(const {...doctorFirstClasses, MedicineClass.fluvoxamine}.contains)) {
+    if (!adult || pregnantOrFeeding || meds.any(const {...doctorFirstClasses, CutDownMedicine.fluvoxamine}.contains)) {
       flags.add(CutDownFlag.swapCaffeineNamed);
     }
 
@@ -525,7 +525,7 @@ class CutDownAccess {
   final CaffeineLimit? limit;
 
   /// The medicine classes acted on.
-  final Set<MedicineClass> medicines;
+  final Set<CutDownMedicine> medicines;
 
   /// Caffeine setup shows the one-tap medicine question.
   final bool asksMedicineQuestion;
@@ -551,5 +551,5 @@ class CutDownAccess {
   bool get maoi => medicines.any(maoiClasses.contains);
 
   /// The lithium questions are asked at every check-in.
-  bool get lithium => medicines.contains(MedicineClass.lithium);
+  bool get lithium => medicines.contains(CutDownMedicine.lithium);
 }

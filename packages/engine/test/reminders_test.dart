@@ -13,6 +13,7 @@ ReminderSchedule schedule({
   bool gated = false,
   bool safetyPause = false,
   bool eatingFlagsRose = false,
+  int? offerCap,
 }) => ReminderSchedule(
   settings: settings,
   state: state,
@@ -21,6 +22,7 @@ ReminderSchedule schedule({
     gated: gated,
     safetyPause: safetyPause,
     eatingFlagsRose: eatingFlagsRose,
+    offerCap: offerCap,
   ),
 );
 
@@ -457,6 +459,30 @@ void main() {
       expect(offer.kind, ReminderOfferKind.stepUp);
       expect(offer.settings, before);
       expect(schedule(state: schedule(state: state).steppedUp(day0)).state.beforeStepDown, isNull);
+    });
+
+    test('no step-up above an approach cap (a low period: 1 a day; verify round 1)', () {
+      const before = ReminderSettings(slots: {CaptureSlot.lunch, CaptureSlot.dinner});
+      final state = loggedOn([addDays(day0, -1), addDays(day0, -9)]).copyWith(beforeStepDown: () => before);
+      expect(schedule(state: state, startedOn: addDays(day0, -40), offerCap: 1).offer(day0), isNull);
+      // A cap at or above what it restores leaves 0012 as it was.
+      expect(
+        schedule(state: state, startedOn: addDays(day0, -40), offerCap: 2).offer(day0)?.kind,
+        ReminderOfferKind.stepUp,
+      );
+    });
+
+    test('no step-up from 1 a day on fewer days back to every day under a cap (verify round 2)', () {
+      const before = ReminderSettings();
+      const now = ReminderSettings(fewerDays: true);
+      expect(before.perDay, 1);
+      final state = loggedOn([addDays(day0, -1), addDays(day0, -9)]).copyWith(beforeStepDown: () => before);
+      expect(schedule(settings: now, state: state, startedOn: addDays(day0, -40), offerCap: 1).offer(day0), isNull);
+      // Without a cap, 0012 offers it back as before.
+      expect(
+        schedule(settings: now, state: state, startedOn: addDays(day0, -40)).offer(day0)?.kind,
+        ReminderOfferKind.stepUp,
+      );
     });
 
     test('a declined offer is quiet for 3 weeks', () {

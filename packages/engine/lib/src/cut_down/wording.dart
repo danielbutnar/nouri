@@ -287,7 +287,7 @@ List<String> lostControlIn(String text) => phrasesIn(text, lostControlPhrases);
 /// (medicines.dart), plus the injection words ("shot" is left out: an
 /// espresso shot is not insulin).
 final _insulinWords = [
-  ...medicineNames[MedicineClass.insulin]!,
+  ...medicineNames[CutDownMedicine.insulin]!,
   'insulinei',
   'insulinele',
   'jab',

@@ -16,6 +16,9 @@ abstract interface class UserDataRepository {
   /// Stores [document] (JSON text) under [key].
   Future<void> write(String key, String document);
 
+  /// Removes the document under [key], if there is one.
+  Future<void> remove(String key);
+
   /// Removes everything Nouri stored on this device.
   Future<void> deleteAll();
 }
@@ -35,6 +38,9 @@ class MemoryUserDataRepository implements UserDataRepository {
 
   @override
   Future<void> write(String key, String document) async => documents[key] = document;
+
+  @override
+  Future<void> remove(String key) async => documents.remove(key);
 
   @override
   Future<void> deleteAll() async => documents.clear();
@@ -80,6 +86,9 @@ class LocalUserDataRepository implements UserDataRepository {
 
   @override
   Future<void> write(String key, String document) => _preferences.setString(prefix + key, document);
+
+  @override
+  Future<void> remove(String key) => _preferences.remove(prefix + key);
 
   @override
   Future<void> deleteAll() async {

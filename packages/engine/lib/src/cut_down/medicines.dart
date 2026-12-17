@@ -18,7 +18,7 @@ import '../profile/profile.dart';
 import '../text.dart';
 
 /// The classes H gives a rule to.
-enum MedicineClass {
+enum CutDownMedicine {
   clozapine,
   olanzapine,
   lithium,
@@ -45,25 +45,25 @@ enum MedicineClass {
 /// "Talk to your doctor before changing how much caffeine you have": the
 /// plan waits for "My doctor knows" (H "Who gets what": clozapine B,
 /// lithium C, theophylline C).
-const doctorFirstClasses = {MedicineClass.clozapine, MedicineClass.lithium, MedicineClass.theophylline};
+const doctorFirstClasses = {CutDownMedicine.clozapine, CutDownMedicine.lithium, CutDownMedicine.theophylline};
 
 /// Both MAO-inhibitor classes, which share every rule.
-const maoiClasses = {MedicineClass.maoiIrreversible, MedicineClass.maoiReversible};
+const maoiClasses = {CutDownMedicine.maoiIrreversible, CutDownMedicine.maoiReversible};
 
 /// Strong CYP1A2 inhibitors: cutting caffeine helps (H rows "Fluvoxamine",
 /// "Ciprofloxacin"; B).
-const cyp1a2InhibitorClasses = {MedicineClass.fluvoxamine, MedicineClass.ciprofloxacin};
+const cyp1a2InhibitorClasses = {CutDownMedicine.fluvoxamine, CutDownMedicine.ciprofloxacin};
 
 /// Medicines that can cause a low, so sugar used to treat one is never
 /// counted (H "Hypoglycaemia overrides everything").
-const lowRiskClasses = {MedicineClass.insulin, MedicineClass.sulfonylurea};
+const lowRiskClasses = {CutDownMedicine.insulin, CutDownMedicine.sulfonylurea};
 
 /// Folded names (INN in English and Romanian, and brands) per class. Some
 /// entries are phrases ("acid alendronic").
-const medicineNames = <MedicineClass, List<String>>{
-  MedicineClass.clozapine: ['clozapine', 'clozapina', 'clozapin', 'leponex', 'clozaril', 'zaponex', 'denzapine'],
-  MedicineClass.olanzapine: ['olanzapine', 'olanzapina', 'olanzapin', 'zyprexa', 'zalasta', 'olazax', 'egolanza'],
-  MedicineClass.lithium: [
+const medicineNames = <CutDownMedicine, List<String>>{
+  CutDownMedicine.clozapine: ['clozapine', 'clozapina', 'clozapin', 'leponex', 'clozaril', 'zaponex', 'denzapine'],
+  CutDownMedicine.olanzapine: ['olanzapine', 'olanzapina', 'olanzapin', 'zyprexa', 'zalasta', 'olazax', 'egolanza'],
+  CutDownMedicine.lithium: [
     'lithium',
     'litiu',
     'litiul',
@@ -74,7 +74,7 @@ const medicineNames = <MedicineClass, List<String>>{
     'quilonum',
     'eskalith',
   ],
-  MedicineClass.theophylline: [
+  CutDownMedicine.theophylline: [
     'theophylline',
     'teofilina',
     'teofilin',
@@ -88,8 +88,8 @@ const medicineNames = <MedicineClass, List<String>>{
     'teotard',
     'theotard',
   ],
-  MedicineClass.fluvoxamine: ['fluvoxamine', 'fluvoxamina', 'fevarin', 'faverin', 'luvox'],
-  MedicineClass.ciprofloxacin: [
+  CutDownMedicine.fluvoxamine: ['fluvoxamine', 'fluvoxamina', 'fevarin', 'faverin', 'luvox'],
+  CutDownMedicine.ciprofloxacin: [
     'ciprofloxacin',
     'ciprofloxacina',
     'ciprofloxacine',
@@ -99,7 +99,7 @@ const medicineNames = <MedicineClass, List<String>>{
     'ciproxin',
     'ciprofar',
   ],
-  MedicineClass.levothyroxine: [
+  CutDownMedicine.levothyroxine: [
     'levothyroxine',
     'levotiroxina',
     'levothyroxin',
@@ -114,7 +114,7 @@ const medicineNames = <MedicineClass, List<String>>{
     'thyrax',
     'berlthyrox',
   ],
-  MedicineClass.bisphosphonate: [
+  CutDownMedicine.bisphosphonate: [
     'alendronate',
     'alendronat',
     'acid alendronic',
@@ -132,7 +132,7 @@ const medicineNames = <MedicineClass, List<String>>{
     'bifosfonat',
     'bisfosfonat',
   ],
-  MedicineClass.maoiIrreversible: [
+  CutDownMedicine.maoiIrreversible: [
     'phenelzine',
     'fenelzina',
     'nardil',
@@ -153,8 +153,8 @@ const medicineNames = <MedicineClass, List<String>>{
     'mao inhibitor',
     'inhibitor mao',
   ],
-  MedicineClass.maoiReversible: ['moclobemide', 'moclobemida', 'aurorix', 'manerix'],
-  MedicineClass.stimulant: [
+  CutDownMedicine.maoiReversible: ['moclobemide', 'moclobemida', 'aurorix', 'manerix'],
+  CutDownMedicine.stimulant: [
     'methylphenidate',
     'metilfenidat',
     'ritalin',
@@ -171,7 +171,7 @@ const medicineNames = <MedicineClass, List<String>>{
     'amfetamina',
     'adderall',
   ],
-  MedicineClass.insulin: [
+  CutDownMedicine.insulin: [
     'insulin',
     'insulina',
     'insuline',
@@ -201,7 +201,7 @@ const medicineNames = <MedicineClass, List<String>>{
     'novomix',
     'insuman',
   ],
-  MedicineClass.sulfonylurea: [
+  CutDownMedicine.sulfonylurea: [
     'gliclazide',
     'gliclazida',
     'diaprel',
@@ -225,7 +225,7 @@ const medicineNames = <MedicineClass, List<String>>{
 
 /// The classes named in the [typed] medicine names (as the person typed
 /// them, any case, with or without diacritics).
-Set<MedicineClass> medicineClasses(Iterable<String> typed) => {
+Set<CutDownMedicine> medicineClasses(Iterable<String> typed) => {
   for (final name in typed)
     for (final entry in medicineNames.entries)
       if (phrasesIn(name, entry.value).isNotEmpty) entry.key,
@@ -259,15 +259,15 @@ enum CaffeineMedicineAnswer {
 /// each of them is assumed (more protective; C): the doctor step, the
 /// lithium questions and the MAO-inhibitor headache rule all apply.
 const answeredYesClasses = {
-  MedicineClass.clozapine,
-  MedicineClass.lithium,
-  MedicineClass.theophylline,
-  MedicineClass.maoiIrreversible,
+  CutDownMedicine.clozapine,
+  CutDownMedicine.lithium,
+  CutDownMedicine.theophylline,
+  CutDownMedicine.maoiIrreversible,
 };
 
 /// The classes Nouri acts on: those typed, when [medicinesKnown], plus the
 /// ones a "yes" [answer] stands for.
-Set<MedicineClass> effectiveMedicineClasses(Profile profile, {CaffeineMedicineAnswer? answer}) => {
+Set<CutDownMedicine> effectiveMedicineClasses(Profile profile, {CaffeineMedicineAnswer? answer}) => {
   if (medicinesKnown(profile)) ...medicineClasses(profile.medicines),
   if (answer == CaffeineMedicineAnswer.yes || answer == CaffeineMedicineAnswer.yesDoctorKnows) ...answeredYesClasses,
 };

@@ -1,0 +1,263 @@
+// The approaches the person chose, and what they add up to today (decision
+// 0015; research/behaviour/conditions/README.md §7 and §8).
+//
+// Stored as the `approaches` record, only under the "conditions and
+// medicines" consent (0003 part 6; README §8 "Store the least": the
+// approach, the person's switches and their inside answers, no scores).
+// Withdrawing that consent deletes the record, and so does "Delete all my
+// data". A choice for a condition the person no longer reports is dropped.
+//
+// Nothing here switches an approach on by itself: the person presses Start
+// on the preview (0015 decision 2; README §7.1–7.2). The engine resolver
+// (Adaptation.resolve) reads SafetyGates and never changes them, so an
+// approach can only make Nouri more careful (0003 part 2.3 and part 7).
+import 'dart:async';
+
+import 'package:engine/engine.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../data/current_date.dart';
+import '../../data/storage/records.dart';
+import '../onboarding/profile_state.dart';
+import 'conditions_flags.dart';
+
+/// The approaches record, version 1: [ApproachState.toJson].
+final approachesRecord = RecordType<ApproachState>(
+  key: 'approaches',
+  version: 1,
+  encode: (state) => state.toJson(),
+  decode: ApproachState.fromJson,
+);
+
+final approachesProvider = NotifierProvider<ApproachesController, ApproachState>(ApproachesController.new);
+
+class ApproachesController extends Notifier<ApproachState> with PersistedNotifier<ApproachState> {
+  @override
+  RecordType<ApproachState> get record => approachesRecord;
+
+  @override
+  ApproachState build() {
+    final consented = ref.watch(profileProvider.select((p) => p.consent.conditionsAndMedicines));
+    final reported = ref.watch(profileProvider.select((p) => p.conditions));
+    final records = ref.watch(userRecordsProvider);
+    if (!consented) {
+      // Consent withdrawn (or never given): nothing about conditions is
+      // kept (0003 part 6; README §8).
+      if (records.repository.read(record.key) != null) _remove(records);
+      return ApproachState.empty;
+    }
+    final stored = loadStored() ?? ApproachState.empty;
+    final kept = ApproachState({
+      for (final e in stored.choices.entries)
+        if (reported.contains(e.key)) e.key: e.value,
+    });
+    if (kept.choices.length != stored.choices.length) {
+      // The person no longer reports a condition: its choices go too.
+      unawaited(records.save(record, kept).catchError(_logged));
+    }
+    return kept;
+  }
+
+  void _remove(UserRecords records) => unawaited(records.remove(record).catchError(_logged));
+
+  static void _logged(Object error) => debugPrint('Nouri: could not update "approaches" ($error).');
+
+  DateTime get _today => ref.read(currentDateProvider);
+
+  /// Start (or save) the approach for [condition] with the person's own
+  /// switches and answers. Only for a condition the person may see; false
+  /// when nothing was stored (the consent or the report has gone since the
+  /// preview opened).
+  bool start(Condition condition, ApproachChoice choice) {
+    if (!ref.read(availableConditionsProvider).contains(condition)) return false;
+    state = state.withChoice(condition, choice);
+    return true;
+  }
+
+  /// Switches one change on or off. A fixed change has no switch.
+  void setChange(Condition condition, String changeId, {required bool on}) {
+    final choice = state.choices[condition];
+    final change = approachFor(condition)?.change(changeId);
+    if (choice == null || change == null || !change.switchable) return;
+    final off = {...choice.offChanges}..remove(changeId);
+    final onSet = {...choice.onChanges}..remove(changeId);
+    if (change.defaultOn && !on) off.add(changeId);
+    if (!change.defaultOn && on) onSet.add(changeId);
+    state = state.withChoice(condition, choice.copyWith(offChanges: off, onChanges: onSet));
+  }
+
+  /// The whole approach off, in one tap. Its choices are deleted (README
+  /// §7.5).
+  void stop(Condition condition) {
+    if (!state.choices.containsKey(condition)) return;
+    state = state.without(condition);
+  }
+
+  /// "Still useful?" answered with keep: asked again in 3 months (README
+  /// §7.5; design choice, grade C).
+  void keepStillUseful(Condition condition) => _update(condition, (c) => c.copyWith(stillUsefulAskedOn: _today));
+
+  /// "Is this still a low period?" Yes: it goes on from today. No: it ends
+  /// (README §3.2 and §7.5; design choice, grade C).
+  void answerLowPeriod(Condition condition, {required bool still}) => _update(
+    condition,
+    (c) => c.copyWith(
+      answers: still
+          ? c.answers.copyWith(lowPeriodConfirmedOn: _today)
+          : c.answers.copyWith(lowPeriodSince: null, lowPeriodConfirmedOn: null),
+    ),
+  );
+
+  void _update(Condition condition, ApproachChoice Function(ApproachChoice) change) {
+    final choice = state.choices[condition];
+    if (choice == null) return;
+    state = state.withChoice(condition, change(choice));
+  }
+}
+
+/// What the person's active approaches add up to today, for this build.
+/// The gates come first: this only ever adds protection (0003 part 7).
+///
+/// Consumed today by [numbersShownProvider] and [reminderOfferCapProvider]
+/// (profile_state.dart) and by the "How Nouri adapts to you" screen. The
+/// rest (planning, reminder style, feedback, reward, lapse, tone, body
+/// signals, food range, model tags) waits for the screens that use it.
+final adaptationProvider = Provider<Adaptation>(
+  (ref) => resolveAdaptation(
+    profile: ref.watch(profileProvider),
+    gates: ref.watch(gatesProvider),
+    state: ref.watch(approachesProvider),
+    enabled: ref.watch(enabledConditionsProvider),
+    today: ref.watch(currentDateProvider),
+  ),
+);
+
+/// [Adaptation.resolve], falling back to no approach should a clash ever
+/// reach a phone.
+Adaptation resolveAdaptation({
+  required Profile profile,
+  required SafetyGates gates,
+  required ApproachState state,
+  required Set<Condition> enabled,
+  required DateTime today,
+}) {
+  if (enabled.isEmpty) return Adaptation.none(gates);
+  try {
+    return Adaptation.resolve(profile: profile, gates: gates, state: state, enabled: enabled, today: today);
+  } on UnresolvedClash catch (error) {
+    // The engine tests prove no wave-1 combination clashes (0003 part 7).
+    // Should one ever reach a phone, Nouri falls back to no approach: the
+    // gates still hold, so nothing safety-related is lost.
+    debugPrint('Nouri: approaches could not be combined ($error); using none.');
+    return Adaptation.none(gates);
+  }
+}
+
+/// The merged result as it would stand if [condition]'s choice were
+/// [draft]: the preview shows each change as it would really stand after
+/// Start, with a low period or the eating-disorder gate holding the
+/// reminder offer down, or a stricter goal pace or feedback form from
+/// another approach (0015 decision 2 and criterion 3; README §7.4; design
+/// choice, grade C).
+Adaptation draftAdaptation(WidgetRef ref, Condition condition, ApproachChoice draft) => resolveAdaptation(
+  profile: ref.watch(profileProvider),
+  gates: ref.watch(gatesProvider),
+  state: ref.watch(approachesProvider).withChoice(condition, draft),
+  enabled: ref.watch(enabledConditionsProvider),
+  today: ref.watch(currentDateProvider),
+);
+
+/// The changes a safety rule settles for this person ([settledBySafety]):
+/// the screens show them as the rule holds them, with no switch.
+final safetySettledProvider = Provider<Map<String, SafetySettles>>(
+  (ref) => settledBySafety(ref.watch(profileProvider), ref.watch(gatesProvider)),
+);
+
+/// Why alcohol must be zero for this person ([zeroAlcoholFor]: 0003 part 5
+/// for pregnancy and breastfeeding, area 01 rule 12 for under 18 and liver
+/// disease), or null.
+final zeroAlcoholProvider = Provider<ZeroAlcohol?>(
+  (ref) => zeroAlcoholFor(ref.watch(profileProvider), ref.watch(gatesProvider)),
+);
+
+/// Where one change stands for the person, for the preview and the "How
+/// Nouri adapts to you" screen (README §7.2 and §7.4).
+enum ChangeStatus {
+  /// On, and its answers fit today: Nouri uses it now.
+  inUse,
+
+  /// On, but used only when the answers fit (a low period, medicine times).
+  onWhenFits,
+
+  /// On and its answers fit, but a stricter rule in the merged result
+  /// keeps it from taking full effect now (a low period or a gate holding
+  /// the reminder offer below what this change offers, or another
+  /// approach's stricter goal pace or feedback form).
+  heldBack,
+
+  /// Switched off by the person.
+  off,
+
+  /// Off unless the person switches it on.
+  offByDefault,
+
+  /// Taken away by the eating-disorder gate, whatever the switch says
+  /// (0003 part 4; README §3.6 and §4 D10).
+  edGate,
+
+  /// Held on by a safety rule, whatever the switch or answers say (zero
+  /// alcohol: 0003 part 5 or area 01 rule 12; [SafetySettles.keptOn]).
+  safetyOn,
+
+  /// Kept off by a 0003 rule, whatever the switch or answers say: the rule
+  /// makes it impossible or untrue ([SafetySettles.keptOff]).
+  safetyOff,
+}
+
+/// [change]'s status under [choice] on [today]. Matches what
+/// [Adaptation.resolve] applies: in use exactly when it is in the active
+/// change list and the merged result does not hold it back. With
+/// [reminderOfferUpTo] (the merged [Adaptation.reminderOfferUpTo]), a
+/// change offering more reminders than that is held back, not "in use"
+/// (0015 decision 2 and criterion 3: say what is really in force; design
+/// choice, grade C). With [merged] (the merged [Adaptation.dimensions]), a
+/// change whose goal pace or feedback form the merged result makes
+/// stricter is held back too: "no new goals" in a low period outranks an
+/// if-then goal, and words only outrank ranges. So is a change whose lapse
+/// script is not the one the merged result uses (only one is in force). [settled] ([safetySettledProvider]) comes after the
+/// eating-disorder gate and before the person's switch, as in the
+/// resolver.
+ChangeStatus changeStatus(
+  ApproachChange change,
+  ApproachChoice choice, {
+  required DateTime today,
+  required bool eatingDisorderGate,
+  int? reminderOfferUpTo,
+  Dimensions? merged,
+  Map<String, SafetySettles> settled = const {},
+}) {
+  final effect = change.effectFor(choice.answers);
+  if (eatingDisorderGate && effect.foodRange.triggerFoodDistance) return ChangeStatus.edGate;
+  switch (settled[change.id]) {
+    case SafetySettles.keptOn:
+      return ChangeStatus.safetyOn;
+    case SafetySettles.keptOff:
+      return ChangeStatus.safetyOff;
+    case null:
+  }
+  if (!change.isOnFor(choice)) return change.defaultOn ? ChangeStatus.off : ChangeStatus.offByDefault;
+  if (!change.appliesTo(choice.answers, today)) return ChangeStatus.onWhenFits;
+  if (reminderOfferUpTo != null && effect.reminderCount.offerUpTo > reminderOfferUpTo) return ChangeStatus.heldBack;
+  if (merged != null) {
+    final pace = effect.goal.pace;
+    if (pace != GoalPace.normal && merged.goal.pace.index > pace.index) return ChangeStatus.heldBack;
+    final form = effect.feedback.form;
+    if (form != FeedbackForm.numbers && merged.feedback.form.index > form.index) return ChangeStatus.heldBack;
+    // Only one lapse script is in force (D7 takes the max), so a change
+    // whose script lost is held back (verify round 5).
+    final script = effect.lapse.script;
+    if (script != LapseScript.standard && merged.lapse.script != script) return ChangeStatus.heldBack;
+  }
+  return ChangeStatus.inUse;
+}

@@ -8,6 +8,8 @@ import '../../data/storage/records.dart';
 import '../../design/design.dart';
 import '../../router.dart';
 import '../account/account_card.dart';
+import '../conditions/adapts_entry.dart';
+import '../conditions/approaches_state.dart';
 import '../cut_down/cut_down_copy.dart';
 import '../cut_down/cut_down_flags.dart';
 import '../cut_down/cut_down_state.dart';
@@ -49,6 +51,7 @@ class MeScreen extends StatelessWidget {
             const _DefaultsCard(),
             const GroupLabel('Food and health'),
             const _FoodCard(),
+            const AdaptsEntry(),
             const GroupLabel('Account'),
             const AccountCard(),
             const GroupLabel('Data'),
@@ -116,12 +119,19 @@ class _TalkCard extends ConsumerWidget {
     final controller = ref.read(settingsProvider.notifier);
     final gates = ref.watch(gatesProvider);
     final reminders = ref.watch(remindersProvider);
+    // An approach the person chose can ask for words only (0015; README §4
+    // D5). The switch keeps the person's own choice, and says why numbers
+    // are hidden now. Never in the family build: no approach is active there.
+    final wordsOnly =
+        settings.numbers && !ref.watch(numbersShownProvider) && ref.watch(adaptationProvider).active.isNotEmpty;
     return SettingsCard(
       rows: [
         if (gates.numbersAllowed)
           SettingsSwitchRow(
             title: 'Numbers',
-            subtitle: 'kcal and protein as ranges, one tap down',
+            subtitle: wordsOnly
+                ? 'Words only for now, as set in How Nouri adapts to you'
+                : 'kcal and protein as ranges, one tap down',
             value: settings.numbers,
             onTap: controller.toggleNumbers,
           )
@@ -183,7 +193,12 @@ class _TalkCard extends ConsumerWidget {
                   spacing: NouriSpace.x2,
                   children: [
                     Text('Reminders', style: NouriText.bodyStrong),
-                    Text(_reminderLabels[reminders], style: NouriText.caption.copyWith(color: NouriColors.textMuted)),
+                    Text(
+                      gates.maxReminders < maxReminders
+                          ? '${_reminderLabels[reminders]} · one a day at most ${reminderCapReason(gates.numbersLocks)}'
+                          : _reminderLabels[reminders],
+                      style: NouriText.caption.copyWith(color: NouriColors.textMuted),
+                    ),
                   ],
                 ),
               ),

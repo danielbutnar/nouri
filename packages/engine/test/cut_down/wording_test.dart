@@ -19,7 +19,7 @@ void main() {
       expect(wordsIn('It is not a ‘detox’'), ['it', 'is', 'not', 'a', 'detox']);
       expect(wordsIn("my insulin's dose"), ['my', 'insulin', 'dose']);
       expect(wordsIn("I don't, can't"), ['i', "don't", "can't"]);
-      expect(medicineClasses(["Lithium's fine"]), {MedicineClass.lithium});
+      expect(medicineClasses(["Lithium's fine"]), {CutDownMedicine.lithium});
     });
 
     test('phrases match whole words only', () {

@@ -126,8 +126,9 @@ const overdrinkingNoteMl = 5000;
 /// the thumb, not a target.
 const maxLoggedDayMl = 11000;
 
-/// Conditions where a clinician, not Nouri, sets fluid (rule 2).
-const _clinicianSetsFluid = {Condition.heartFailure, Condition.kidneyDisease, Condition.liverDisease};
+/// Conditions where a clinician, not Nouri, sets fluid (rule 2). Public so
+/// setup can say so when one is reported.
+const clinicianSetsFluid = {Condition.heartFailure, Condition.kidneyDisease, Condition.liverDisease};
 
 int _roundTo50(double ml) => (ml / 50).round() * 50;
 
@@ -141,7 +142,7 @@ FluidTarget fluidTarget(Profile profile, DateTime now) {
     return FluidTarget._(basis: const [FluidBasis.clinicianLimit], clinicianNote: limit.note.trim());
   }
   // Rule 2: conditions where fluid may need limiting, with no limit entered.
-  if (profile.conditions.any(_clinicianSetsFluid.contains)) {
+  if (profile.conditions.any(clinicianSetsFluid.contains)) {
     return const FluidTarget._(basis: [FluidBasis.askClinician]);
   }
   // Rule 22: neutral logging only.
