@@ -129,6 +129,7 @@ jobs:
           "$aapt" dump badging "$apk" | grep -q "POST_NOTIFICATIONS"
           "$aapt" dump xmltree "$apk" AndroidManifest.xml | grep -q "ScheduledNotificationReceiver"
           "$aapt" dump xmltree "$apk" AndroidManifest.xml | grep -q "NouriBootReceiver"
+          "$aapt" dump xmltree "$apk" AndroidManifest.xml | grep -q "ActionBroadcastReceiver"
           if "$aapt" dump xmltree "$apk" AndroidManifest.xml | grep -q "ScheduledNotificationBootReceiver"; then
             echo "The plugin's own boot receiver is registered; it replays reminders hours late"; exit 1
           fi
