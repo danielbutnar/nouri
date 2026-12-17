@@ -8,9 +8,10 @@ plugins {
 
 // The release signing key (phase 7). Android installs an update over an
 // existing Nouri, keeping its data, only when both are signed with the same
-// key. CI writes android/key.properties from two repository secrets
-// (ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD; see
-// .github/workflows/native.yml). Without that file (local builds, a repo
+// key. CI writes android/key.properties from two secrets of the
+// android-release environment (ANDROID_KEYSTORE_BASE64,
+// ANDROID_KEYSTORE_PASSWORD; see .github/workflows/native.yml and
+// tool/ci/android-signing-key.sh). Without that file (local builds, a repo
 // without the secrets) the release build falls back to the machine's debug
 // key, which differs on every CI runner. key.properties and *.jks are
 // ignored by git: the key is never committed.

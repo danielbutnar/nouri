@@ -14,7 +14,7 @@
 ; - Unsigned: SmartScreen shows "Windows protected your PC" > More info >
 ;   Run anyway. No paid code signing (no paid services).
 ;
-; Built in CI: ISCC /DAppVersion=x.y.z /DSourceDir=<Release folder> /DOutputDir=<dir> nouri.iss
+; Built in CI: ISCC /DAppVersion=x.y.z.<run number> /DSourceDir=<Release folder> /DOutputDir=<dir> nouri.iss
 
 #ifndef AppVersion
   #define AppVersion "0.1.0"
@@ -74,6 +74,7 @@ Name: "{autodesktop}\Nouri"; Filename: "{app}\nouri.exe"; AppUserModelID: "App.N
 ; uninstalling removes them (never created here, only cleaned up).
 Root: HKCU; Subkey: "Software\Classes\AppUserModelId\App.Nouri.Nouri"; Flags: uninsdeletekey dontcreatekey
 Root: HKCU; Subkey: "Software\Classes\CLSID\{{6F1C2A54-3B0E-4D5A-9A57-2C8E4F7D9B13}"; Flags: uninsdeletekey dontcreatekey
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\PushNotifications\Backup\App.Nouri.Nouri"; Flags: uninsdeletekey dontcreatekey
 
 [UninstallRun]
 ; Close a running Nouri so its files can be removed.

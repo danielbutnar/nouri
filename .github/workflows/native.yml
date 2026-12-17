@@ -52,8 +52,15 @@ jobs:
   android:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    # Nouri's signing key lives only in the android-release environment, whose
+    # deployment rule (repository Settings › Environments) admits main and v*
+    # tags. Other branches and manual runs of other refs get no environment,
+    # so no key: they build with the runner's debug key.
+    environment: ${{ (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) && 'android-release' || '' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
       # app/android/.../NouriBootReceiver.java calls package-private code and
       # reads the private cache of flutter_local_notifications 23.2.0, to drop
       # reminders more than 2 hours past due after a reboot (0012). An upgrade
@@ -67,11 +74,11 @@ jobs:
             echo "::error file=app/android/app/src/main/java/com/dexterous/flutterlocalnotifications/NouriBootReceiver.java::flutter_local_notifications is '$v', not 23.2.0. NouriBootReceiver depends on its internals (removeNotificationFromCache, rescheduleNotifications, the scheduled_notifications cache, scheduledDateTime and timeZoneName). Re-check it against the new source, then update this guard."
             exit 1
           fi
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
         with:
           distribution: temurin
           java-version: '17'
-      - uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
@@ -91,57 +98,27 @@ jobs:
           test -d "$ANDROID_HOME/ndk/$ndk"
       # Android keeps an app's data across an update only if both APKs are
       # signed with the same key. The runner's debug key is new on every run,
-      # so the release key comes from repository secrets (never the repo).
+      # so Nouri's key comes from the android-release environment: two
+      # secrets (the PKCS#12 key file as base64 and its password) and the
+      # variable ANDROID_CERT_SHA256 (its certificate fingerprint, public).
+      # tool/new-android-key.ps1 makes all three on Daniel's PC.
       - name: Release signing key
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-        shell: bash
-        run: |
-          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ]; then
-            msg="No ANDROID_KEYSTORE_BASE64/ANDROID_KEYSTORE_PASSWORD secrets: the APK is signed with this runner's debug key and cannot update an earlier install."
-            # A tagged release must carry Nouri's own key. main and branches
-            # still build; the release text then says plainly what that means.
-            if [[ "$GITHUB_REF" == refs/tags/v* ]]; then echo "::error::$msg"; exit 1; fi
-            echo "::warning::$msg"
-            exit 0
-          fi
-          # Tolerates a value pasted with line breaks or spaces.
-          printf %s "$KEYSTORE_BASE64" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/nouri-release.jks" \
-            || { echo "::error::ANDROID_KEYSTORE_BASE64 is not the base64 of Nouri's .jks"; exit 1; }
-          {
-            echo "storeFile=$RUNNER_TEMP/nouri-release.jks"
-            echo "storePassword=$KEYSTORE_PASSWORD"
-            echo "keyAlias=nouri"
-            echo "keyPassword=$KEYSTORE_PASSWORD"
-          } > app/android/key.properties
+          CERT_SHA256: ${{ vars.ANDROID_CERT_SHA256 }}
+        run: bash tool/ci/android-signing-key.sh
       # The build number rises with every run, so each APK is a newer
       # version than the last (Android refuses downgrades).
       - name: Build APK
         run: flutter build apk --release --build-number=${{ github.run_number }}
         working-directory: app
-      # The certificate of Nouri's release key (public, not a secret). A
-      # different key in the secrets would silently break updates, so a
-      # mismatch fails the build.
+      # A different key from the one whose fingerprint is recorded would
+      # silently break updates, so a mismatch fails the build.
       - name: Check the signature
-        working-directory: app
         env:
-          EXPECTED_CERT_SHA256: 82403a930af5da662ba7d51a92c2173cf97514ef767b9b2aa47a66f397a4e9c7
-        shell: bash
-        run: |
-          apk=build/app/outputs/flutter-apk/app-release.apk
-          apksigner=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
-          "$apksigner" verify --print-certs "$apk" | tee "$RUNNER_TEMP/apksigner.txt"
-          # The first signer's line ends in "certificate SHA-256 digest: <hex>".
-          cert=$(sed -n 's/.*certificate SHA-256 digest: *\([0-9a-f]*\).*/\1/p' "$RUNNER_TEMP/apksigner.txt" | head -1)
-          [[ "$cert" =~ ^[0-9a-f]{64}$ ]] || { echo "::error::Could not read the APK's certificate SHA-256 (got '$cert')"; exit 1; }
-          echo "Signing certificate SHA-256: $cert"
-          if [ -f android/key.properties ]; then
-            [ "$cert" = "$EXPECTED_CERT_SHA256" ] || { echo "::error::The release key in the secrets is not Nouri's (expected $EXPECTED_CERT_SHA256)"; exit 1; }
-            echo "fixed $cert" > "$RUNNER_TEMP/android-signing.txt"
-          else
-            echo "debug $cert" > "$RUNNER_TEMP/android-signing.txt"
-          fi
+          CERT_SHA256: ${{ vars.ANDROID_CERT_SHA256 }}
+        run: bash tool/ci/android-check-signature.sh app/build/app/outputs/flutter-apk/app-release.apk
       - name: Check the APK (package, permissions, notification receivers)
         working-directory: app
         run: |
@@ -156,13 +133,17 @@ jobs:
             echo "The plugin's own boot receiver is registered; it replays reminders hours late"; exit 1
           fi
           cp "$apk" "$RUNNER_TEMP/nouri-android.apk"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: nouri-android
           path: |
             ${{ runner.temp }}/nouri-android.apk
             ${{ runner.temp }}/android-signing.txt
           if-no-files-found: error
+      # The key file and its password never outlive the job's steps.
+      - name: Remove the key from the runner
+        if: always()
+        run: rm -f "$RUNNER_TEMP/nouri-release.p12" app/android/key.properties
 
   linux:
     # Built on the oldest supported Ubuntu image: the AppImage carries no
@@ -171,10 +152,12 @@ jobs:
     runs-on: ubuntu-22.04
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
       - name: Linux build tools
         run: sudo apt-get update && sudo apt-get install -y ninja-build libgtk-3-dev xvfb dbus-x11 x11-apps imagemagick fuse3 desktop-file-utils
-      - uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
@@ -205,22 +188,28 @@ jobs:
       - name: Package (tar.gz)
         run: tar -czf "$RUNNER_TEMP/nouri-linux-x64.tar.gz" -C app/build/linux/x64/release bundle
       # One runnable file: the bundle inside an AppImage (app/linux/packaging).
-      # appimagetool is AppImage's official builder, pinned to release 1.9.0
-      # and checked against its sha256. It adds AppImage's static type2
-      # runtime (needs fusermount from fuse3 or fuse, not libfuse2).
+      # appimagetool is AppImage's official builder, pinned to release 1.9.0;
+      # the runtime it puts at the front of the file (AppImage's static type2
+      # runtime, which needs fusermount from fuse3 or fuse, not libfuse2) is
+      # pinned to type2-runtime release 20251108 and passed in with
+      # --runtime-file, so nothing comes from a moving "continuous" build.
+      # Both are checked against their sha256.
       - name: Package (AppImage)
         run: |
           appdir="$RUNNER_TEMP/Nouri.AppDir"
           mkdir -p "$appdir/usr/bin"
           cp -r app/build/linux/x64/release/bundle/. "$appdir/usr/bin/"
-          cp app/linux/packaging/AppRun app/linux/packaging/nouri.desktop app/linux/packaging/nouri.png "$appdir/"
-          cp app/linux/packaging/nouri.png "$appdir/.DirIcon"
+          cp app/linux/packaging/AppRun app/linux/packaging/app.nouri.nouri.desktop app/linux/packaging/app.nouri.nouri.png "$appdir/"
+          cp app/linux/packaging/app.nouri.nouri.png "$appdir/.DirIcon"
           chmod +x "$appdir/AppRun"
           curl -fsSL --retry 3 -o "$RUNNER_TEMP/appimagetool" \
             https://github.com/AppImage/appimagetool/releases/download/1.9.0/appimagetool-x86_64.AppImage
           echo "46fdd785094c7f6e545b61afcfb0f3d98d8eab243f644b4b17698c01d06083d1  $RUNNER_TEMP/appimagetool" | sha256sum -c -
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/runtime-x86_64" \
+            https://github.com/AppImage/type2-runtime/releases/download/20251108/runtime-x86_64
+          echo "2fca8b443c92510f1483a883f60061ad09b46b978b2631c807cd873a47ec260d  $RUNNER_TEMP/runtime-x86_64" | sha256sum -c -
           chmod +x "$RUNNER_TEMP/appimagetool"
-          ARCH=x86_64 APPIMAGE_EXTRACT_AND_RUN=1 "$RUNNER_TEMP/appimagetool" --no-appstream "$appdir" "$RUNNER_TEMP/nouri-x86_64.AppImage"
+          ARCH=x86_64 APPIMAGE_EXTRACT_AND_RUN=1 "$RUNNER_TEMP/appimagetool" --no-appstream --runtime-file "$RUNNER_TEMP/runtime-x86_64" "$appdir" "$RUNNER_TEMP/nouri-x86_64.AppImage"
           ls -l "$RUNNER_TEMP/nouri-x86_64.AppImage"
       - name: Launch the AppImage (smoke test)
         run: |
@@ -241,7 +230,15 @@ jobs:
           pgrep -f "usr/bin/nouri" || { cat "$RUNNER_TEMP/appimage.log"; exit 1; }
           echo "Nouri (AppImage) is running"
           pkill -f "usr/bin/nouri"
-      - uses: actions/upload-artifact@v4
+          # The optional menu entry (AppRun --add-to-menu / --remove-from-menu).
+          "$RUNNER_TEMP/nouri-x86_64.AppImage" --appimage-extract-and-run --add-to-menu
+          entry="$HOME/.local/share/applications/app.nouri.nouri.desktop"
+          grep -q "^Exec=\"$RUNNER_TEMP/nouri-x86_64.AppImage\"" "$entry" || { cat "$entry"; exit 1; }
+          test -f "$HOME/.local/share/icons/hicolor/256x256/apps/app.nouri.nouri.png"
+          desktop-file-validate "$entry"
+          "$RUNNER_TEMP/nouri-x86_64.AppImage" --appimage-extract-and-run --remove-from-menu
+          test ! -e "$entry"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: nouri-linux
           path: |
@@ -255,15 +252,17 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
-      - uses: subosito/flutter-action@v2
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
           cache: true
       - run: flutter pub get
       - name: Build
-        run: flutter build windows --release
+        run: flutter build windows --release --build-number=${{ github.run_number }}
         working-directory: app
       - name: Launch (smoke test)
         shell: pwsh
@@ -320,7 +319,7 @@ jobs:
           $iscc = Find-Iscc
           if (-not $iscc) {
             foreach ($attempt in 1..3) {
-              choco install innosetup -y --no-progress
+              choco install innosetup --version 6.7.1 -y --no-progress
               if ($LASTEXITCODE -eq 0) { break }
               "choco attempt $attempt failed"; Start-Sleep -Seconds 15
             }
@@ -328,7 +327,25 @@ jobs:
           }
           if (-not $iscc) { Write-Error 'Inno Setup (ISCC.exe) not found'; exit 1 }
           "Using $iscc"
-          $version = (Select-String -Path app/pubspec.yaml -Pattern '^version:\s*([0-9.]+)').Matches[0].Groups[1].Value
+          # Inno Setup comes with the runner image, or from Chocolatey (pinned
+          # to 6.7.1, the version on the runner image in December 2026; Chocolatey checks the installer's checksum). ISCC.exe
+          # carries no version in its file metadata, so the version is read
+          # from Inno Setup's uninstall entry and logged; nouri.iss needs 6.3
+          # or newer (x64compatible).
+          $entry = Get-ItemProperty -ErrorAction SilentlyContinue -Path `
+            'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\Inno Setup 6_is1',
+            'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Inno Setup 6_is1',
+            'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Inno Setup 6_is1' | Select-Object -First 1
+          $isccVersion = "$($entry.DisplayVersion)"
+          if (-not $isccVersion) {
+            "::warning::Inno Setup's version could not be read; the compile below still needs 6.3 or newer."
+          } else {
+            "Inno Setup $isccVersion"
+            if ([version]($isccVersion -replace '[^0-9.].*$', '') -lt [version]'6.3') { Write-Error "Inno Setup $isccVersion is older than 6.3"; exit 1 }
+          }
+          # 0.1.0 from pubspec.yaml plus the run number: every installer is a
+          # newer version than the last.
+          $version = (Select-String -Path app/pubspec.yaml -Pattern '^version:\s*([0-9.]+)').Matches[0].Groups[1].Value + '.${{ github.run_number }}'
           $release = Resolve-Path app/build/windows/x64/runner/Release
           & $iscc "/DAppVersion=$version" "/DSourceDir=$release" "/DOutputDir=$env:RUNNER_TEMP" app/windows/installer/nouri.iss
           if ($LASTEXITCODE -ne 0) { exit 1 }
@@ -381,7 +398,7 @@ jobs:
             'Mai simplu: descarca si ruleaza nouri-windows-setup.exe.'
           ) | Set-Content "$stage\CITESTE-MA - README.txt"
           Compress-Archive -Path $stage -DestinationPath "$env:RUNNER_TEMP/nouri-windows-x64.zip"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: nouri-windows
           path: |
@@ -390,7 +407,7 @@ jobs:
           if-no-files-found: error
       - name: Keep the setup log when something failed
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: windows-setup-log
           path: ${{ runner.temp }}/setup.log
@@ -400,8 +417,10 @@ jobs:
     runs-on: macos-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
-      - uses: subosito/flutter-action@v2
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
@@ -449,7 +468,7 @@ jobs:
           echo "Nouri (dmg) is running (pid $pid)"
           kill $pid; wait $pid 2>/dev/null || true
           hdiutil detach "$mnt" || { sleep 5; hdiutil detach -force "$mnt"; }
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: nouri-macos
           path: |
@@ -466,11 +485,12 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
+          persist-credentials: false
           sparse-checkout: .github/release-notes.md
           sparse-checkout-cone-mode: false
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           path: dist
           merge-multiple: true
@@ -482,14 +502,22 @@ jobs:
           rm -f dist/*.png
           read -r kind cert < dist/android-signing.txt
           rm -f dist/android-signing.txt
+          # Checksums, so a download can be checked against what CI built.
+          (cd dist && sha256sum -- * > SHA256SUMS.txt)
+          cat dist/SHA256SUMS.txt
           ls -l dist
           if [ "$kind" = fixed ]; then
             signing="Signed with Nouri's own key (certificate SHA-256 \`$cert\`). From now on a newer APK installs over the older one and keeps your data. **Once only:** if Nouri on your phone came from an older test build signed with a temporary key, Android refuses this one (\"App not installed\" or \"conflicts with an existing package\"). Uninstall that old Nouri first; this deletes its data on the phone. Me › Export my data keeps a copy, but it cannot be imported back yet."
           else
             signing="**This APK is signed with a temporary key, not Nouri's own.** Android refuses to install it over an earlier Nouri (\"App not installed\"); you would have to uninstall Nouri first, which deletes its data on the phone. Me › Export my data keeps a copy, but it cannot be imported back yet."
           fi
-          export SHA="${GITHUB_SHA::7}" ANDROID_SIGNING="$signing"
-          python3 -c 'import os,sys; t=open(".github/release-notes.md").read(); sys.stdout.write(t.replace("{SHA}", os.environ["SHA"]).replace("{ANDROID_SIGNING}", os.environ["ANDROID_SIGNING"]))' > notes.md
+          if [ "$kind" = fixed ]; then
+            signing_ro="Acest APK e semnat cu cheia proprie a lui Nouri; de acum, un APK nou se instalează peste cel vechi și își păstrează datele. O singură dată: dacă ai un Nouri de test mai vechi, semnat cu o cheie temporară, dezinstalează-l întâi (datele lui de pe telefon se pierd)."
+          else
+            signing_ro="Atenție: acest APK e semnat cu o cheie temporară. Nu se poate instala peste un Nouri existent; ar trebui să-l dezinstalezi întâi, iar datele de pe telefon se pierd."
+          fi
+          export SHA="${GITHUB_SHA::7}" ANDROID_SIGNING="$signing" ANDROID_SIGNING_RO="$signing_ro"
+          python3 -c 'import os,sys; t=open(".github/release-notes.md").read(); sys.stdout.write(t.replace("{SHA}", os.environ["SHA"]).replace("{ANDROID_SIGNING_RO}", os.environ["ANDROID_SIGNING_RO"]).replace("{ANDROID_SIGNING}", os.environ["ANDROID_SIGNING"]))' > notes.md
           cat notes.md
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
             # A re-run finds the release already there and replaces its files.
