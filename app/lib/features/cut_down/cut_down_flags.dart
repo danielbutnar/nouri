@@ -7,11 +7,12 @@
 //   rule 9). They are built and tested behind the compile-time flag
 //   `--dart-define=NOURI_CUT_DOWN=sweets,sweetDrinks,fastFood`, which the
 //   Pages and CI builds never pass.
-// - Caffeine is shippable by the engine's rule (`cutDownShippable`), so the
-//   family build (no flag) shows caffeine only. Design release gate (c), the
-//   NICE CKS and ICHD-3 check of headache.dart, is a research step still
-//   open in 0003 part 2.4; the Pages build changes only when a tested build
-//   is promoted.
+// - Caffeine ships only once design release gate (c) is met: NICE CKS
+//   headache red flags and ICHD-3 8.3.1 opened and headache.dart's levels
+//   checked against them, dated in 0003 part 2.4. That research step is
+//   still open (hosts blocked 2026-12-16), so caffeine also stays behind
+//   the flag (`NOURI_CUT_DOWN=caffeine`) and the family build shows no
+//   cutting-down goal: Today and Me are unchanged.
 import 'package:engine/engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -33,12 +34,19 @@ final cutDownFlagProvider = Provider<Set<CutDownKind>>((ref) => parseCutDownFlag
 /// does not exist yet"), so the engine is passed `BingeScreen.notAvailable`.
 const bingeScreenExists = false;
 
+/// Design release gate (c): NICE CKS and ICHD-3 8.3.1 opened and
+/// headache.dart's levels checked, with the date in 0003 part 2.4. Turn on
+/// only in the commit that records that date.
+const headacheLevelsChecked = false;
+
 /// The kinds this build shows, in the engine's order: the shippable ones
 /// and the flagged ones.
 final visibleCutDownKindsProvider = Provider<List<CutDownKind>>((ref) {
   final flagged = ref.watch(cutDownFlagProvider);
   return [
     for (final kind in CutDownKind.values)
-      if (flagged.contains(kind) || cutDownShippable(kind, bingeScreenExists: bingeScreenExists)) kind,
+      if (flagged.contains(kind) ||
+          cutDownShippable(kind, bingeScreenExists: bingeScreenExists, headacheLevelsChecked: headacheLevelsChecked))
+        kind,
   ];
 });

@@ -23,7 +23,7 @@ import 'package:nouri/router.dart';
 import '../../support/pump.dart';
 import '../../support/seed.dart';
 
-const _allKinds = {CutDownKind.sweetDrinks, CutDownKind.sweets, CutDownKind.fastFood};
+const _allKinds = {...CutDownKind.values};
 
 final _today = DateTime.utc(2026, 12, 16);
 
@@ -33,7 +33,7 @@ Future<void> _open(
   WidgetTester tester,
   String location, {
   UserDataRepository? store,
-  Set<CutDownKind> cutDown = const {},
+  Set<CutDownKind> cutDown = const {CutDownKind.caffeine},
 }) async {
   tester.view
     ..physicalSize = phone

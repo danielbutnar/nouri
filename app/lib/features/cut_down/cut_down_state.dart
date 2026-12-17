@@ -631,9 +631,16 @@ class CutDownController extends Notifier<CutDownRecord> with PersistedNotifier<C
             ...celebrationPrefills(year + 1, nameDay: state.nameDay),
           }
         : const <DateTime>{};
+    // A goal of a kind this build hides counts as no goal, so a shown one
+    // can start; the hidden one is ended in the history, never silently.
+    final replaced = state.goal;
     state = state.copyWith(
       goal: () => goal,
       queued: () => state.queued == goal.kind ? null : state.queued,
+      history: [
+        ...state.history,
+        if (replaced != null) CutDownHistory(kind: replaced.kind, from: replaced.startedOn, to: _today, reached: false),
+      ],
       events: const [],
       maintenance: () => null,
       celebrations: {...state.celebrations, ...prefills},
@@ -745,12 +752,25 @@ class CutDownController extends Notifier<CutDownRecord> with PersistedNotifier<C
 
   void setQueuedPlan(QueuedPlan? plan) => state = state.copyWith(queuedPlan: () => plan);
 
-  void recordCheckIn(HeadacheAnswer answer) => state = state.copyWith(
-    checkIns: [
-      ...state.checkIns,
-      CheckInRecord(date: _today, answer: answer),
-    ],
-  );
+  /// Keeps the check-in's first answer. "Hard" and "very bad" pause the
+  /// next-step offer for a week, as "Hold this step" does (H "Withdrawal-
+  /// aware messages": hard pre-selects hold), whatever the person picks
+  /// after; the offer comes back after the pause, never blocked for good.
+  void recordCheckIn(HeadacheAnswer answer) {
+    final today = _today;
+    state = state.copyWith(
+      checkIns: [
+        ...state.checkIns,
+        CheckInRecord(date: today, answer: answer),
+      ],
+    );
+    if (answer == HeadacheAnswer.hard || answer == HeadacheAnswer.veryBad) {
+      final pause = nextOfferFrom(today);
+      _updateGoal(
+        (g) => g.copyWith(offerFrom: () => g.offerFrom != null && g.offerFrom!.isAfter(pause) ? g.offerFrom : pause),
+      );
+    }
+  }
 
   void _updateGoal(CutDownGoal Function(CutDownGoal goal) change) {
     final goal = state.goal;
@@ -934,6 +954,14 @@ final hasCutDownGoalProvider = Provider<bool>((ref) {
       (kept != null && kept.mode != MaintenanceMode.stopTracking && visible.contains(kept.kind));
 });
 
+/// The active goal, when this build shows its kind. A goal of a hidden kind
+/// (made in a flagged build) is kept in the record but counts as no goal on
+/// every screen.
+final shownCutDownGoalProvider = Provider<CutDownGoal?>((ref) {
+  final goal = ref.watch(cutDownProvider.select((r) => r.goal));
+  return goal != null && ref.watch(visibleCutDownKindsProvider).contains(goal.kind) ? goal : null;
+});
+
 /// Where a counted goal stands this week, worked out by the engine.
 @immutable
 class CountProgress {
@@ -996,7 +1024,13 @@ CountProgress countProgress({
     for (final start in fullWeekStarts(startedOn: goal.startedOn, today: today))
       weekResult(start: start, counts: counts, celebrations: record.celebrations, goal: goal.goalOn(start) ?? 0),
   ];
-  final stepFrom = goal.steps.isEmpty ? goal.startedOn : goal.steps.last.from;
+  // Fast food's ladder rungs without a count ("plan a replacement night",
+  // "better order") move only stepOn: each rung needs its own 3 full weeks
+  // too (H S2), so the later of the two counts.
+  final countedFrom = goal.steps.isEmpty ? goal.startedOn : goal.steps.last.from;
+  final stepFrom = goal.kind == CutDownKind.fastFood && goal.stepOn != null && goal.stepOn!.isAfter(countedFrom)
+      ? goal.stepOn!
+      : countedFrom;
   final weeksOnStep = weeks.where((w) => !w.start.isBefore(stepFrom)).length;
   final low = access.notes.contains(CutDownNote.treatLowNeverCounts) && lowLoggedSince(record.events, stepFrom);
   final offerOpen = offerOpenOn(goal.offerFrom, today);
@@ -1168,7 +1202,6 @@ CaffeineProgress caffeineProgress({
       : record.checkIns.where((c) => !c.date.isBefore(stepOn));
   bool answeredOn(bool Function(int day) when) => stepCheckIns.any((c) => when(daysBetween(stepOn!, c.date)));
   final discomfort = stepCheckIns.any((c) => c.answer.any);
-  final hardSinceStep = stepCheckIns.any((c) => c.answer == HeadacheAnswer.hard || c.answer == HeadacheAnswer.veryBad);
   final weeksMet = goal.caffeineEnd == null
       ? const <bool?>[]
       : caffeineWeeksMet(end: goal.caffeineEnd!, from: goal.startedOn, record: record, today: today);
@@ -1190,7 +1223,9 @@ CaffeineProgress caffeineProgress({
     schedule: schedule,
     plan: planForWeek(goal.baseline, schedule, goal.week),
     todayDrinks: drinksOn(record.taps, today),
-    nextOffered: !fixed && !waiting && !fastHolds && !hardSinceStep && offerOpen && next != null && !reached,
+    // A hard or very bad check-in paused the offer for a week
+    // (recordCheckIn), as a hold does.
+    nextOffered: !fixed && !waiting && !fastHolds && offerOpen && next != null && !reached,
     nextOverStep: next?.overStep ?? false,
     // A fixed limit (pregnancy, breastfeeding) has no steps: a headache
     // there is never tied to one (H pregnancy row).

@@ -24,6 +24,13 @@
 // Steps marked `demo: true` or `demo: false` run in one build only; the
 // others check what each build must show.
 //
+// Cutting down (phase 8) ships in no build yet: caffeine waits for release
+// gate (c), the others for the binge-eating screen (docs/phases/phase-8-
+// habits-design.md "Release"). `--cut-down` walks a build made with
+// `--dart-define=NOURI_CUT_DOWN=caffeine,sweets,sweetDrinks,fastFood`: steps
+// marked `cutDown: true` run only there. Without it, every step fails if a
+// cutting-down goal or the Me row shows.
+//
 // Pushed screens show their own address (go_router), so the walk reloads
 // on the chat and on Reminders and checks that the same screen comes back
 // with its way back. The browser's history after "I'm safe now" cannot
@@ -32,7 +39,7 @@
 //
 // Usage (from the repo root, after a web build in app/):
 //   node tool/web_walk.mjs [--out-dir DIR] [--prefix walk-] [--dir app/build/web]
-//                          [--base /nouri/] [--device "iPhone 13"] [--no-demo] [--contact contact.png]
+//                          [--base /nouri/] [--device "iPhone 13"] [--no-demo] [--cut-down] [--contact contact.png]
 // GitHub Pages serves the app under /nouri/: build with `--base-href /nouri/`
 // and walk with `--base /nouri/`.
 // WALK_DEBUG=1 prints every screen's labels; WALK_STOP=N stops after N steps.
@@ -55,6 +62,11 @@ const buildDir = path.resolve(root, arg('--dir', webRoot));
 const base = arg('--base', '/');
 const deviceName = arg('--device', null);
 const demo = !process.argv.includes('--no-demo');
+const cutDown = process.argv.includes('--cut-down');
+// What only a build with NOURI_CUT_DOWN shows.
+const CUT_DOWN_NAMES = [
+  'Cutting down One small goal at a time', 'Less coffee or caffeine', 'Fewer sweets', 'Fewer sweet drinks', 'Less fast food',
+];
 const dump = Boolean(process.env.WALK_DEBUG);
 
 // The mockup's phone (390 x 844, 1x), or a Playwright device profile.
@@ -239,58 +251,6 @@ const walk = [
     demo ? 'Ana and Mihai · pot portions' : 'Just you · inviting others comes with sync',
   ]],
 
-  // Cutting down: the caffeine goal, the one every build shows (phase 8;
-  // the other goals wait behind NOURI_CUT_DOWN). Me › Cutting down, the
-  // setup for a person whose medicines and eating answers are known, the
-  // Today card (a tap, the check-in, hold), then stopping the goal.
-  ['cut-down', (w) => w.tap('Cutting down One small goal at a time'), [
-    'ONE GOAL AT A TIME', 'Less coffee or caffeine',
-  ], { back: true }],
-  ['caffeine-words', (w) => w.tap('Start', { exact: true }), ['LESS COFFEE OR CAFFEINE · 1 OF', 'In your words'], { back: true }],
-  ['caffeine-baseline', async (w) => {
-    await w.type(0, 'Less coffee in the afternoon');
-    await w.tap('Next', { exact: true });
-    await w.tap('Next', { exact: true });
-  }, ['A usual day', 'What do you usually drink, and when?'], { back: true }],
-  ['caffeine-baseline-added', async (w) => {
-    await w.tap('Add this drink');
-    await w.tap('Afternoon', { exact: true });
-    await w.tap('Add this drink');
-  }, ['Filter coffee at 08:00', 'Filter coffee at 15:30', 'About 180 mg a day'], { back: true }],
-  ['caffeine-goal', async (w) => {
-    await w.tap('Next', { exact: true });
-    await w.tap('Less coffee', { exact: true });
-  }, ['Your goal', 'CUPS OF COFFEE A DAY'], { back: true }],
-  ['caffeine-taper', (w) => w.tap('Next', { exact: true }), ['Step by step', 'Week 1'], { back: true }],
-  ['caffeine-swap', (w) => w.tap('Next', { exact: true }), ['One swap to try'], { back: true }],
-  ['caffeine-plan', async (w) => {
-    await w.tap('Next', { exact: true });
-    await w.tap('Next', { exact: true });
-  }, ['An if-then plan', 'Make a plan now', 'Start the goal'], { back: true }],
-  ['today-caffeine', async (w) => {
-    await w.tap('Start the goal', { wait: 4500 });
-    await w.scroll(900);
-  }, ['CUTTING DOWN Less coffee or caffeine', 'Tap a drink when you have one.', 'Hold this step', 'Something feels wrong']],
-  ['today-caffeine-tapped', (w) => w.tap('Add one: Filter coffee'), ['Take one back', 'Hold this step']],
-  ['caffeine-check-in', (w) => w.tap('Something feels wrong'), [
-    'How are you feeling?', 'Any headache or tiredness today?', 'Very bad or unusual',
-  ], { back: true }],
-  ['caffeine-check-in-fine', async (w) => {
-    await w.tap('Fine', { exact: true });
-    await w.tap('Continue', { exact: true });
-  }, ['Good. Keep going at your pace.'], { back: true }],
-  ['today-caffeine-held', async (w) => {
-    await w.tap('Done', { exact: true });
-    await w.tap('Hold this step', { wait: 600 });
-  }, ['Holding this step. Stay as long as you need.', 'Take one back']],
-  ['cut-down-stopped', async (w) => {
-    await w.page.waitForTimeout(4000);
-    await w.tap('Me', { exact: true });
-    await w.tap('Cutting down Less coffee or caffeine');
-    await w.tap('Stop this goal');
-  }, ['Goal stopped. Start another any time.', 'Start'], { back: true }],
-  ['me-after-cut-down', (w) => w.tap('Back', { exact: true }), ['Cutting down One small goal at a time']],
-
   // Chat, and the emergency and safe screens (0003).
   ['today-again', async (w) => {
     await w.tap('Today', { exact: true });
@@ -340,15 +300,81 @@ const walk = [
   ['shop-after-reload', (w) => w.tap('Shop', { exact: true }), ['2 of', 'Example prices from 14 Dec at Kaufland']],
   ['plan-after-reload', (w) => w.tap('Plan', { exact: true }), ['14 days · Change']],
 
+  // Cutting down (phase 8; only with --cut-down, see above): Me › Cutting
+  // down shows every flagged goal; the caffeine goal's setup for a person
+  // whose medicines and eating answers are known, the Today card (a tap,
+  // the check-in, hold), then stopping the goal. Its record stays (the
+  // history), so "Delete all" below must remove it. Late in the walk, so
+  // only the delete screenshots renumber between the builds.
+  ['cut-down', async (w) => {
+    await w.tap('Me', { exact: true });
+    await w.tap('Cutting down One small goal at a time');
+  }, [
+    'ONE GOAL AT A TIME', 'Less coffee or caffeine', 'Fewer sweet drinks', 'Fewer sweets', 'Less fast food',
+  ], { back: true, cutDown: true }],
+  ['caffeine-words', async (w) => {
+    await w.scroll(-3000);
+    // The picker lists the goals in the engine's order: caffeine is third.
+    await w.tap('Start', { exact: true, nth: 2 });
+  }, ['LESS COFFEE OR CAFFEINE · 1 OF', 'In your words'], { back: true, cutDown: true }],
+  ['caffeine-baseline', async (w) => {
+    await w.type(0, 'Less coffee in the afternoon');
+    await w.tap('Next', { exact: true });
+    await w.tap('Next', { exact: true });
+  }, ['A usual day', 'What do you usually drink, and when?'], { back: true, cutDown: true }],
+  ['caffeine-baseline-added', async (w) => {
+    await w.tap('Add this drink');
+    await w.tap('Afternoon', { exact: true });
+    await w.tap('Add this drink');
+  }, ['Filter coffee at 08:00', 'Filter coffee at 15:30', 'About 180 mg a day'], { back: true, cutDown: true }],
+  ['caffeine-goal', async (w) => {
+    await w.tap('Next', { exact: true });
+    await w.tap('Less coffee', { exact: true });
+  }, ['Your goal', 'CUPS OF COFFEE A DAY'], { back: true, cutDown: true }],
+  ['caffeine-taper', (w) => w.tap('Next', { exact: true }), ['Step by step', 'Week 1'], { back: true, cutDown: true }],
+  ['caffeine-swap', (w) => w.tap('Next', { exact: true }), ['One swap to try'], { back: true, cutDown: true }],
+  ['caffeine-plan', async (w) => {
+    await w.tap('Next', { exact: true });
+    await w.tap('Next', { exact: true });
+  }, ['An if-then plan', 'Make a plan now', 'Start the goal'], { back: true, cutDown: true }],
+  ['today-caffeine', async (w) => {
+    await w.tap('Start the goal', { wait: 4500 });
+    await w.scroll(900);
+  }, ['CUTTING DOWN Less coffee or caffeine', 'Tap a drink when you have one.', 'Hold this step', 'Something feels wrong'], { cutDown: true }],
+  ['today-caffeine-tapped', (w) => w.tap('Add one: Filter coffee'), ['Take one back', 'Hold this step'], { cutDown: true }],
+  ['caffeine-check-in', (w) => w.tap('Something feels wrong'), [
+    'How are you feeling?', 'Any headache or tiredness today?', 'Very bad or unusual',
+  ], { back: true, cutDown: true }],
+  ['caffeine-check-in-fine', async (w) => {
+    await w.tap('Fine', { exact: true });
+    await w.tap('Continue', { exact: true });
+  }, ['Good. Keep going at your pace.'], { back: true, cutDown: true }],
+  ['today-caffeine-held', async (w) => {
+    await w.tap('Done', { exact: true });
+    await w.tap('Hold this step', { wait: 600 });
+  }, ['Holding this step. Stay as long as you need.', 'Take one back'], { cutDown: true }],
+  ['cut-down-stopped', async (w) => {
+    await w.page.waitForTimeout(4000);
+    await w.tap('Me', { exact: true });
+    await w.tap('Cutting down Less coffee or caffeine');
+    await w.tap('Stop this goal');
+  }, ['Goal stopped. Start another any time.', 'Start'], { back: true, cutDown: true }],
+  ['me-after-cut-down', (w) => w.tap('Back', { exact: true }), ['Cutting down One small goal at a time'], { cutDown: true }],
+
   // Delete all data: setup starts again.
   ['me-delete', async (w) => {
+    if (cutDown && !(await w.stored('nouri.cutDown'))) throw new Error('no cutDown record before "Delete all"');
     await w.tap('Me', { exact: true });
     await w.scroll(3000);
     await w.tap('Delete all my data on this phone');
   }, ['Delete all my data?', 'Keep my data'], { back: true }],
   ['me-deleted', (w) => w.tap('Delete', { exact: true }), ['Deleted. Nothing of yours is left on this phone.']],
-  ['setup-after-delete', (w) => w.reload(), ['Language', '1 of 15']],
-].filter(([, , , opts = {}]) => opts.demo === undefined || opts.demo === demo);
+  ['setup-after-delete', async (w) => {
+    await w.reload();
+    if (await w.stored('nouri.cutDown')) throw new Error('the cutDown record is left after "Delete all"');
+  }, ['Language', '1 of 15']],
+].filter(([, , , opts = {}]) => (opts.demo === undefined || opts.demo === demo) &&
+  (opts.cutDown === undefined || opts.cutDown === cutDown));
 
 // Labels of every node in the accessibility tree, one per node.
 const labels = (page) => page.evaluate(() =>
@@ -421,12 +447,13 @@ function walker(page) {
     // Taps the button labelled [name] (or starting with it). A finger can
     // only tap what is on screen and not covered, so when the button is
     // off screen or under a bar, the walk scrolls towards it first.
-    async tap(name, { exact = false, wait = 1200 } = {}) {
+    // [nth] picks the nth such button in screen order (0: the first).
+    async tap(name, { exact = false, wait = 1200, nth = 0 } = {}) {
       for (let scrolls = 0; ; scrolls++) {
-        const handle = await page.evaluateHandle(({ name, exact }) => {
+        const handle = await page.evaluateHandle(({ name, exact, nth }) => {
           const label = (e) => (e.getAttribute('aria-label') || e.textContent || '').trim().replace(/\s+/g, ' ');
           const found = [...document.querySelectorAll('flt-semantics[role="button"]')]
-            .find((e) => (exact ? label(e) === name : label(e).startsWith(name)));
+            .filter((e) => (exact ? label(e) === name : label(e).startsWith(name)))[nth];
           if (!found) return null;
           const r = found.getBoundingClientRect();
           const x = r.left + r.width / 2;
@@ -434,7 +461,7 @@ function walker(page) {
           const top = document.elementsFromPoint(x, y).find((e) => e.tagName === 'FLT-SEMANTICS' && e.getAttribute('role') === 'button');
           const visible = y > 0 && y < innerHeight && (!top || top === found || found.contains(top) || top.contains(found));
           return { found, x, y, below: y >= innerHeight / 2, visible };
-        }, { name, exact });
+        }, { name, exact, nth });
         const info = await handle.evaluate((h) => h !== null);
         if (info && device.hasTouch) {
           await activate((await handle.evaluateHandle((h) => h.found)).asElement());
@@ -567,6 +594,10 @@ function walker(page) {
       if (json.records['nouri.profile'].data.name !== 'Daniel') throw new Error('the profile record is not the one entered');
       console.log(`  downloaded ${file}: ${keys.length} records, ${text.length} bytes`);
     },
+    // Whether the device keeps the record stored under [key].
+    async stored(key) {
+      return page.evaluate((k) => localStorage.getItem(k) !== null, key);
+    },
     async back() {
       await page.goBack();
       await page.waitForTimeout(1200);
@@ -648,6 +679,10 @@ try {
       if (!demo && name.startsWith('chat')) {
         if (seen.includes('Demo: send a red-flag message')) failures.push(`${name}: the red-flag demo link shows in a build without NOURI_DEMO`);
         if (await w.visibleFields()) failures.push(`${name}: the chat offers a typing box in a build without NOURI_DEMO`);
+      }
+      if (!cutDown) {
+        const shown = CUT_DOWN_NAMES.filter((t) => seen.includes(t));
+        if (shown.length) failures.push(`${name}: cutting down shows in a build without NOURI_CUT_DOWN: ${shown.join(', ')}`);
       }
       if (!demo) {
         const made = ['Ana', 'Mihai', 'pot for 3', 'Tell Ana'].filter((t) => new RegExp(`\\b${t}\\b`).test(seen));

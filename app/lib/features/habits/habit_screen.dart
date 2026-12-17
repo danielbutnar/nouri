@@ -3,7 +3,8 @@
 // action ideas, and checks the plan says what to do rather than what to
 // avoid (research/behaviour/03 S1: replacement plans; the check is the
 // engine's avoidanceIn). The person can still save their own words: the
-// note advises, it does not block (05 S1, autonomy support).
+// note advises, it does not block (05 S1, autonomy support). Stopping the
+// plan also removes its cue reminder (phase 8; H "Reminders").
 import 'package:engine/engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -15,6 +16,7 @@ import '../cut_down/cut_down_copy.dart';
 import '../cut_down/cut_down_state.dart';
 import '../onboarding/profile_state.dart';
 import '../onboarding/setup_copy.dart';
+import '../reminders/reminders_state.dart';
 import '../today_log/widgets/add_parts.dart';
 import 'habit_state.dart';
 
@@ -142,6 +144,8 @@ class _HabitScreenState extends ConsumerState<HabitScreen> {
                       expand: true,
                       onPressed: () {
                         ref.read(habitProvider.notifier).remove();
+                        // The cue reminder is for this plan: it goes with it.
+                        ref.read(reminderRecordProvider.notifier).setCue(null);
                         _back();
                         ref
                             .read(toastProvider.notifier)

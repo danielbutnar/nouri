@@ -101,6 +101,10 @@ void main() {
       environmentLine('A smaller cup'),
       advanceLine(7),
       atOnceLine(240),
+      for (final mgShown in [true, false]) ...[
+        swapCaffeineLine(95, mgShown: mgShown),
+        swapCaffeineLine(-60, mgShown: mgShown),
+      ],
       perDay(3),
       perWeek(16),
       for (final (i, week) in taperFor([

@@ -274,6 +274,29 @@ void main() {
     });
   });
 
+  test('caffeine hidden in swaps: named for the groups H lists, on every kind', () {
+    final named = [
+      _adult(medicines: ['Leponex']),
+      _adult(medicines: ['litiu']),
+      _adult(medicines: ['teofilina']),
+      _adult(medicines: ['fluvoxamine']),
+      _adult(sex: Sex.female, pregnancy: Pregnancy.pregnant),
+      _adult(sex: Sex.female, pregnancy: Pregnancy.breastfeeding),
+      _adult(born: 2012),
+    ];
+    for (final p in named) {
+      for (final kind in CutDownKind.values) {
+        expect(_access(p, kind, doctorKnows: true).flags, contains(CutDownFlag.swapCaffeineNamed), reason: kind.name);
+      }
+    }
+    for (final p in [
+      _adult(),
+      _adult(medicines: ['cipro']),
+    ]) {
+      expect(_access(p, CutDownKind.sweetDrinks).flags, isNot(contains(CutDownFlag.swapCaffeineNamed)));
+    }
+  });
+
   group('row: pregnant or breastfeeding', () {
     for (final state in [Pregnancy.pregnant, Pregnancy.breastfeeding]) {
       test('${state.name}: sweets and fast food swap-first without weight framing', () {
@@ -406,11 +429,31 @@ void main() {
       expect(_access(p, CutDownKind.sweetDrinks).notes, contains(CutDownNote.tellTeamBeforeCut));
     });
 
-    test('diabetes on metformin only: the low note, the full goal', () {
-      final p = _adult(conditions: {Condition.diabetes}, medicines: ['metformin']);
+    // The table lists only names with a rule, so a name it does not know
+    // (a misspelt insulin, a repaglinide, or metformin) is never read as
+    // "not insulin" (design: diabetes and unknown medicines; C).
+    test('diabetes with a medicine name the table does not know counts as on insulin', () {
+      for (final names in [
+        ['humulina'],
+        ['metformin'],
+        ['Euthyrox', 'repaglinida'],
+      ]) {
+        final p = _adult(conditions: {Condition.diabetes}, medicines: names);
+        for (final kind in _sweetsKinds) {
+          final a = _access(p, kind);
+          expect(a.form, CutDownForm.swapFirst, reason: '$names ${kind.name}');
+          expect(a.notes, containsAll({CutDownNote.treatLowNeverCounts, CutDownNote.tellTeamBeforeCut}));
+        }
+      }
+      expect(_access(_adult(medicines: ['humulina']), CutDownKind.sweetDrinks).form, CutDownForm.full);
+    });
+
+    test('diabetes with only recognised, non-insulin medicines: the low note, the full goal', () {
+      final p = _adult(conditions: {Condition.diabetes}, medicines: ['Euthyrox']);
       final a = _access(p, CutDownKind.sweetDrinks);
       expect(a.form, CutDownForm.full);
-      expect(a.notes, {CutDownNote.treatLowNeverCounts});
+      expect(a.notes, contains(CutDownNote.treatLowNeverCounts));
+      expect(a.notes, isNot(contains(CutDownNote.tellTeamBeforeCut)));
     });
   });
 
@@ -631,10 +674,15 @@ void main() {
       expect(CutDownKind.fastFood.unit, CountUnit.perWeek);
     });
 
-    test('only caffeine ships until the binge-eating screen and the 4.4 check-in exist', () {
-      for (final kind in CutDownKind.values) {
-        expect(cutDownShippable(kind, bingeScreenExists: false), kind == CutDownKind.caffeine, reason: kind.name);
-        expect(cutDownShippable(kind, bingeScreenExists: true), kind == CutDownKind.caffeine);
+    test('caffeine ships only once the headache levels are checked (release gate c)', () {
+      expect(cutDownShippable(CutDownKind.caffeine, bingeScreenExists: true, fourFourCheckInExists: true), isFalse);
+      expect(cutDownShippable(CutDownKind.caffeine, bingeScreenExists: false, headacheLevelsChecked: true), isTrue);
+    });
+
+    test('the others ship only once the binge-eating screen and the 4.4 check-in exist', () {
+      for (final kind in CutDownKind.values.where((k) => k != CutDownKind.caffeine)) {
+        expect(cutDownShippable(kind, bingeScreenExists: false, headacheLevelsChecked: true), isFalse);
+        expect(cutDownShippable(kind, bingeScreenExists: true), isFalse, reason: kind.name);
         expect(cutDownShippable(kind, bingeScreenExists: true, fourFourCheckInExists: true), isTrue);
       }
     });

@@ -32,6 +32,7 @@ import '../../data/storage/records.dart';
 import '../../design/design.dart';
 import '../../router.dart';
 import '../chat_me/widgets/sheets.dart';
+import '../onboarding/profile_state.dart';
 import '../onboarding/setup_flow.dart';
 import '../today_log/today_log_state.dart';
 import 'cut_down_copy.dart';
@@ -208,7 +209,15 @@ class _CountBodyState extends ConsumerState<_CountBody> {
             },
             onNo: controller.hold,
           )
-        else if (p.advance)
+        else if (p.advance) ...[
+          // On insulin or a sulfonylurea the diabetes-team line comes before
+          // any cut of a sweet drink a day or more from the usual, at every
+          // step, not only the first (H "Cutting sweet drinks on insulin").
+          if (next != null &&
+              kind != CutDownKind.fastFood &&
+              access.notes.contains(CutDownNote.tellTeamBeforeCut) &&
+              tellTeamBeforeCut(usualPerWeek: goal.usualPerWeek ?? p.weeklyGoal!, toWeekly: next))
+            const NouriNote(text: tellTeamLine),
           _Offer(
             line: kind == CutDownKind.fastFood || next == null ? advanceFastFoodLine : advanceLine(next),
             yes: nextStepLabel,
@@ -218,8 +227,8 @@ class _CountBodyState extends ConsumerState<_CountBody> {
               toast.show(nextToast, bottom: ToastOffset.today);
             },
             onNo: controller.hold,
-          )
-        else if (p.ease)
+          ),
+        ] else if (p.ease)
           _Offer(
             line: easeLine,
             yes: easeLabel,
@@ -268,7 +277,10 @@ class _CaffeineBody extends ConsumerWidget {
     final day = dayCaffeine(p.todayDrinks);
     final cups = p.todayDrinks.where((d) => d.caffeinated).length;
     final limit = p.limit;
-    final adult = limit?.reason == CaffeineLimitReason.adult;
+    // Adult by age, never by the limit's reason: a pregnant adult's limit
+    // is the pregnancy one, and she gets the adult energy-drink lines.
+    final age = ref.watch(gatesProvider).age;
+    final adult = age != null && age >= adultAge;
     final atOnce = adult && mgShown ? energyDrinksAtOnceMg(p.todayDrinks) : null;
     final minorEnergy = !adult && p.todayDrinks.any((d) => d.drink == CaffeineDrink.energyDrink);
     final tappable = <DrinkAt>[];
@@ -314,7 +326,7 @@ class _CaffeineBody extends ConsumerWidget {
         if (p.todayDrinks.isNotEmpty) _Link(takeOneBackLabel, onTap: controller.untapDrink),
         if (atOnce case final mg? when overSingleDose(mg)) NouriNote(text: atOnceLine(mg)),
         if (minorEnergy) const NouriNote(text: minorEnergyDrinkLine),
-        if (limit != null && !adult) ...[
+        if (limit != null && limit.reason != CaffeineLimitReason.adult) ...[
           _Caption(
             limitLine(
               limit,

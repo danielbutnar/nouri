@@ -947,6 +947,17 @@ class ReminderSchedule {
     );
   }
 
+  /// The cue reminder runs again now, its count cleared.
+  ReminderState resumedCue() => state.copyWith(cue: const SlotRecord());
+
+  /// The person keeps the cue reminder as it is after the change offer.
+  ReminderState keptCue() {
+    final r = state.cue;
+    return state.copyWith(
+      cue: SlotRecord(ignoredInRow: r.ignoredInRow, pauses: r.pauses, pausedUntil: r.pausedUntil),
+    );
+  }
+
   /// Every non-safety reminder pauses for [days] from [today].
   ReminderState pausedFor(DateTime today, int days) => state.copyWith(pausedUntil: () => addDays(today, days));
 

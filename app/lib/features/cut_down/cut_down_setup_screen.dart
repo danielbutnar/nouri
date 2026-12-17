@@ -623,15 +623,41 @@ class _CutDownSetupScreenState extends ConsumerState<CutDownSetupScreen> {
   List<String> _swaps(CutDownAccess access) {
     final adult = (ref.read(gatesProvider).age ?? 0) >= adultAge;
     final dietDrinks = adult && !access.has(CutDownFlag.noDietDrinks);
+    final conditionLimits = access.has(CutDownFlag.conditionLimitSwaps);
+    final tyramine = access.has(CutDownFlag.maoiTyramineSwaps);
     return switch (kind) {
       CutDownKind.sweetDrinks => sweetDrinkSwaps(
         dietDrinks: dietDrinks,
         sparkling: !access.has(CutDownFlag.plainWaterOnly),
+        coffee: adult,
       ),
-      CutDownKind.sweets => sweetsSwaps(conditionLimits: access.has(CutDownFlag.conditionLimitSwaps)),
-      CutDownKind.fastFood => fastFoodSwaps(dietDrinks: dietDrinks),
+      CutDownKind.sweets => sweetsSwaps(conditionLimits: conditionLimits, tyramine: tyramine),
+      CutDownKind.fastFood => fastFoodSwaps(
+        dietDrinks: dietDrinks,
+        conditionLimits: conditionLimits,
+        tyramine: tyramine,
+      ),
       CutDownKind.caffeine => _caffeineSwaps(access),
     };
+  }
+
+  /// How much the picked swap changes the day's caffeine, in mg (null when
+  /// it does not or is not known): a caffeine swap replaces the latest
+  /// caffeinated drink; coffee instead of a sweet drink adds a cup.
+  double? _swapCaffeineChange() {
+    final swap = _swap;
+    if (swap == null) return null;
+    if (kind == CutDownKind.sweetDrinks && swap == coffeeSwap) {
+      return const DrinkAt(CaffeineDrink.filterCoffee, minute: 0).mg;
+    }
+    if (!_caffeine) return null;
+    final caffeinated = _baseline.where((d) => d.caffeinated).toList();
+    if (caffeinated.isEmpty) return null;
+    final from = caffeinated.last;
+    final fromMg = from.mg;
+    final picked = CaffeineSwap.values.where((s) => caffeineSwapLabel(s) == swap).firstOrNull;
+    if (picked == null || fromMg == null) return null;
+    return swapMg(from, picked) - fromMg;
   }
 
   List<String> _caffeineSwaps(CutDownAccess access) {
@@ -656,6 +682,10 @@ class _CutDownSetupScreenState extends ConsumerState<CutDownSetupScreen> {
     for (final swap in _swaps(access))
       _Option(label: swap, selected: _swap == swap, onTap: () => setState(() => _swap = _swap == swap ? null : swap)),
     if (_swap == dietDrinkSwap) const NouriNote(text: dietDrinkNote),
+    if (access.has(CutDownFlag.swapCaffeineNamed))
+      if (_swapCaffeineChange() case final change?
+          when swapEffectNamed(dayMgBefore: _caffeine ? _startMg : 0, dayMgAfter: (_caffeine ? _startMg : 0) + change))
+        NouriNote(text: swapCaffeineLine(change, mgShown: ref.watch(cutDownNumbersProvider(kind)))),
     if (_caffeine) const NouriNote(text: decafNote),
     for (final flag in const [CutDownFlag.fluidLimit, CutDownFlag.replaceVolume, CutDownFlag.plainWaterOnly])
       if (access.has(flag)) NouriNote(text: flagLine(flag)!),

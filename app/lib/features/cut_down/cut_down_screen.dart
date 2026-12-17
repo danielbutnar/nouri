@@ -9,6 +9,10 @@
 //   what"; design "Screens"): the engine's CutDownAccess decides it.
 // - The person can change or stop a goal at any time (H S2: Nouri never
 //   changes a goal by itself).
+// - A goal of a kind this build does not show (made in a flagged build) is
+//   kept, not shown: here it counts as no goal, so a shown kind can start.
+// - The cue reminder can be removed at any time (H "Reminders"): on the
+//   goal's card, and on its kept maintenance.
 import 'package:engine/engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -26,8 +30,7 @@ class CutDownScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final record = ref.watch(cutDownProvider);
-    final active = record.goal?.kind;
+    final active = ref.watch(shownCutDownGoalProvider)?.kind;
     final kinds = [...ref.watch(visibleCutDownKindsProvider)]
       ..sort((a, b) => (b == active ? 1 : 0) - (a == active ? 1 : 0));
     return NouriBackPage(
@@ -44,7 +47,10 @@ class CutDownScreen extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: NouriSpace.x12,
-            children: [for (final kind in kinds) _KindCard(kind: kind)],
+            children: [
+              if (kinds.isEmpty) Text(notAvailableLine, style: NouriText.body),
+              for (final kind in kinds) _KindCard(kind: kind),
+            ],
           ),
         ),
       ],
@@ -63,7 +69,7 @@ class _KindCard extends ConsumerWidget {
     final access = ref.watch(cutDownAccessProvider(kind));
     final controller = ref.read(cutDownProvider.notifier);
     final toast = ref.read(toastProvider.notifier);
-    final active = record.goal?.kind;
+    final active = ref.watch(shownCutDownGoalProvider)?.kind;
     final isGoal = active == kind;
     final isQueued = record.queued == kind;
     final kept = record.maintenance?.kind == kind && record.maintenance!.mode != MaintenanceMode.stopTracking;
@@ -89,7 +95,7 @@ class _KindCard extends ConsumerWidget {
           Text(kindBlurb(kind), style: NouriText.caption.copyWith(color: NouriColors.textSecondary)),
           if (form != null) Text(form, style: NouriText.caption.copyWith(color: NouriColors.textMuted)),
           // The cue reminder can be removed at any time (H "Reminders").
-          if (isGoal && cue != null) ...[
+          if ((isGoal || kept) && cue != null) ...[
             Text(cueSetLine(cue.minute), style: NouriText.caption.copyWith(color: NouriColors.textSecondary)),
             NouriButton(
               label: removeCueLabel,

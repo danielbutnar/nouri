@@ -62,16 +62,22 @@ enum BingeScreen { notAvailable, declined, negative, positive }
 
 /// Whether [kind] may ship in the family build.
 ///
-/// Caffeine: yes, once its rules are in the engine (they are) and the 0003
-/// rows are added (the app's flag keeps it hidden until the NICE CKS and
-/// ICHD-3 check is dated in 0003; design "Release").
+/// Caffeine: only once its rules are in the engine (they are), the 0003
+/// rows are added (they are) and [headacheLevelsChecked]: NICE CKS headache
+/// red flags and ICHD-3 8.3.1 opened and headache.dart's levels checked
+/// against them, with the date in 0003 (design "Release" gate (c): "Until
+/// (c) is done, caffeine also stays behind the flag").
 ///
 /// Sweets, sweet drinks and fast food: only when the binge-eating screen
 /// exists in both languages (H "The binge-eating screen does not exist
 /// yet"; 0003 part 2.3) and the 0003 part 4.4 check-in exists (design rule
 /// 9: falling intake or weight has no signal yet).
-bool cutDownShippable(CutDownKind kind, {required bool bingeScreenExists, bool fourFourCheckInExists = false}) =>
-    kind == CutDownKind.caffeine || (bingeScreenExists && fourFourCheckInExists);
+bool cutDownShippable(
+  CutDownKind kind, {
+  required bool bingeScreenExists,
+  bool fourFourCheckInExists = false,
+  bool headacheLevelsChecked = false,
+}) => kind == CutDownKind.caffeine ? headacheLevelsChecked : bingeScreenExists && fourFourCheckInExists;
 
 /// The end points offered for sweets, sweet drinks and fast food (H
 /// "Sweets" step 6, "Less fast food" step 4).

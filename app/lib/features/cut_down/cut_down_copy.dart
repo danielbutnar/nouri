@@ -400,35 +400,52 @@ String caffeineSwapLabel(CaffeineSwap swap) => switch (swap) {
 const sparklingSwap = 'Sparkling water with lemon, mint or cucumber';
 const dietDrinkSwap = 'A diet or zero drink';
 
-/// The sweet-drink swaps in H's order (H "Swaps"; S3).
-List<String> sweetDrinkSwaps({required bool dietDrinks, required bool sparkling}) => [
+const coffeeSwap = 'Coffee without sugar';
+
+/// The sweet-drink swaps in H's order (H "Swaps"; S3). No coffee swap under
+/// 18 (H "Caffeine hidden in swaps": a swap must not add caffeine there).
+List<String> sweetDrinkSwaps({required bool dietDrinks, required bool sparkling, bool coffee = true}) => [
   'Water',
   if (sparkling) sparklingSwap,
   'Unsweetened tea, hot or cold',
-  'Coffee without sugar',
+  if (coffee) coffeeSwap,
   if (sparkling) 'Half juice, half sparkling water',
   if (dietDrinks) dietDrinkSwap,
 ];
 
-/// The sweets swaps (H "Swaps"). Under condition limits only the ones that
-/// add nothing new to check.
-List<String> sweetsSwaps({required bool conditionLimits}) => [
-  if (!conditionLimits) 'Fruit with yoghurt',
+/// The sweets swaps (H "Swaps"). Under condition limits or the MAO-inhibitor
+/// tyramine rule (0003 part 3) only the ones that add nothing new to check.
+List<String> sweetsSwaps({required bool conditionLimits, bool tyramine = false}) => [
+  if (!conditionLimits && !tyramine) 'Fruit with yoghurt',
   'A smaller portion of the real thing, eaten slowly',
-  if (!conditionLimits) 'Nuts',
+  if (!conditionLimits && !tyramine) 'Nuts',
   'A hot drink',
 ];
 
 /// "Better order when you go" (H "Less fast food"), plus the planned quick
-/// meal (H S6).
-List<String> fastFoodSwaps({required bool dietDrinks}) => [
+/// meal (H S6). Under condition limits or the tyramine rule, nothing that
+/// adds a food to check (design: the limits apply "also on better order").
+List<String> fastFoodSwaps({required bool dietDrinks, bool conditionLimits = false, bool tyramine = false}) => [
   'A quick meal at home on your usual night',
   'A regular size, not large',
   dietDrinks ? 'Water or a diet drink instead of a sugary one' : 'Water instead of a sugary drink',
-  'Add a salad or vegetable side',
+  if (!conditionLimits && !tyramine) 'Add a salad or vegetable side',
   'Share the fries',
   'Grilled, not fried',
 ];
+
+/// A swap that changes the day's caffeine by about a cup or a quarter, for
+/// the groups H names (H "More fixed rules": "Caffeine hidden in swaps").
+/// [change] is in mg a day, up or down; mg only when numbers are shown.
+String swapCaffeineLine(double change, {required bool mgShown}) {
+  final up = change > 0;
+  if (mgShown) {
+    return up
+        ? 'This swap adds about ${aboutMg(change.abs())} mg of caffeine a day.'
+        : 'This swap lowers your caffeine by about ${aboutMg(change.abs())} mg a day.';
+  }
+  return up ? 'This swap adds caffeine to your day.' : 'This swap lowers your caffeine noticeably.';
+}
 
 const environmentTitle = 'One change around you';
 

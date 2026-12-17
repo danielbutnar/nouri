@@ -17,6 +17,7 @@ import '../../data/current_date.dart';
 import '../../data/storage/records.dart';
 import '../chat_me/me_state.dart';
 import '../chat_me/safety_state.dart';
+import '../cut_down/cut_down_state.dart';
 import '../onboarding/profile_state.dart';
 import '../today_log/today_log_state.dart';
 
@@ -234,6 +235,19 @@ class RemindersController extends Notifier<ReminderRecord> with PersistedNotifie
 
   void resume(CaptureSlot slot) => _setState(_schedule.resumed(slot));
 
+  /// The cue reminder runs again now (0012: ignored prompts pause it).
+  void resumeCue() => _setState(_schedule.resumedCue());
+
+  /// "Keep it" on the cue's change offer after its second pause (0012).
+  void keepCue() => _setState(_schedule.keptCue());
+
+  /// Moves the cue reminder by [minutes], around the clock.
+  void moveCue(int minutes) {
+    final cue = state.settings.cue;
+    if (cue == null) return;
+    setCue(CueReminder(minute: (cue.minute + minutes) % (24 * 60), weekdays: cue.weekdays));
+  }
+
   void keep(CaptureSlot slot) => _setState(_schedule.kept(slot));
 
   /// "Switch it off" on a slot that keeps being ignored: one reminder fewer,
@@ -274,16 +288,27 @@ final reminderContextProvider = Provider<ReminderContext>((ref) {
   );
 });
 
+/// Whether the cutting-down goal's counting is paused (≥2 lost-control tags
+/// in 14 days, or a 0003 part 4.4 alert; H "More fixed rules"). Its cue
+/// reminder is then not planned (design "Reminders"), and comes back when
+/// the pause ends.
+final cutDownCuePausedProvider = Provider<bool>((ref) {
+  final kind = ref.watch(cutDownProvider.select((r) => r.goal?.kind));
+  return kind != null && ref.watch(cutDownAccessProvider(kind)).form == CutDownForm.paused;
+});
+
 /// The engine's schedule for this person. Today's pause (from "Not today"
-/// or after the emergency screen) quiets today.
+/// or after the emergency screen) quiets today. A paused cutting-down goal
+/// plans no cue reminder.
 final reminderScheduleProvider = Provider<ReminderSchedule>((ref) {
   final stored = ref.watch(reminderRecordProvider.select((r) => r.state));
   final today = ref.watch(todayProvider.select((d) => (date: d.date, paused: d.paused)));
   final state = today.paused && !stored.notToday.contains(today.date)
       ? stored.copyWith(notToday: {...stored.notToday, today.date})
       : stored;
+  final settings = ref.watch(reminderSettingsProvider);
   return ReminderSchedule(
-    settings: ref.watch(reminderSettingsProvider),
+    settings: ref.watch(cutDownCuePausedProvider) ? settings.copyWith(cue: () => null) : settings,
     state: state,
     context: ref.watch(reminderContextProvider),
   );

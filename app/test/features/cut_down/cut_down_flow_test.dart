@@ -34,7 +34,7 @@ Future<ProviderContainer> open(
   WidgetTester tester,
   String location, {
   UserDataRepository? store,
-  Set<CutDownKind> cutDown = const {},
+  Set<CutDownKind> cutDown = const {CutDownKind.caffeine},
   bool demo = true,
   DateTime? now,
 }) async {
@@ -111,23 +111,41 @@ CutDownRecord sweetsGoal({List<DateTime> lostControl = const []}) => CutDownReco
 
 void main() {
   group('which goals show', () {
-    testWidgets('the family build (no flag) shows caffeine only', (tester) async {
-      final app = await open(tester, Routes.cutDown, demo: false);
-      expect(app.read(visibleCutDownKindsProvider), [CutDownKind.caffeine]);
-      expect(find.text('Less coffee or caffeine'), findsOneWidget);
-      for (final name in ['Fewer sweets', 'Fewer sweet drinks', 'Less fast food or takeaway']) {
+    // Release gate (c), the NICE CKS and ICHD-3 check of the headache
+    // levels, is still open: caffeine waits behind the flag too (design
+    // "Release").
+    testWidgets('the family build (no flag) shows no goal: Me and Today are unchanged', (tester) async {
+      final app = await open(tester, Routes.cutDown, demo: false, cutDown: const {});
+      expect(app.read(visibleCutDownKindsProvider), isEmpty);
+      expect(find.text(notAvailableLine), findsOneWidget);
+      for (final name in [
+        'Less coffee or caffeine',
+        'Fewer sweets',
+        'Fewer sweet drinks',
+        'Less fast food or takeaway',
+      ]) {
         expect(find.text(name, skipOffstage: false), findsNothing);
       }
+      await open(tester, Routes.me, demo: false, cutDown: const {});
+      expect(find.text(pickerTitle, skipOffstage: false), findsNothing);
     });
 
     testWidgets('a typed address for a hidden goal opens nothing', (tester) async {
-      await open(tester, Routes.cutDownKind(CutDownKind.sweets), demo: false);
-      expect(find.text(notAvailableLine), findsOneWidget);
-      expect(find.text(nextLabel), findsNothing);
+      for (final kind in [CutDownKind.sweets, CutDownKind.caffeine]) {
+        await open(tester, Routes.cutDownKind(kind), demo: false, cutDown: const {});
+        expect(find.text(notAvailableLine), findsOneWidget);
+        expect(find.text(nextLabel), findsNothing);
+      }
+    });
+
+    testWidgets('the caffeine flag shows caffeine only', (tester) async {
+      final app = await open(tester, Routes.cutDown, demo: false);
+      expect(app.read(visibleCutDownKindsProvider), [CutDownKind.caffeine]);
+      expect(find.text('Less coffee or caffeine'), findsOneWidget);
     });
 
     testWidgets('the flag shows the others, in the engine order', (tester) async {
-      final app = await open(tester, Routes.cutDown, cutDown: allKinds);
+      final app = await open(tester, Routes.cutDown, cutDown: CutDownKind.values.toSet());
       expect(app.read(visibleCutDownKindsProvider), CutDownKind.values);
       expect(parseCutDownFlag('sweets, fastFood,nonsense'), {CutDownKind.sweets, CutDownKind.fastFood});
       expect(parseCutDownFlag('sweets,fastfood,SweetDrinks'), {
@@ -1060,6 +1078,22 @@ void main() {
       expect(find.byType(CutDownCard, skipOffstage: false), findsNothing);
     });
 
+    testWidgets('a hidden goal is not named in Me and does not block a shown one', (tester) async {
+      final store = storeFor(record: sweetsGoal());
+      await open(tester, Routes.me, demo: false, store: store);
+      expect(find.text(meRowEmpty, skipOffstage: false), findsOneWidget);
+      expect(find.text('Sweets', skipOffstage: false), findsNothing);
+      final app = await open(tester, Routes.cutDown, demo: false, store: store);
+      expect(find.text(queueLabel), findsNothing);
+      expect(find.text(startLabel), findsOneWidget);
+      app
+          .read(cutDownProvider.notifier)
+          .start(CutDownGoal(kind: CutDownKind.caffeine, startedOn: today, baseline: caffeineGoal().goal!.baseline));
+      final record = app.read(cutDownProvider);
+      expect(record.goal!.kind, CutDownKind.caffeine);
+      expect(record.history.single.kind, CutDownKind.sweets);
+    });
+
     test('a bad field drops only itself, not the record', () {
       final good = cutDownRecord.encode(sweetsGoal());
       final data = {
@@ -1074,6 +1108,234 @@ void main() {
       expect(read.goal!.weeklyGoal, 11);
       expect(read.events, isEmpty);
       expect(read.checkIns, isEmpty);
+    });
+  });
+
+  group('final review fixes', () {
+    testWidgets('caffeine: "hard" pauses the next step for a week, then it is offered again', (tester) async {
+      final app = await open(
+        tester,
+        Routes.cutDown,
+        store: storeFor(
+          profile: knownMedicines(),
+          record: caffeineGoal(stepOn: addDays(today, -8)),
+        ),
+      );
+      final controller = app.read(cutDownProvider.notifier);
+      controller.recordCheckIn(HeadacheAnswer.hard);
+      controller.hold();
+      final record = app.read(cutDownProvider);
+      final access = app.read(cutDownAccessProvider(CutDownKind.caffeine));
+      bool offeredOn(DateTime day) =>
+          caffeineProgress(goal: record.goal!, record: record, access: access, today: day).nextOffered;
+      expect(record.goal!.offerFrom, addDays(today, 7));
+      expect(offeredOn(today), isFalse);
+      expect(offeredOn(addDays(today, 6)), isFalse);
+      expect(offeredOn(addDays(today, 7)), isTrue);
+      expect(offeredOn(addDays(today, 30)), isTrue);
+    });
+
+    testWidgets('caffeine: "hard" with "keep going" still waits a week, never longer', (tester) async {
+      final app = await open(
+        tester,
+        Routes.cutDown,
+        store: storeFor(
+          profile: knownMedicines(),
+          record: caffeineGoal(stepOn: addDays(today, -8)),
+        ),
+      );
+      app.read(cutDownProvider.notifier).recordCheckIn(HeadacheAnswer.veryBad);
+      expect(app.read(cutDownProvider).goal!.offerFrom, addDays(today, 7));
+      app.read(cutDownProvider.notifier).recordCheckIn(HeadacheAnswer.fine);
+      expect(app.read(cutDownProvider).goal!.offerFrom, addDays(today, 7));
+    });
+
+    testWidgets('fast food: each rung without a count needs its own 3 full weeks', (tester) async {
+      final app = await open(tester, Routes.cutDown, cutDown: allKinds);
+      final access = app.read(cutDownAccessProvider(CutDownKind.fastFood));
+      final start = addDays(today, -49);
+      CutDownGoal goal(DateTime stepOn) => CutDownGoal(
+        kind: CutDownKind.fastFood,
+        startedOn: start,
+        usualPerWeek: 5,
+        steps: [GoalStep(from: start, weekly: 4)],
+        end: const EndGoal.aFewAWeek(),
+        fastFoodStep: FastFoodStep.planReplacementNight,
+        stepOn: stepOn,
+      );
+      bool advance(DateTime stepOn) {
+        final g = goal(stepOn);
+        return countProgress(
+          goal: g,
+          record: CutDownRecord(goal: g),
+          access: access,
+          today: today,
+        ).advance;
+      }
+
+      expect(advance(addDays(today, -7)), isFalse, reason: 'one week on the rung');
+      expect(advance(addDays(today, -14)), isFalse, reason: 'two weeks on the rung');
+      expect(advance(addDays(today, -21)), isTrue, reason: 'three full weeks on the rung');
+    });
+
+    testWidgets('on insulin, a later step that cuts a drink a day or more says to tell the diabetes team', (
+      tester,
+    ) async {
+      final profile = knownMedicines(
+        demoProfile().copyWith(conditions: {Condition.diabetes}, medicines: const ['Lantus']),
+      ).copyWith(noMedicines: false);
+      final record = CutDownRecord(
+        goal: CutDownGoal(
+          kind: CutDownKind.sweetDrinks,
+          startedOn: addDays(today, -28),
+          usualPerWeek: 14,
+          steps: [GoalStep(from: addDays(today, -28), weekly: 10)],
+          end: const EndGoal.oneADay(),
+        ),
+      );
+      final app = await open(
+        tester,
+        Routes.today,
+        cutDown: allKinds,
+        store: storeFor(profile: profile, record: record),
+      );
+      expect(app.read(cutDownAccessProvider(CutDownKind.sweetDrinks)).notes, contains(CutDownNote.tellTeamBeforeCut));
+      expect(find.text(advanceLine(7), skipOffstage: false), findsOneWidget);
+      expect(find.text(tellTeamLine, skipOffstage: false), findsOneWidget);
+    });
+
+    testWidgets('without insulin the advance offer has no diabetes-team line', (tester) async {
+      final record = CutDownRecord(
+        goal: CutDownGoal(
+          kind: CutDownKind.sweetDrinks,
+          startedOn: addDays(today, -28),
+          usualPerWeek: 14,
+          steps: [GoalStep(from: addDays(today, -28), weekly: 10)],
+          end: const EndGoal.oneADay(),
+        ),
+      );
+      await open(
+        tester,
+        Routes.today,
+        cutDown: allKinds,
+        store: storeFor(record: record),
+      );
+      expect(find.text(advanceLine(7), skipOffstage: false), findsOneWidget);
+      expect(find.text(tellTeamLine, skipOffstage: false), findsNothing);
+    });
+
+    testWidgets('the cue reminder can be removed from Reminders after the goal is reached', (tester) async {
+      final store = storeFor(record: sweetsGoal());
+      final app = await open(tester, Routes.reminders, cutDown: allKinds, store: store);
+      expect(find.text('Before your moment: 15:00', skipOffstage: false), findsNothing);
+      app.read(reminderRecordProvider.notifier).setCue(const CueReminder(minute: 900, weekdays: {1, 2, 3}));
+      app.read(cutDownProvider.notifier).reach(MaintenanceMode.keepCounting);
+      await tester.pumpAndSettle();
+      expect(find.text('Before your moment: 15:00', skipOffstage: false), findsOneWidget);
+      await tap(tester, find.text(removeCueLabel));
+      expect(app.read(reminderRecordProvider).settings.cue, isNull);
+    });
+
+    testWidgets('kept maintenance shows the cue line and its remove button in the picker', (tester) async {
+      final app = await open(
+        tester,
+        Routes.cutDown,
+        cutDown: allKinds,
+        store: storeFor(record: sweetsGoal()),
+      );
+      app.read(reminderRecordProvider.notifier).setCue(const CueReminder(minute: 900, weekdays: {1}));
+      app.read(cutDownProvider.notifier).reach(MaintenanceMode.weeklyEstimate);
+      await tester.pumpAndSettle();
+      expect(find.text(cueSetLine(900)), findsOneWidget);
+      await tap(tester, find.text(removeCueLabel));
+      expect(app.read(reminderRecordProvider).settings.cue, isNull);
+    });
+
+    testWidgets('stopping the habit plan removes its cue reminder', (tester) async {
+      final app = await open(
+        tester,
+        '/habit',
+        store: storeFor(
+          habit: Habit(cue: 'sit down for lunch', action: 'have water', startedOn: today),
+        ),
+      );
+      app.read(reminderRecordProvider.notifier).setCue(const CueReminder(minute: 900, weekdays: {1}));
+      await tap(tester, find.text('Stop this plan'));
+      expect(app.read(habitProvider), isNull);
+      expect(app.read(reminderRecordProvider).settings.cue, isNull);
+    });
+
+    testWidgets('a paused goal plans no cue reminder; it comes back when the pause ends', (tester) async {
+      final store = storeFor(record: sweetsGoal(lostControl: [today, today]));
+      final app = await open(tester, Routes.today, cutDown: allKinds, store: store);
+      app
+          .read(reminderRecordProvider.notifier)
+          .setCue(const CueReminder(minute: 15 * 60, weekdays: {1, 2, 3, 4, 5, 6, 7}));
+      expect(app.read(cutDownAccessProvider(CutDownKind.sweets)).form, CutDownForm.paused);
+      expect(app.read(cutDownCuePausedProvider), isTrue);
+      final schedule = app.read(reminderScheduleProvider);
+      expect(schedule.settings.cue, isNull);
+      for (var k = 0; k < 7; k++) {
+        expect(schedule.plannedFor(addDays(today, k)).where((r) => r.isCue), isEmpty);
+      }
+      app.read(cutDownProvider.notifier).stop();
+      app
+          .read(reminderRecordProvider.notifier)
+          .setCue(const CueReminder(minute: 15 * 60, weekdays: {1, 2, 3, 4, 5, 6, 7}));
+      expect(app.read(cutDownCuePausedProvider), isFalse);
+      expect(app.read(reminderScheduleProvider).settings.cue, isNotNull);
+    });
+
+    testWidgets('a pregnant adult gets the adult energy-drink lines, never the under-18 one', (tester) async {
+      final profile = knownMedicines(demoProfile().copyWith(sex: Sex.female, pregnancy: Pregnancy.pregnant));
+      final record = CutDownRecord(
+        medicineAnswer: CaffeineMedicineAnswer.noneOfThese,
+        goal: CutDownGoal(
+          kind: CutDownKind.caffeine,
+          startedOn: addDays(today, -3),
+          baseline: [DrinkAt.atSlot(CaffeineDrink.energyDrink, DaySlot.morning)],
+          caffeineEnd: CaffeineEndGoal.lessCaffeine(100),
+        ),
+      );
+      final app = await open(
+        tester,
+        Routes.today,
+        store: storeFor(profile: profile, record: record),
+      );
+      expect(app.read(cutDownAccessProvider(CutDownKind.caffeine)).limit?.reason, CaffeineLimitReason.pregnancy);
+      final drink = find.textContaining(drinkName(CaffeineDrink.energyDrink), skipOffstage: false);
+      await tap(tester, drink);
+      expect(app.read(cutDownProvider).taps, hasLength(1));
+      expect(find.text(minorEnergyDrinkLine, skipOffstage: false), findsNothing);
+    });
+
+    test('swaps: no coffee under 18; condition limits and the tyramine rule add nothing to check', () {
+      expect(sweetDrinkSwaps(dietDrinks: false, sparkling: true, coffee: false), isNot(contains(coffeeSwap)));
+      expect(sweetDrinkSwaps(dietDrinks: false, sparkling: true), contains(coffeeSwap));
+      for (final limits in [(true, false), (false, true)]) {
+        final fast = fastFoodSwaps(dietDrinks: false, conditionLimits: limits.$1, tyramine: limits.$2);
+        expect(fast, isNot(contains('Add a salad or vegetable side')));
+        final sweets = sweetsSwaps(conditionLimits: limits.$1, tyramine: limits.$2);
+        expect(sweets, isNot(contains('Nuts')));
+      }
+      expect(fastFoodSwaps(dietDrinks: false), contains('Add a salad or vegetable side'));
+    });
+
+    testWidgets('sweet drinks while pregnant: coffee as a swap names the caffeine it adds', (tester) async {
+      final profile = knownMedicines(demoProfile().copyWith(sex: Sex.female, pregnancy: Pregnancy.pregnant));
+      final app = await open(
+        tester,
+        Routes.cutDownKind(CutDownKind.sweetDrinks),
+        cutDown: allKinds,
+        store: storeFor(profile: profile),
+      );
+      expect(app.read(cutDownAccessProvider(CutDownKind.sweetDrinks)).flags, contains(CutDownFlag.swapCaffeineNamed));
+      var guard = 0;
+      while (find.text(coffeeSwap).evaluate().isEmpty && guard++ < 12) {
+        await next(tester);
+      }
+      await tap(tester, find.text(coffeeSwap));
+      expect(find.textContaining('This swap adds', skipOffstage: false), findsOneWidget);
     });
   });
 }

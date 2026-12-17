@@ -604,6 +604,18 @@ void main() {
       expect(kinds(s, addDays(day0, 4 + firstPauseDays)), ['cue', 'dinner']);
     });
 
+    test('after the second pause: keep clears the offer; resume clears the pause', () {
+      final state = ReminderState(cue: SlotRecord(pauses: 2, pausedUntil: addDays(day0, 14), offerChange: true));
+      final kept = schedule(settings: withCue(1), state: state).keptCue();
+      expect(kept.cue.offerChange, isFalse);
+      expect(kept.cue.pausedUntil, addDays(day0, 14));
+      expect(kept.cue.pauses, 2);
+      final resumed = schedule(settings: withCue(1), state: state).resumedCue();
+      expect(resumed.cue.pausedUntil, isNull);
+      expect(resumed.cue.offerChange, isFalse);
+      expect(resumed.slots, isEmpty);
+    });
+
     test('a tap within 2 hours answers it and clears its count', () {
       final s = pastStart(settings: withCue(1));
       var state = s.showed(s.active(at(day0, 15))!, at(day0, 15));

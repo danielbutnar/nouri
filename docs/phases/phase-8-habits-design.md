@@ -62,6 +62,7 @@ A separate research workflow in this phase looks at the choice of instrument (ga
     - A monthly review, so H S9's monthly question waits for one.
     - SRBAI, so the cue step-down offer waits for it (see Reminders).
     - Auto-counting from meal logs (H S1, "Cross-counting") waits for the 0006 `sweet` and caffeine tags. The engine already ships the dedupe rule.
+    - (Added 2026-12-17, final review.) The 0003 part 5 hydration watch has no app signal yet, so `hydrationWatch` is never passed. The energy-drink-with-alcohol line (`energyAlcoholLineDue`) waits for alcohol logging. `noEnergyCut`, `noMoney` and `noDistance` are set by the engine and read by no screen, because no energy, money or distance step exists yet; a screen that adds one must read them. The stimulant palpitations or poor-sleep flag is not built.
 
 ## Engine (`packages/engine/lib/src/cut_down/`, barrel `cut_down.dart`, exported from `engine.dart`)
 
@@ -360,7 +361,7 @@ Each slice runs `dart format --line-length 120` on its touched files, analyze `-
    - `me_screen.dart`: one row.
    - `habit_screen.dart`: one link.
 6. Tests:
-   - The family build shows only caffeine, with the flag off and with the override on.
+   - ~~The family build shows only caffeine, with the flag off and with the override on.~~ Superseded 2026-12-17 (final review) by the more protective Release rule above: until gate (c) is dated in 0003, the family build shows no goal and no Me row; `NOURI_CUT_DOWN=caffeine` shows caffeine (`headacheLevelsChecked` in `cut_down_flags.dart`).
    - The record survives export and is cleared by delete-all.
    - Today goldens are byte-identical without a goal.
    - New goldens: picker, setup and card states.

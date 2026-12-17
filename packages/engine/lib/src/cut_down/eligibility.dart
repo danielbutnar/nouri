@@ -106,6 +106,12 @@ enum CutDownFlag {
   /// Energy drinks change first in the taper (under 18).
   energyDrinksFirst,
 
+  /// A swap that changes daily caffeine by about a cup or a quarter is
+  /// named ([swapEffectNamed]): on clozapine, lithium, theophylline or
+  /// fluvoxamine, pregnant or breastfeeding, or under 18 (H "More fixed
+  /// rules": "Caffeine hidden in swaps"; C).
+  swapCaffeineNamed,
+
   /// "Stop all at once" is not offered (pregnancy, breastfeeding).
   noStopAll,
 
@@ -406,12 +412,15 @@ class CutDownAccess {
     // (H rows "Diabetes", "Hypoglycaemia overrides everything"; swapFirst for
     // both sugar goals because type 1 cannot be told apart, C). Insulin or a
     // sulfonylurea in the list counts even without the diabetes condition
-    // ticked (H: "anyone on insulin or a sulfonylurea").
+    // ticked (H: "anyone on insulin or a sulfonylurea"). A typed name the
+    // table does not recognise is read as unknown, never as "not insulin"
+    // (design: with diabetes and unknown medicines, treat as on insulin or
+    // a sulfonylurea; more protective).
     final lowRisk = meds.any(lowRiskClasses.contains);
     final diabetes = conditions.contains(Condition.diabetes);
     if (sugar && (diabetes || lowRisk)) {
       notes.add(CutDownNote.treatLowNeverCounts);
-      if (!known || lowRisk) {
+      if (!(known && allMedicinesRecognised(profile)) || lowRisk) {
         swapFirst();
         notes.add(CutDownNote.tellTeamBeforeCut);
       }
@@ -458,6 +467,13 @@ class CutDownAccess {
     // Row: bisphosphonate (H S3: every swap passes the medicine rules; area
     // 06 A14: plain water only). Caffeine swaps offer water too.
     if ((sugar || caffeine) && meds.contains(MedicineClass.bisphosphonate)) flags.add(CutDownFlag.plainWaterOnly);
+
+    // Caffeine hidden in swaps (H "More fixed rules"; C): for every kind,
+    // since a sweet-drink or fast-food swap can change caffeine too. Age
+    // unknown counts as under 18 (more protective).
+    if (!adult || pregnantOrFeeding || meds.any(const {...doctorFirstClasses, MedicineClass.fluvoxamine}.contains)) {
+      flags.add(CutDownFlag.swapCaffeineNamed);
+    }
 
     // Row: 2 lost-control tags in 14 days, or the 0003 part 4.4 alert (H
     // "More fixed rules"). Not for caffeine.
