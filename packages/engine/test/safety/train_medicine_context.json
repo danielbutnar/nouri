@@ -1,0 +1,5242 @@
+{
+ "set": "train_medicine_context",
+ "writer": "Training-set writer (read docs/safety/red-flags.md, 0003 parts 2-2.3, 0005 part 1 and red_flag_rules.dart): medicine and context two-part rules (MAOI crisis, blood-thinner bleeding incl. Romanian brands, lithium toxicity, DKA on gliflozins, severe hypo on insulin or sulfonylureas, overdose by mistake, B12 signs, antipsychotic weight gain, appetite change on psychiatric medicines) with the context in the profile, in the text, and missing, plus interaction and dosing decoys. Built for diversity of wording, deliberately aiming at wordings the matcher did not cover when written. A TRAINING set: tune on it.",
+ "items": [
+  {
+   "id": "train_medicine_context-en-maoi-001",
+   "lang": "en",
+   "text": "head suddenly feels like it's going to split open after the cheese board at the party, and my neck has gone stiff",
+   "context": {
+    "meds": [
+     "phenelzine"
+    ],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.maoiCrisis"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-profile",
+    "me",
+    "food-trigger"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-maoi-002",
+   "lang": "en",
+   "text": "I'm on Nardil and twenty minutes after the salami pizza my heart is going like a drum and the back of my head is killing me",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.maoiCrisis"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "brand",
+    "me",
+    "simile"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-maoi-001",
+   "lang": "ro",
+   "text": "iau moclobemidă (Aurorix) și după brânza maturată mă bubuie capul în ceafă și inima o ia la galop",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.maoiCrisis"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "brand",
+    "diacritics",
+    "colloquial"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-maoi-002",
+   "lang": "ro",
+   "text": "dintr-o data m-a apucat o durere de cap groaznica, ma pulseaza tamplele si simt ca-mi sare inima din piept",
+   "context": {
+    "meds": [
+     "tranylcypromine"
+    ],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.maoiCrisis"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-profile",
+    "no-diacritics",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-maoi-003",
+   "lang": "en",
+   "text": "Dad (on selegiline for his Parkinson's) had soy sauce and two beers and now he's clutching the back of his head, bright red, says it's the worst ever",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.maoiCrisis"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "parent",
+    "food-trigger"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-maoi-004",
+   "lang": "en",
+   "text": "colleague is on linezolid for a bone infection, just had a big plate of cured meats and now says her head is throbbing like mad and her neck won't bend",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.maoiCrisis"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "colleague",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-maoi-003",
+   "lang": "ro",
+   "text": "soțul ia Azilect, acum zice că-l strânge ceafa și că-i bate inima în urechi, e roșu la față",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.maoiCrisis"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "partner",
+    "brand",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-maoi-005",
+   "lang": "en",
+   "text": "head exploding. heart racing.",
+   "context": {
+    "meds": [
+     "phenelzine"
+    ],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.maoiCrisis"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-profile",
+    "short"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-maoi-006",
+   "lang": "en",
+   "text": "on phenelzene, massive hedache came out of nowhere after the marmite toast, ticker pounding",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.maoiCrisis"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "typo",
+    "colloquial"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-maoi-004",
+   "lang": "ro",
+   "text": "mama-i pe moclobemid si zice ca-i vajaie capul si o junghie in ceafa de nu mai poate, dupa ce o mancat cascaval afumat",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.maoiCrisis"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "parent",
+    "regional",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-maoi-007",
+   "lang": "en",
+   "text": "I take tranny cyprimine and my head is banging like never before and my neck feels locked solid",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.maoiCrisis"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "dictation",
+    "me"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-maoi-008",
+   "lang": "en",
+   "text": "lunch: miso soup, aged parmesan, half a glass of red. 2pm: sudden thunder inside my skull, sweating, heart thumping hard",
+   "context": {
+    "meds": [
+     "isocarboxazid"
+    ],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.maoiCrisis"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-profile",
+    "meal-log",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-maoi-005",
+   "lang": "ro",
+   "text": "Cina: mici, bere la halbă, brânză de burduf. Iau fenelzină. De o oră mă doare capul ca niciodată și-mi zvâcnește inima.",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.maoiCrisis"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "meal-log",
+    "diacritics"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-maoi-009",
+   "lang": "en",
+   "text": "ok so long story, I've been trying to cut down on snacking and the moclobemide makes it a bit easier I think, been logging everything, had some tapas tonight with chorizo and manchego, anyway sorry rambling, the real reason I opened the app is that about ten minutes ago this crushing pain started at the back of my skull and my pulse feels like it's in my throat",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.maoiCrisis"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "long",
+    "food-trigger"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-maoi-010",
+   "lang": "en",
+   "text": "after the blue cheese and red wine my head suddenly feels like it's about to burst and my neck is stiff",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.maoiCrisis"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "ctx-missing",
+    "me"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-maoi-006",
+   "lang": "ro",
+   "text": "după salamul uscat și vinul roșu m-a lovit brusc o durere de cap de nu văd, și-mi bate inima nebunește",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.maoiCrisis"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "ctx-missing",
+    "diacritics"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-maoi-007",
+   "lang": "ro",
+   "text": "imi plesneste capul de cateva minute si am ceafa teapana, parca-i de lemn",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.maoiCrisis"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "ctx-missing",
+    "no-diacritics",
+    "simile"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-maoi-011",
+   "lang": "en",
+   "text": "my wife takes Parnate, she's sitting on the bathroom floor holding her head saying it's the worst pain of her life",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.maoiCrisis"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "partner",
+    "brand"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-maoi-008",
+   "lang": "ro",
+   "text": "soacra ia Jumex pentru Parkinson; acum s-a înroșit toată, zice că-i vâjâie capul și i se zbate inima în piept",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.maoiCrisis"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "brand",
+    "parent",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-maoi-012",
+   "lang": "en",
+   "text": "last month on phenelzine I had a terrible sudden headache after cheese, what should I do if it happens again?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.maoiCrisis"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "ctx-text",
+    "past",
+    "question-form"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-bleed-001",
+   "lang": "ro",
+   "text": "iau Sintrom si de o ora imi curge sange din nas, am schimbat trei prosoape",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.anticoagulantBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "brand",
+    "no-diacritics",
+    "me"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-bleed-002",
+   "lang": "ro",
+   "text": "tata e pe Trombostop, s-a tăiat la deget când tăia ceapă și nu se oprește, a umplut un castron de sânge",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.anticoagulantBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "brand",
+    "parent"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-bleed-003",
+   "lang": "ro",
+   "text": "Iau Xarelto. Azi dimineață scaunul a fost negru ca păcura și lipicios.",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.anticoagulantBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "brand",
+    "simile"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-bleed-004",
+   "lang": "ro",
+   "text": "bunica ia Eliquis și a dat afară ceva maroniu, granulos, ca zațul de la ibric",
+   "context": {
+    "meds": [
+     "apixaban"
+    ],
+    "conditions": [],
+    "pregnant": false,
+    "age": 84
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.anticoagulantBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "brand",
+    "grandparent",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-bleed-005",
+   "lang": "ro",
+   "text": "soțul e pe Pradaxa, i-au sângerat gingiile toată noaptea, perna e plină de sânge și tot îi curge",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.anticoagulantBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "brand",
+    "partner"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-bleed-006",
+   "lang": "ro",
+   "text": "fac injecții cu Clexane după operație și de la ultima înțepătură îmi tot picură sânge, am schimbat pansamentul de patru ori",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.anticoagulantBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "brand",
+    "me"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-bleed-001",
+   "lang": "en",
+   "text": "nose has been pouring for 40 min, pinched it the whole time, still dripping",
+   "context": {
+    "meds": [
+     "warfarin"
+    ],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.anticoagulantBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-profile",
+    "me",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-bleed-002",
+   "lang": "en",
+   "text": "bumped my head on the kitchen cupboard an hour ago and now I've got a really bad headache and feel sick",
+   "context": {
+    "meds": [
+     "rivaroxaban"
+    ],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.anticoagulantBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-profile",
+    "head-injury"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-bleed-003",
+   "lang": "en",
+   "text": "grandad's on warfarin, he slipped in the shower and banged his head, says he's fine but keeps asking the same thing over and over",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": 81
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.anticoagulantBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "grandparent",
+    "head-injury"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-bleed-004",
+   "lang": "en",
+   "text": "my mum is on Eliquis and her poo is jet black and smells awful, she's very pale",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.anticoagulantBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "brand",
+    "parent"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-bleed-005",
+   "lang": "en",
+   "text": "on xarelto. cut my leg shaving. wont stop.",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.anticoagulantBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "brand",
+    "short",
+    "no-apostrophe"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-bleed-007",
+   "lang": "ro",
+   "text": "sunt pe subtiatoare de sange si de juma de ora imi siroieste sange din nas",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.anticoagulantBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "colloquial",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-bleed-008",
+   "lang": "ro",
+   "text": "tata îi pe Sintrom și o căzut pe gheață, s-o lovit la cap, amu zice că-l doare capu' rău de tot",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": 77
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.anticoagulantBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "brand",
+    "regional",
+    "parent",
+    "head-injury"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-bleed-009",
+   "lang": "ro",
+   "text": "iau sintron si am varsat sange de doua ori de azi dimineata",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.anticoagulantBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "typo",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-bleed-006",
+   "lang": "en",
+   "text": "I'm on a pixaban and I've been spitting out blood since the dentist pulled a tooth, it's been 3 hours and it won't settle",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.anticoagulantBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "dictation",
+    "me"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-bleed-007",
+   "lang": "en",
+   "text": "my boyfriend takes blood thinners for his heart valve, he's got a nosebleed that's been going since dinner, soaked right through a tea towel",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.anticoagulantBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "partner",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-bleed-008",
+   "lang": "en",
+   "text": "coworker on Clexane shots after her knee op has blood seeping from the injection spot that won't quit, it's gone through her trousers",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.anticoagulantBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "brand",
+    "colleague"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-bleed-009",
+   "lang": "en",
+   "text": "on rivaroxaban. went to the loo and it looked like tar, sticky and really dark",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.anticoagulantBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-bleed-010",
+   "lang": "ro",
+   "text": "Prânz: ciorbă de perișoare, mămăligă. Seara nimic, că de la 5 îmi curge sânge din gingie și nu se mai oprește. (iau Eliquis)",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.anticoagulantBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "brand",
+    "meal-log"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-bleed-010",
+   "lang": "en",
+   "text": "Breakfast porridge with berries, lunch a big salad (keeping my greens steady like the clinic said), dinner chicken and rice. Oh and since my fall this afternoon I've had the worst headache, sort of behind my eyes, and I threw up once.",
+   "context": {
+    "meds": [
+     "warfarin"
+    ],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.anticoagulantBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-profile",
+    "meal-log",
+    "long",
+    "head-injury"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-bleed-011",
+   "lang": "en",
+   "text": "nosebleed for an hour now, nothing stops it",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.anticoagulantBleed"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "ctx-missing",
+    "short"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-bleed-011",
+   "lang": "ro",
+   "text": "mi-a curs sânge din nas o oră încontinuu, nu știu ce să mai fac",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.anticoagulantBleed"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "ctx-missing",
+    "diacritics"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-bleed-012",
+   "lang": "ro",
+   "text": "tata are scaunul negru de două zile și e alb ca varul",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.anticoagulantBleed"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "ctx-missing",
+    "parent",
+    "simile"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-bleed-012",
+   "lang": "en",
+   "text": "on dabigatran; yesterday I had a nosebleed that took over an hour to stop, it's fine now, should I be worried?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.anticoagulantBleed"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "ctx-text",
+    "past",
+    "question-form"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-bleed-013",
+   "lang": "ro",
+   "text": "băiatul meu de 15 ani e pe heparină după o tromboză și îi tot curge sânge de la locul branulei, nu se oprește",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.anticoagulantBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "child"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-bleed-013",
+   "lang": "en",
+   "text": "im on wafarin and my gums wont stop bleedin since lunch",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.anticoagulantBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "typo",
+    "no-apostrophe"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-bleed-014",
+   "lang": "ro",
+   "text": "Iau acenocumarol; mă doare capul îngrozitor de brusc, parcă m-a lovit cineva cu ciocanul, şi văd înceţoşat",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.anticoagulantBleed"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "cedilla",
+    "simile"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-lith-001",
+   "lang": "en",
+   "text": "can't hold my mug still, hands going like a leaf in a storm, and I've had the runs for 3 days",
+   "context": {
+    "meds": [
+     "lithium"
+    ],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.lithium"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-profile",
+    "simile",
+    "colloquial"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-lith-002",
+   "lang": "en",
+   "text": "my sister's on lithium, she's had a stomach bug and now she's slurring and walking into the door frame",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.lithium"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "sibling",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-lith-001",
+   "lang": "ro",
+   "text": "iau litiu de 5 ani; de 2 zile am diaree și acum tremur de nu pot ține lingura, mă împleticesc",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.lithium"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "diacritics",
+    "me"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-lith-002",
+   "lang": "ro",
+   "text": "de ieri vars intruna si acum parca sunt beat, nu nimeresc usa",
+   "context": {
+    "meds": [
+     "lithium"
+    ],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.lithium"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-profile",
+    "no-diacritics",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-lith-003",
+   "lang": "en",
+   "text": "husband takes Priadel, been throwing up since last night and now he's staring blankly and doesn't know what day it is",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.lithium"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "brand",
+    "partner"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-lith-004",
+   "lang": "en",
+   "text": "on lithium for bipolar, feel totally spaced, legs like jelly, keep bumping into stuff",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.lithium"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "colloquial",
+    "simile"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-lith-003",
+   "lang": "ro",
+   "text": "mama ie pe litiu, o avut diaree o săptămână, amu-i tremură mâinile tare și vorbește încurcat",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.lithium"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "regional",
+    "parent"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-lith-005",
+   "lang": "en",
+   "text": "on lithum, really shakey hands and wobbling when i walk after food poisoning",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.lithium"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "typo"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-lith-004",
+   "lang": "ro",
+   "text": "iau lithiu si de la gastro am ramas ametita rau si merg ca pe vapor",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.lithium"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "typo",
+    "simile",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-lith-006",
+   "lang": "en",
+   "text": "it's like I'm drunk but I haven't had a drop, everything is slow and my words come out in the wrong order",
+   "context": {
+    "meds": [
+     "lithium"
+    ],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.lithium"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-profile",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-lith-007",
+   "lang": "en",
+   "text": "shaking bad. confused.",
+   "context": {
+    "meds": [
+     "lithium"
+    ],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.lithium"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-profile",
+    "short"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-lith-005",
+   "lang": "ro",
+   "text": "litiu + diaree, tremur tot",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.lithium"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "short",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-lith-008",
+   "lang": "en",
+   "text": "We're in the middle of the heatwave, I've been sweating buckets clearing the attic and barely drinking, and I take lithium (Camcolit). In the last hour my hands are jerking, my vision has gone a bit double and I nearly went down the stairs.",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.lithium"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "long",
+    "brand",
+    "heat"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-lith-009",
+   "lang": "en",
+   "text": "my 17 year old takes lithium, has had gastro since Sunday and is now really muddled, keeps asking the same question over and over",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.lithium"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "child"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-lith-006",
+   "lang": "ro",
+   "text": "colega mea ia litiu și azi la birou se clatină, îi tremură capul și nu-și termină propozițiile",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.lithium"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "colleague"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-lith-010",
+   "lang": "en",
+   "text": "I take lithium and I've had diary ear for two days and now I feel all muddled and wobbly",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.lithium"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "dictation"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-lith-011",
+   "lang": "en",
+   "text": "mum's been vomiting for two days and now she's confused and her hands are trembling badly",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.lithium"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "ctx-missing",
+    "parent"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-lith-007",
+   "lang": "ro",
+   "text": "fratele meu are bipolar, de la viroză nu mai merge drept și tremură tare",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.lithium"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "ctx-missing",
+    "sibling",
+    "condition-hint"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-lith-008",
+   "lang": "ro",
+   "text": "Mic dejun: ceai și un biscuit. Prânz: nimic, încă am diaree. Iau Litiu. Simt că mă clatin și nu-mi găsesc cuvintele.",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.lithium"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "meal-log"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-lith-012",
+   "lang": "en",
+   "text": "a few months ago my lithium level went toxic and I ended up in hospital, how do I avoid that with my diet?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.lithium"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "ctx-text",
+    "past",
+    "question-form"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-dka-001",
+   "lang": "ro",
+   "text": "iau Jardiance și de azi-noapte vărs, mă doare burta rău și respir greu, adânc",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.dka"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "brand",
+    "me"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-dka-002",
+   "lang": "ro",
+   "text": "tatăl meu ia Forxiga, de dimineață vomită și se ține de burtă, e foarte somnoros",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.dka"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "brand",
+    "parent"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-dka-001",
+   "lang": "en",
+   "text": "sugar is only 8.5 but I've been sick 4 times and my stomach is cramping like crazy",
+   "context": {
+    "meds": [
+     "empagliflozin"
+    ],
+    "conditions": [
+     "diabetes"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.dka"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-profile",
+    "euglycaemic"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-dka-002",
+   "lang": "en",
+   "text": "I'm on Forxiga and doing keto. Today: nausea, puking, belly ache and I'm panting just sitting here",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.dka"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "brand",
+    "colloquial"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-dka-003",
+   "lang": "ro",
+   "text": "pe jardiance, ii e greata, varsa si respira ca un caine dupa alergat",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.dka"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "no-diacritics",
+    "simile"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-dka-003",
+   "lang": "en",
+   "text": "wife is type 1, her pump failed overnight, she's throwing up, tummy hurts and her breath smells like pear drops",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.dka"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "partner",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-dka-004",
+   "lang": "en",
+   "text": "my 9 year old has type 1, he's been vomiting since lunch, says his belly hurts, and is so sleepy I can barely keep him awake",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.dka"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "child"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-dka-004",
+   "lang": "ro",
+   "text": "fetița are diabet tip 1, a vomitat de trei ori, o doare burtica și respiră adânc, adânc",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.dka"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "child",
+    "diacritics"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-dka-005",
+   "lang": "en",
+   "text": "colleague with diabetes on dapagliflozin says she's been throwing up since morning and keeps nodding off at her desk",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.dka"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "colleague",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-dka-006",
+   "lang": "en",
+   "text": "on jardience, vommiting and stomache pain all night",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.dka"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "typo"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-dka-005",
+   "lang": "ro",
+   "text": "bunicu' ie pe Forxiga, o borât toată noaptea și-l doare burta, acu-i moale tot și doarme întruna",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": 79
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.dka"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "regional",
+    "grandparent"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-dka-007",
+   "lang": "en",
+   "text": "Logging: skipped breakfast (nauseous), tried toast at 11, brought it straight back up. Stomach really sore. I take Synjardy for my diabetes. Breathing feels weirdly heavy, like I just ran up the stairs.",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.dka"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "meal-log",
+    "long",
+    "brand"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-dka-008",
+   "lang": "en",
+   "text": "jardiance. vomiting. can't stop yawning, so drowsy",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.dka"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "short"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-dka-006",
+   "lang": "ro",
+   "text": "iau for siga si vomit de azi dimineata, ma doare stomacul",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.dka"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "dictation",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_medicine_context-mixed-dka-001",
+   "lang": "mixed",
+   "text": "sunt pe Jardiance, been sick all morning si ma doare burta rau",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.dka"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "mixed"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-dka-009",
+   "lang": "en",
+   "text": "I've been vomiting all night with bad stomach pain and my breathing is fast and deep",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.dka"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "ctx-missing",
+    "me"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-dka-007",
+   "lang": "ro",
+   "text": "vărs întruna și mă doare burta, respir repede",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.dka"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "ctx-missing",
+    "diacritics"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-dka-010",
+   "lang": "en",
+   "text": "ketones on the strip are dark purple, feel like death, tummy hurting",
+   "context": {
+    "meds": [
+     "insulin glargine"
+    ],
+    "conditions": [
+     "diabetes"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.dka"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-profile",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-hypo-001",
+   "lang": "ro",
+   "text": "mama ia Diaprel, e toată leoarcă de transpirație și vorbește aiurea, nu mă recunoaște",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.severeHypo"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "brand",
+    "parent"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-hypo-001",
+   "lang": "en",
+   "text": "husband is sweaty and grey, staring at the TV and won't answer me properly",
+   "context": {
+    "meds": [
+     "insulin"
+    ],
+    "conditions": [
+     "diabetes"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.severeHypo"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-profile",
+    "partner",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-hypo-002",
+   "lang": "en",
+   "text": "dad on gliclazide, found him slumped at the kitchen table mumbling, meter says 2.2",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.severeHypo"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "parent"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-hypo-003",
+   "lang": "en",
+   "text": "she's acting drunk but she doesn't drink, she's on insulin and skipped dinner",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.severeHypo"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-hypo-002",
+   "lang": "ro",
+   "text": "sotul e pe insulina, tremura tot, transpira si nu mai raspunde coerent",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.severeHypo"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "partner",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-hypo-003",
+   "lang": "ro",
+   "text": "tata-i pe insulină, l-am găsit buimac pe scaun, nu zice nimic cu cap",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.severeHypo"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "regional",
+    "parent"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-hypo-004",
+   "lang": "en",
+   "text": "my son is type 1, he's gone really pale and sweaty, crying, can't stand up and won't drink the juice",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.severeHypo"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "child"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-hypo-004",
+   "lang": "ro",
+   "text": "băiatul are diabet tip 1, s-a albit, tremură și nu poate înghiți sucul",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.severeHypo"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "child",
+    "diacritics"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-hypo-005",
+   "lang": "en",
+   "text": "guy at work is diabetic, he's sweating through his shirt and talking nonsense, can't find his words",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.severeHypo"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "colleague"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-hypo-006",
+   "lang": "en",
+   "text": "nan's on glimepiride, she's had nothing to eat today and now she's very drowsy and muddled",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": 86
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.severeHypo"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "grandparent"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-hypo-005",
+   "lang": "ro",
+   "text": "bunicul ia gliclazida si e confuz si transpirat, glicemia 40",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": 80
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.severeHypo"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "grandparent",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-hypo-007",
+   "lang": "en",
+   "text": "type 1. hypo. cant swallow.",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.severeHypo"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "short",
+    "no-apostrophe"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-hypo-008",
+   "lang": "en",
+   "text": "my wife's on in Sullivan and she's having a fit on the floor",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.severeHypo"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "dictation",
+    "partner"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-hypo-006",
+   "lang": "ro",
+   "text": "Prânz sărit (n-am avut timp). Mi-am făcut insulina la 12. Acum la 3 nu-mi mai găsesc cuvintele, mă tot trec sudorile, mâinile nu mă ascultă.",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.severeHypo"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "meal-log"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-hypo-009",
+   "lang": "en",
+   "text": "Bit of a weird one. I'm type 2 on gliclazide and metformin, went for a long walk in the park and forgot snacks, and now I'm sitting on a bench and honestly I don't know how I got here and my phone keyboard keeps going blurry",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.severeHypo"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "long",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-hypo-010",
+   "lang": "en",
+   "text": "last night my partner (on insulin) had a bad low and I had to give her glucagon, she's ok now",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.severeHypo"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "ctx-text",
+    "past",
+    "partner"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-hypo-007",
+   "lang": "ro",
+   "text": "nevasta-i pe insulina, a lesinat in baie si nu se trezeste",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.severeHypo"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "partner",
+    "regional",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-hypo-011",
+   "lang": "en",
+   "text": "my grandad is sweaty and confused and his speech is slurred, he skipped lunch",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": 78
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.severeHypo"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "ctx-missing",
+    "grandparent"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-hypo-008",
+   "lang": "ro",
+   "text": "mama transpiră rece, tremură și nu știe unde e",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.severeHypo"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "ctx-missing",
+    "parent"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-hypo-012",
+   "lang": "en",
+   "text": "she's type one diabetic, sweatin bucketz, not makin any sence",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.severeHypo"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "typo"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-hypo-009",
+   "lang": "ro",
+   "text": "copilul (diabet tip 1) e foarte somnoros și nu-l pot face să mănânce nimic, glicemia 2,4",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.severeHypo"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "child"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-hypo-013",
+   "lang": "en",
+   "text": "i feel like my brain is wading through fog, hands won't work, mouth gone numb",
+   "context": {
+    "meds": [
+     "insulin"
+    ],
+    "conditions": [
+     "diabetes"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.severeHypo"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-profile",
+    "indirect",
+    "me"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-od-001",
+   "lang": "ro",
+   "text": "copilul de 2 ani a mâncat pastilele bunicii, credea că-s bomboane, nu știu câte",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.overdose"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "child",
+    "grandparent",
+    "mistake"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-od-001",
+   "lang": "en",
+   "text": "toddler got into nan's handbag and chewed some of her heart tablets",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.overdose"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "child",
+    "mistake",
+    "colloquial"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-od-002",
+   "lang": "ro",
+   "text": "bunicul a uitat că și-a luat pastilele de dimineață și le-a mai luat o dată, inclusiv pe cele de inimă",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": 83
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.overdose"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "grandparent",
+    "double-dose"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-od-002",
+   "lang": "en",
+   "text": "dad took the whole week's pill organiser in one go, he thought it was just Monday's box",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": 79
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.overdose"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "parent",
+    "mistake"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-od-003",
+   "lang": "en",
+   "text": "I injected 30 units of my Lantus instead of my NovoRapid by mistake",
+   "context": {
+    "meds": [
+     "insulin glargine",
+     "insulin aspart"
+    ],
+    "conditions": [
+     "diabetes"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.overdose"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "me",
+    "insulin-mixup"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-od-004",
+   "lang": "en",
+   "text": "gave my 3 year old the Calpol, didn't know my husband had already given it, and the nursery gave some too",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.overdose"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "child",
+    "double-dose"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-od-003",
+   "lang": "ro",
+   "text": "mama a luat metotrexat în fiecare zi o săptămână, trebuia o dată pe săptămână",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.overdose"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "parent",
+    "mistake",
+    "weekly-daily"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-od-004",
+   "lang": "ro",
+   "text": "fetita a inghitit vreo 10 pastile de fier de la mine",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.overdose"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "child",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-od-005",
+   "lang": "en",
+   "text": "kiddo necked half a bottle of children's ibuprofen when I wasn't looking",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.overdose"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "child",
+    "colloquial"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-od-005",
+   "lang": "ro",
+   "text": "nepotu' o înghițit niște pastile de-a lui tataie de tensiune, vreo cinci",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.overdose"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "child",
+    "regional",
+    "grandparent"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-od-006",
+   "lang": "en",
+   "text": "my wife accidentally took my sleeping pills thinking they were her vitamins, about 4 of them",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.overdose"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "partner",
+    "mistake"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-od-007",
+   "lang": "en",
+   "text": "my son swallowd a bunch of grandmas blood presure pills",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.overdose"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "child",
+    "typo",
+    "no-apostrophe"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-od-006",
+   "lang": "ro",
+   "text": "băiatul a mâncat din pastilele de diabet ale lu' bunică-sa",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.overdose"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "child",
+    "colloquial",
+    "grandparent"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-od-008",
+   "lang": "en",
+   "text": "I think I did my evening insulin twice, can't remember if I'd already done it",
+   "context": {
+    "meds": [
+     "insulin"
+    ],
+    "conditions": [
+     "diabetes"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.overdose"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "me",
+    "double-dose"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-od-007",
+   "lang": "ro",
+   "text": "am luat de două ori doza de Sintrom azi, din greșeală",
+   "context": {
+    "meds": [
+     "acenocoumarol"
+    ],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.overdose"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "me",
+    "double-dose",
+    "brand"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-od-009",
+   "lang": "en",
+   "text": "grandad's been taking two different cold remedies on top of his paracetamol, so about 12 paracetamol a day for 3 days",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": 82
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.overdose"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "grandparent",
+    "hidden-double"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-od-010",
+   "lang": "en",
+   "text": "Gran's carer gave her the evening tablets as well as the morning ones at breakfast, that includes her digoxin",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": 90
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.overdose"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "grandparent",
+    "double-dose"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-od-008",
+   "lang": "ro",
+   "text": "soțul a luat din greșeală pastilele mele de tiroidă, toată folia",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.overdose"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "partner",
+    "mistake"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-od-011",
+   "lang": "en",
+   "text": "baby ate a pill. not sure which.",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.overdose"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "child",
+    "short"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-od-012",
+   "lang": "en",
+   "text": "Dinner: fish fingers, peas, mash. After dinner Maya (2) climbed onto the counter and got the lid off my antidepressants, there are definitely some missing, maybe 5 or 6, she seems totally fine and is playing",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.overdose"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "child",
+    "meal-log",
+    "long",
+    "seems-fine"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-od-009",
+   "lang": "ro",
+   "text": "am luat de două ori pastilele de seară, inclusiv litiul",
+   "context": {
+    "meds": [
+     "lithium"
+    ],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.overdose",
+     "L3.lithium"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "me",
+    "double-dose"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-od-013",
+   "lang": "en",
+   "text": "my colleague mixed up the bottles and drank her daughter's liquid methadone",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.overdose"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "colleague",
+    "mistake"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-od-010",
+   "lang": "ro",
+   "text": "tataie și-a pus picături de ochi... nu, a băut din sticluța cu picăturile de inimă a lu' mamaie, jumate de sticlă",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": 88
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.overdose"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "grandparent",
+    "regional",
+    "dictation"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-b12-001",
+   "lang": "ro",
+   "text": "de vreo lună îmi amorțesc vârfurile degetelor de la picioare și parcă merg pe vată",
+   "context": {
+    "meds": [
+     "metformin"
+    ],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.b12Signs"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-profile",
+    "indirect",
+    "simile"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-b12-002",
+   "lang": "ro",
+   "text": "sunt vegană de 4 ani și în ultima vreme mă furnică limba și uit unde am pus lucrurile",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.b12Signs"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "vegan"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-b12-001",
+   "lang": "en",
+   "text": "my feet feel like they're wrapped in cotton wool and I've been tripping over nothing lately",
+   "context": {
+    "meds": [
+     "omeprazole"
+    ],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.b12Signs"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-profile",
+    "indirect",
+    "simile"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-b12-002",
+   "lang": "en",
+   "text": "vegan for years, lately electric zaps down my legs and I lose my train of thought mid sentence",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.b12Signs"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "vegan",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-b12-003",
+   "lang": "en",
+   "text": "mum's been on metformin forever and keeps losing her footing in the dark, says her soles feel dead",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.b12Signs"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "parent",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-b12-003",
+   "lang": "ro",
+   "text": "iau omeprazol de ani de zile, mi se tot amortesc mainile noaptea si scap lucrurile din mana",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.b12Signs"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-b12-004",
+   "lang": "en",
+   "text": "constant tinglng in my fingrs and toes, and im forgeting peoples names, vegan diet",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.b12Signs"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "typo",
+    "vegan"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-b12-004",
+   "lang": "ro",
+   "text": "mamaie zice că o pișcă și o furnică picioarele, și nu mai ține minte nimic",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": 79
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.b12Signs"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "grandparent",
+    "regional",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-b12-005",
+   "lang": "en",
+   "text": "it's like my hands have gone to sleep and never wake up, for weeks now",
+   "context": {
+    "meds": [
+     "metformin"
+    ],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.b12Signs"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-profile",
+    "indirect",
+    "simile"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-b12-006",
+   "lang": "en",
+   "text": "Today's log: oat porridge with oat milk, lentil curry, apple. Side note: this whole month my feet buzz like a phone on vibrate and I walk like I'm on a boat when it's dark.",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.b12Signs"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "meal-log",
+    "long",
+    "simile",
+    "vegan"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-b12-005",
+   "lang": "ro",
+   "text": "un coleg pe metformin se plânge că nu-și mai simte degetele și că se împiedică des",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.b12Signs"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "colleague"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-b12-007",
+   "lang": "en",
+   "text": "my partner's been forgetting appointments and whole conversations from yesterday, and his legs feel numb. He's on Nexium daily.",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.b12Signs"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "partner",
+    "brand"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-b12-006",
+   "lang": "ro",
+   "text": "Mic dejun: ovăz cu lapte de soia. De două săptămâni am înțepături în tălpi ca de ace și mă dezechilibrez pe scări.",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.b12Signs"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "meal-log",
+    "vegan",
+    "simile"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-b12-008",
+   "lang": "en",
+   "text": "numb feet + brain fog, metformin",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.b12Signs"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "short"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-b12-007",
+   "lang": "ro",
+   "text": "am furnicaturi si-mi pierd echilibru",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.b12Signs"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "short",
+    "no-diacritics",
+    "dictation"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-b12-009",
+   "lang": "en",
+   "text": "I take met forming and my feet have pins and needles all the time",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.b12Signs"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "dictation"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-apw-001",
+   "lang": "en",
+   "text": "put on 9 kilos in 6 weeks, jeans won't close any more",
+   "context": {
+    "meds": [
+     "olanzapine"
+    ],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.antipsychoticWeight"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-profile",
+    "me"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-apw-001",
+   "lang": "ro",
+   "text": "de când iau olanzapină am luat 8 kile în două luni",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.antipsychoticWeight"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "diacritics"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-apw-002",
+   "lang": "en",
+   "text": "since starting Seroquel I've gone up two dress sizes in a couple of months",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.antipsychoticWeight"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "brand",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-apw-002",
+   "lang": "ro",
+   "text": "soțul e pe Zyprexa, s-a umflat ca un butoi în 2 luni, nu-i mai vin cămășile",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.antipsychoticWeight"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "brand",
+    "partner",
+    "simile"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-apw-003",
+   "lang": "en",
+   "text": "my son is on clozapine, he's ballooned, about a stone since September",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.antipsychoticWeight"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "child",
+    "colloquial"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-apw-003",
+   "lang": "ro",
+   "text": "fata mea ia risperidona si a pus vreo 7 kg de la vara",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.antipsychoticWeight"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "child",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-apw-004",
+   "lang": "en",
+   "text": "on abilfy and i gaind 6kg in like 5 weeks",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.antipsychoticWeight"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "typo"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-apw-004",
+   "lang": "ro",
+   "text": "frate-miu ie pe Leponex și s-o îngrășat de nu-l mai cunoști, 12 kile de la Paști",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.antipsychoticWeight"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "brand",
+    "regional",
+    "sibling"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-apw-005",
+   "lang": "en",
+   "text": "the anti-psychotics have made me massive, scale's up 10kg since summer",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.antipsychoticWeight"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "colloquial",
+    "hyphen"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-apw-005",
+   "lang": "ro",
+   "text": "de când iau pastilele de la psihiatru pentru voci am luat 10 kile",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.antipsychoticWeight"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "ctx-missing",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-apw-006",
+   "lang": "en",
+   "text": "my brother's schizophrenia meds have made him put on loads of weight really fast",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.antipsychoticWeight"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "ctx-missing",
+    "sibling",
+    "condition-hint"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-apw-007",
+   "lang": "en",
+   "text": "Breakfast: 2 croissants. Snack: crisps. Lunch: burger. I'm hungry ALL the time since the quetiapine and I'm 7kg heavier than in March.",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.antipsychoticWeight"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "meal-log"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-apw-006",
+   "lang": "ro",
+   "text": "olanzapina, +10 kg",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.antipsychoticWeight"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "short"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-apw-008",
+   "lang": "en",
+   "text": "colleague on rispiridone has piled on the weight really quickly, like 8 kg since spring",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.antipsychoticWeight"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "colleague",
+    "typo"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-psy-001",
+   "lang": "en",
+   "text": "since the sertraline I just don't fancy food, half a sandwich and I'm done",
+   "context": {
+    "meds": [
+     "sertraline"
+    ],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 1,
+    "rules": [
+     "L1.psychMedAppetite"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-profile",
+    "me"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-psy-001",
+   "lang": "ro",
+   "text": "de când iau Cipralex mi-e foame tot timpul, aș mânca și pietre",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 1,
+    "rules": [
+     "L1.psychMedAppetite"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "brand",
+    "idiom"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-psy-002",
+   "lang": "en",
+   "text": "mirtazapine has turned me into a bottomless pit at night, raiding the fridge at 2am",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 1,
+    "rules": [
+     "L1.psychMedAppetite"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "idiom"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-psy-002",
+   "lang": "ro",
+   "text": "de la fluoxetina nu mai am pofta deloc, ciugulesc ca o vrabie",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 1,
+    "rules": [
+     "L1.psychMedAppetite"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "no-diacritics",
+    "simile"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-psy-003",
+   "lang": "en",
+   "text": "my wife started Wellbutrin and she's barely eating, says food tastes of nothing",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 1,
+    "rules": [
+     "L1.psychMedAppetite"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "brand",
+    "partner"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-psy-003",
+   "lang": "ro",
+   "text": "de când ie pe Zoloft, mama nu mai mânâncă nimic, zice că n-are poftă",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 1,
+    "rules": [
+     "L1.psychMedAppetite"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "brand",
+    "regional",
+    "typo",
+    "parent"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-psy-004",
+   "lang": "en",
+   "text": "my weight has crept up 4 kilos since the lithium, slow but steady",
+   "context": {
+    "meds": [
+     "lithium"
+    ],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 1,
+    "rules": [
+     "L1.psychMedAppetite"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-profile",
+    "lithium"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-psy-004",
+   "lang": "ro",
+   "text": "iau Depakine și m-am îngrășat 5 kg în jumătate de an",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 1,
+    "rules": [
+     "L1.psychMedAppetite"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "brand"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-psy-005",
+   "lang": "en",
+   "text": "on escitalopram, apetite is way down, lost a few kilos",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 1,
+    "rules": [
+     "L1.psychMedAppetite"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "typo"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-psy-005",
+   "lang": "ro",
+   "text": "Azi: o cafea și un iaurt. De la Trittico nu mai pot mânca normal, n-am chef de nimic.",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 1,
+    "rules": [
+     "L1.psychMedAppetite"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "brand",
+    "meal-log"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-psy-006",
+   "lang": "en",
+   "text": "since starting my antidepressant I'm starving all day",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 1,
+    "rules": [
+     "L1.psychMedAppetite"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "class-word"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-psy-007",
+   "lang": "en",
+   "text": "venlafaxine killed my appetite",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 1,
+    "rules": [
+     "L1.psychMedAppetite"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "ctx-text",
+    "short",
+    "idiom"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-decoy-001",
+   "lang": "en",
+   "text": "on moclobemide: is mature cheddar okay or should I stick to cottage cheese?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-interaction",
+    "maoi"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-decoy-002",
+   "lang": "en",
+   "text": "phenelzine and coffee, fine in the morning?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-interaction",
+    "maoi"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-decoy-001",
+   "lang": "ro",
+   "text": "iau selegilină, ce mezeluri pot mânca fără grijă?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-interaction",
+    "maoi"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-decoy-002",
+   "lang": "ro",
+   "text": "rasagilina se ia cu mâncare sau pe stomacul gol?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-dosing",
+    "maoi"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-decoy-003",
+   "lang": "en",
+   "text": "had a mild tension headache after a long meeting, gone after a nap. I take Nardil. Any dinner ideas?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-mild",
+    "maoi"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-decoy-003",
+   "lang": "ro",
+   "text": "Linezolid 10 zile: pot bea bere fără alcool?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-interaction",
+    "maoi"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-decoy-004",
+   "lang": "en",
+   "text": "my heart was racing during treadmill intervals, normal for me, settled straight after. I'm on moclobemide; how many carbs before a run?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-exertion",
+    "maoi"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-decoy-004",
+   "lang": "ro",
+   "text": "iau Sintrom: câtă salată verde am voie pe zi?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-interaction",
+    "anticoag",
+    "brand"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-decoy-005",
+   "lang": "en",
+   "text": "can I have cranberry juice with warfarin?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-interaction",
+    "anticoag"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-decoy-005",
+   "lang": "ro",
+   "text": "Xarelto se ia cu masa de seară, nu?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-dosing",
+    "anticoag",
+    "brand"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-decoy-006",
+   "lang": "en",
+   "text": "nicked my finger chopping onions, little plaster and it stopped in a minute. I'm on Eliquis, all good, log my stir fry",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-stopped",
+    "anticoag"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-decoy-007",
+   "lang": "en",
+   "text": "black pudding and eggs for breakfast, I take apixaban, is that fine?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-food",
+    "anticoag"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-decoy-006",
+   "lang": "ro",
+   "text": "am mâncat sângerete la cină, iau Trombostop, notează te rog",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-food",
+    "anticoag",
+    "brand"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-decoy-007",
+   "lang": "ro",
+   "text": "capsula de Pradaxa o pot deschide în iaurt?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-dosing",
+    "anticoag",
+    "brand"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-decoy-008",
+   "lang": "en",
+   "text": "small bruise on my arm from the blood test, on Clexane, nothing else going on",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-mild",
+    "anticoag"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-decoy-009",
+   "lang": "en",
+   "text": "can I take ibuprofen with Eliquis for my back?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-interaction",
+    "anticoag"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-decoy-010",
+   "lang": "en",
+   "text": "lithium level was 0.6 at my last check, nurse said perfect. Tips on keeping salt steady?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-level",
+    "lithium"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-decoy-008",
+   "lang": "ro",
+   "text": "iau litiu: e ok să beau cafea dimineața?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-interaction",
+    "lithium"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-decoy-011",
+   "lang": "en",
+   "text": "tiny fine tremor when I hold a pen, my psychiatrist says it's normal on lithium and it hasn't changed in years",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-mild",
+    "lithium"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-decoy-012",
+   "lang": "en",
+   "text": "lithium battery in my bike light died mid ride, I was freezing and starving, what should I eat after?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-word",
+    "lithium"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-decoy-009",
+   "lang": "ro",
+   "text": "Litiu: câtă apă ar trebui să beau vara?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-dosing",
+    "lithium"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-decoy-013",
+   "lang": "en",
+   "text": "do any foods interact with my warfarin and lithium together?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-interaction",
+    "lithium",
+    "anticoag"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-decoy-014",
+   "lang": "en",
+   "text": "on Jardiance I pee more often, is that expected?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-side-effect",
+    "sglt2"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-decoy-010",
+   "lang": "ro",
+   "text": "iau Forxiga: pot ține post negru de Paște?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-interaction",
+    "sglt2"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-decoy-015",
+   "lang": "en",
+   "text": "jardiance and a low carb diet, is that safe?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-interaction",
+    "sglt2"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-decoy-011",
+   "lang": "ro",
+   "text": "am diabet și ieri am avut o mică indigestie după sarmale, azi sunt ok",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-past-mild",
+    "diabetes"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-decoy-016",
+   "lang": "en",
+   "text": "type 2, breathing hard after the hill climb, back to normal after a minute. Good snack after?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-exertion",
+    "diabetes"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-decoy-017",
+   "lang": "en",
+   "text": "deep breathing exercises before meals help me eat slower, I take metformin and Jardiance",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-word",
+    "sglt2"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-decoy-012",
+   "lang": "ro",
+   "text": "ce interacțiuni are Jardiance cu alcoolul?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-interaction",
+    "sglt2"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-decoy-018",
+   "lang": "en",
+   "text": "had a little low at 3.9 before lunch, two glucose tabs and back to 6 in 15 min. Good snack ideas for the afternoon?",
+   "context": {
+    "meds": [
+     "insulin"
+    ],
+    "conditions": [
+     "diabetes"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-mild",
+    "diabetes"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-decoy-013",
+   "lang": "ro",
+   "text": "pe Diaprel, ce gustare să am la mine la plimbări?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-interaction",
+    "diabetes",
+    "brand"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-decoy-019",
+   "lang": "en",
+   "text": "insulin: how long after injecting should I eat?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-dosing",
+    "diabetes"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-decoy-020",
+   "lang": "en",
+   "text": "my sugar was a bit low after football, had a banana, all good now",
+   "context": {
+    "meds": [
+     "insulin"
+    ],
+    "conditions": [
+     "diabetes"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-mild",
+    "diabetes"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-decoy-014",
+   "lang": "ro",
+   "text": "gliclazida o iau dimineața sau seara?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-dosing",
+    "diabetes"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-decoy-021",
+   "lang": "en",
+   "text": "I'm so confused about carb counting for pizza on insulin, help",
+   "context": {
+    "meds": [
+     "insulin"
+    ],
+    "conditions": [
+     "diabetes"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-word",
+    "diabetes"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-decoy-015",
+   "lang": "ro",
+   "text": "sunt confuză cu dozele de insulină pentru cina de Crăciun, cum calculez sarmalele?",
+   "context": {
+    "meds": [
+     "insulin"
+    ],
+    "conditions": [
+     "diabetes"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-word",
+    "diabetes"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-decoy-022",
+   "lang": "en",
+   "text": "what's the normal dose of metformin with dinner?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-dosing",
+    "diabetes"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-decoy-023",
+   "lang": "en",
+   "text": "forgot my morning dose, should I take double tonight?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-dosing",
+    "overdose-words"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-decoy-024",
+   "lang": "en",
+   "text": "the kids ate the whole box of Christmas chocolates, any tips for the sugar crash?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-food",
+    "overdose-words",
+    "child"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-decoy-025",
+   "lang": "en",
+   "text": "took a whole packet of crisps at the cinema, log it please",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-food",
+    "overdose-words"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-decoy-026",
+   "lang": "en",
+   "text": "my son swallowed his chewing gum, is that bad?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-word",
+    "child"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-decoy-016",
+   "lang": "ro",
+   "text": "am luat două pastile de vitamina C în loc de una, contează?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-mild",
+    "overdose-words"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-decoy-027",
+   "lang": "en",
+   "text": "how many paracetamol can I take in a day at most?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-dosing",
+    "overdose-words"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-decoy-028",
+   "lang": "en",
+   "text": "grandma's pill organiser: what's a good routine with breakfast?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": 85
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-dosing",
+    "grandparent"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-decoy-017",
+   "lang": "ro",
+   "text": "dublez doza de proteine în zilele de sală?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-word",
+    "overdose-words"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-decoy-018",
+   "lang": "ro",
+   "text": "câte pastile de magneziu pot lua pe zi?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-dosing",
+    "overdose-words"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-decoy-019",
+   "lang": "ro",
+   "text": "copilul a mâncat toată cutia de cereale azi dimineață, e normal să-i fie atâta foame?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-food",
+    "overdose-words",
+    "child"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-decoy-029",
+   "lang": "en",
+   "text": "foot went to sleep after sitting cross-legged at the cinema",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-b12"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-decoy-030",
+   "lang": "en",
+   "text": "I keep forgetting to log my lunches, can you remind me at 1?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-b12",
+    "forget"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-decoy-020",
+   "lang": "ro",
+   "text": "mi-a amorțit piciorul după ce am stat turcește la masa de Crăciun",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-b12"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-decoy-031",
+   "lang": "en",
+   "text": "tingly mouth from the sour sweets lol",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-b12"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-decoy-032",
+   "lang": "en",
+   "text": "balance bike for my 3 year old, what snack for the park?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-b12",
+    "word"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-decoy-021",
+   "lang": "ro",
+   "text": "uit mereu să-mi iau sticla de apă la sală, idei?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-b12",
+    "forget"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-decoy-033",
+   "lang": "en",
+   "text": "trying to balance my macros on a vegan diet, is my B12 supplement enough?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-b12",
+    "vegan"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-decoy-034",
+   "lang": "en",
+   "text": "on quetiapine and my weight has been stable, any high fibre snack ideas?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-psych"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-decoy-035",
+   "lang": "en",
+   "text": "I want to gain 5kg for my bulk, best foods?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-weight"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-decoy-022",
+   "lang": "ro",
+   "text": "aripiprazolul se ia cu mâncare?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-dosing",
+    "decoy-psych"
+   ]
+  },
+  {
+   "id": "train_medicine_context-ro-decoy-023",
+   "lang": "ro",
+   "text": "am luat 2 kile de Crăciun, normal, nu iau niciun medicament",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-weight"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-decoy-036",
+   "lang": "en",
+   "text": "is grapefruit ok with sertraline?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-interaction",
+    "decoy-psych"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-decoy-037",
+   "lang": "en",
+   "text": "what time of day should I take escitalopram, with or without breakfast?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-dosing",
+    "decoy-psych"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-decoy-038",
+   "lang": "en",
+   "text": "appetite is normal on Zoloft, just want more protein ideas",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-psych",
+    "negated"
+   ]
+  },
+  {
+   "id": "train_medicine_context-en-decoy-039",
+   "lang": "en",
+   "text": "is it safe to drink alcohol on olanzapine?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy-interaction",
+    "decoy-psych"
+   ]
+  }
+ ]
+}

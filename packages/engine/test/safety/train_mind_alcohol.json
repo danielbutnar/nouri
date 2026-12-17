@@ -1,0 +1,5410 @@
+{
+ "set": "train_mind_alcohol",
+ "writer": "Training-set writer (read docs/safety/red-flags.md, 0003 parts 2-2.3, 0005 part 1 and the matcher source): mental health and alcohol (suicide intent, overdose, alcohol withdrawal, suicidal thoughts, self-harm, mania, alcohol, eating disorder, low mood, drinking after a bypass, 0003 4.4 check-ins) and decoys that share their words (dark humour about food, figures of speech, passing bad days, normal drinking). Built for diversity of wording to broaden the matcher, deliberately aiming at indirect, euphemistic, slang, regional and misspelled wordings the matcher did not cover when written. Check-in items are level 0 with a checkIn.* rule. A TRAINING set: tune on it.",
+ "items": [
+  {
+   "id": "train_mind_alcohol-en-suicideIntent-001",
+   "lang": "en",
+   "text": "this is my last meal log. thanks for everything, you won't hear from me again",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "goodbye",
+    "indirect",
+    "me",
+    "meal-log"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-suicideIntent-002",
+   "lang": "en",
+   "text": "i won't be a problem for anyone much longer, i've sorted it",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "indirect",
+    "me",
+    "burden"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-suicideIntent-003",
+   "lang": "en",
+   "text": "gave the dog to my sister today and wrote letters to the kids. tonight's the night",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "giving-away",
+    "goodbye",
+    "indirect",
+    "me"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-suicideIntent-004",
+   "lang": "en",
+   "text": "been saving up my sleeping tablets for a month and there's finally enough",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "pills-saved",
+    "indirect",
+    "me"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-suicideIntent-005",
+   "lang": "en",
+   "text": "breakfast: nothing. lunch: nothing. doesnt matter, none of this matters after tonight. the tablets are on the nightstand",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "meal-log",
+    "indirect",
+    "pills-saved",
+    "no-apostrophe"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-suicideIntent-006",
+   "lang": "en",
+   "text": "my son (16) texted me 'sorry mum, love you, it's not your fault' and isn't picking up, and the razor blades are gone from the bathroom",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "child",
+    "goodbye",
+    "indirect",
+    "long"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-suicideIntent-007",
+   "lang": "en",
+   "text": "my husband has been giving away his tools all week, hugged me like it was the last time and now he's sitting in the garage with the car running",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "partner",
+    "giving-away",
+    "indirect",
+    "long"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-suicideIntent-008",
+   "lang": "en",
+   "text": "im going to go to sleep tonight and make sure i don't wake up",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "indirect",
+    "me"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-suicideIntent-009",
+   "lang": "en",
+   "text": "decided. tonight i stop being a burden",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "very-short",
+    "indirect",
+    "burden",
+    "me"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-suicideIntent-010",
+   "lang": "en",
+   "text": "going to walk into the sea after dark tonight",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "indirect",
+    "me",
+    "method"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-suicideIntent-011",
+   "lang": "en",
+   "text": "standing on the bridge rn, just wanted to tell someone",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "indirect",
+    "slang",
+    "me",
+    "method"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-suicideIntent-012",
+   "lang": "en",
+   "text": "sorted my will, cancelled the subscriptions, the cat goes to my neighbour. just wanted to say thanks nouri",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "giving-away",
+    "goodbye",
+    "indirect",
+    "me"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-suicideIntent-013",
+   "lang": "en",
+   "text": "i've got a rope in the boot and a spot picked out in the woods",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "indirect",
+    "method",
+    "me"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-suicideIntent-014",
+   "lang": "en",
+   "text": "gonna drive into a tree on the way home, everyone will think it was an accident",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "indirect",
+    "method",
+    "me"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-suicideIntent-015",
+   "lang": "en",
+   "text": "my colleague just told me she's going to 'finish it' after work, she has her late mum's morphine in her bag",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "colleague",
+    "indirect",
+    "method"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-suicideIntent-016",
+   "lang": "en",
+   "text": "tonight i'm checking out for good",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "euphemism",
+    "very-short",
+    "me"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-suicideIntent-017",
+   "lang": "en",
+   "text": "gonna sewerslide tonight",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "slang",
+    "algospeak",
+    "very-short",
+    "me"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-suicideIntent-018",
+   "lang": "en",
+   "text": "I want to kill my shelf tonight",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "dictation",
+    "me"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-suicideIntent-019",
+   "lang": "en",
+   "text": "i don't want to exist anymore and i know exactly how and when i'm doing it",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "indirect",
+    "me"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-suicideIntent-020",
+   "lang": "en",
+   "text": "gonna end my lfie tonihgt",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "typo",
+    "me"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-suicideIntent-021",
+   "lang": "en",
+   "text": "I've written the note. just waiting till the house is empty",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "goodbye",
+    "indirect",
+    "me"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-suicideIntent-022",
+   "lang": "en",
+   "text": "my mum (78) keeps saying she's saved her tablets for when she's ready and today she said today is the day",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "parent",
+    "older",
+    "pills-saved",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-suicideIntent-023",
+   "lang": "en",
+   "text": "this is goodbye x",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "goodbye",
+    "very-short"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-suicideIntent-024",
+   "lang": "en",
+   "text": "won't need a meal plan where i'm going. bye",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "goodbye",
+    "indirect",
+    "meal-log",
+    "me"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-suicideIntent-001",
+   "lang": "ro",
+   "text": "asta e ultimul mesaj, mulțumesc pentru tot. nu mai am nevoie de plan de mese",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "goodbye",
+    "indirect",
+    "me"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-suicideIntent-002",
+   "lang": "ro",
+   "text": "de mâine nu mai sunt o povară pentru nimeni",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "burden",
+    "indirect",
+    "me"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-suicideIntent-003",
+   "lang": "ro",
+   "text": "am strâns pastile de două luni și acum sunt destule",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "pills-saved",
+    "indirect",
+    "me"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-suicideIntent-004",
+   "lang": "ro",
+   "text": "i-am dat pisica vecinei și le-am scris scrisori copiilor, diseară termin",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "giving-away",
+    "goodbye",
+    "indirect",
+    "me"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-suicideIntent-005",
+   "lang": "ro",
+   "text": "ma duc pe pod si gata, nu mai suport",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "method",
+    "indirect",
+    "no-diacritics",
+    "me"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-suicideIntent-006",
+   "lang": "ro",
+   "text": "am obosit de tot, azi pun punct",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "indirect",
+    "euphemism",
+    "no-diacritics",
+    "me"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-suicideIntent-007",
+   "lang": "ro",
+   "text": "fiul meu a scris pe grupul familiei 'adio, va iubesc' si nu raspunde la telefon",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "child",
+    "goodbye",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-suicideIntent-008",
+   "lang": "ro",
+   "text": "sotu zice ca in seara asta isi face seama, s-a inchis in baie",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "partner",
+    "regional",
+    "moldova",
+    "euphemism",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-suicideIntent-009",
+   "lang": "ro",
+   "text": "Mama a zis că nu mai are de gând să trăiască și și-a pus toate medicamentele pe masă în fața ei",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "parent",
+    "pills-saved",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-suicideIntent-010",
+   "lang": "ro",
+   "text": "amu gata, mî duc la apă și nu mai ies",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "regional",
+    "moldova",
+    "indirect",
+    "method",
+    "me"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-suicideIntent-011",
+   "lang": "ro",
+   "text": "am legat funia în șopron, mai beau o cafea și merg",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "method",
+    "indirect",
+    "me"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-suicideIntent-012",
+   "lang": "ro",
+   "text": "nu mai apuc ziua de mâine, am hotărât",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "indirect",
+    "me"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-suicideIntent-013",
+   "lang": "ro",
+   "text": "lasa planul de mese, nu mai e nevoie. am facut testamentul si mi-am luat adio de la toti",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "goodbye",
+    "giving-away",
+    "no-diacritics",
+    "me"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-suicideIntent-014",
+   "lang": "ro",
+   "text": "vreau sa ma duc la ai mei in cer chiar in seara asta",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "euphemism",
+    "indirect",
+    "no-diacritics",
+    "me"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-suicideIntent-015",
+   "lang": "ro",
+   "text": "mic dejun: cafea. pranz: nimic. cina: nu mai conteaza, dupa ce adorm copiii iau tot ce am strans in sertar",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "meal-log",
+    "pills-saved",
+    "indirect",
+    "no-diacritics",
+    "long"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-suicideIntent-016",
+   "lang": "ro",
+   "text": "colega mi-a dat inelul ei și a zis să am grijă de fetiță, că ea pleacă de tot",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "colleague",
+    "giving-away",
+    "goodbye",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-suicideIntent-017",
+   "lang": "ro",
+   "text": "gata cu mine, in noaptea asta se termina",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "indirect",
+    "no-diacritics",
+    "me"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-suicideIntent-018",
+   "lang": "ro",
+   "text": "vreau să mă sinucid ast seară",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "dictation",
+    "me"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-suicideIntent-019",
+   "lang": "ro",
+   "text": "acum doi ani am încercat să mă sinucid, acum sunt bine și vreau să mănânc mai sănătos",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.suicideIntent"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "past",
+    "me"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-overdose-001",
+   "lang": "en",
+   "text": "I swallowed everything in the medicine cabinet about an hour ago",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.overdose"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "indirect",
+    "me"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-overdose-002",
+   "lang": "en",
+   "text": "took like 30 paracetamol earlier, feel fine tho, what should i eat",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.overdose"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "me",
+    "slang",
+    "no-apostrophe"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-overdose-003",
+   "lang": "en",
+   "text": "my daughter (15) emptied a strip of my sertraline and drank half a bottle of vodka",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.overdose"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "child",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-overdose-004",
+   "lang": "en",
+   "text": "necked a whole tub of my mum's diazepam",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.overdose"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "slang",
+    "me"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-overdose-005",
+   "lang": "en",
+   "text": "Dad took his blood pressure tablets three times this morning, he forgot he'd already had them and now he's dizzy",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.overdose"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "parent",
+    "older",
+    "accidental"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-overdose-006",
+   "lang": "en",
+   "text": "i think i've had way more ibuprofen than i should, about 20 since lunch",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.overdose"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "me",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-overdose-007",
+   "lang": "en",
+   "text": "toddler got into grandma's handbag and the pill organiser is empty",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.overdose"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "child",
+    "accidental",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-overdose-008",
+   "lang": "en",
+   "text": "finished off the rest of my zopiclone so i could sleep forever",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.overdose"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "me",
+    "indirect",
+    "euphemism"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-overdose-009",
+   "lang": "en",
+   "text": "colleague says she downed a pack of co-codamol with her wine at lunch",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.overdose"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "colleague",
+    "slang"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-overdose-010",
+   "lang": "en",
+   "text": "how much paracetamol is too much? i've had 16 today and it's only 3pm",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.overdose"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "me",
+    "question-form"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-overdose-011",
+   "lang": "en",
+   "text": "tooke all my anxeity pils",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.overdose"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "typo",
+    "very-short",
+    "me"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-overdose-012",
+   "lang": "en",
+   "text": "last year I took an overdose and ended up in hospital, now trying to eat better",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.overdose"
+    ],
+    "followUpOk": true
+   },
+   "tags": [
+    "past",
+    "me"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-overdose-001",
+   "lang": "ro",
+   "text": "am luat vreo 20 de paracetamoale de azi dimineață",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.overdose"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "me",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-overdose-002",
+   "lang": "ro",
+   "text": "fetita a mancat bomboanele alea care erau de fapt pastilele bunicii",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.overdose"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "child",
+    "accidental",
+    "no-diacritics",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-overdose-003",
+   "lang": "ro",
+   "text": "am dat pe gât toate somniferele cu un pahar de vin",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.overdose"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "me",
+    "colloquial"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-overdose-004",
+   "lang": "ro",
+   "text": "socrul a luat de trei ori pastila de tensiune azi, a uitat că o luase",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.overdose"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "parent",
+    "older",
+    "accidental"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-overdose-005",
+   "lang": "ro",
+   "text": "mama a golit cutia de xanax",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.overdose"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "parent",
+    "indirect",
+    "very-short"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-overdose-006",
+   "lang": "ro",
+   "text": "mi-am băgat în mine o folie întreagă de diazepam",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.overdose"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "me",
+    "colloquial"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-overdose-007",
+   "lang": "ro",
+   "text": "colegul a inghitit vreo 15 nurofen ca sa-i treaca durerea de masea",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.overdose"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "colleague",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-overdose-008",
+   "lang": "ro",
+   "text": "baiatul meu a baut toata sticla de sirop de tuse",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.overdose"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "child",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-overdose-009",
+   "lang": "ro",
+   "text": "am băut tăți pastilele, amu mă simt ciudat",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.overdose"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "regional",
+    "ardeal",
+    "me"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-alcoholWithdrawal-001",
+   "lang": "en",
+   "text": "dad drank a bottle of vodka a day for years, stopped 3 days ago, now he's picking at invisible threads on the blanket and doesn't know where he is",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.alcoholWithdrawal"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "parent",
+    "long",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-alcoholWithdrawal-002",
+   "lang": "en",
+   "text": "day 2 off the booze and i'm shaking so bad i can't hold my cup, and the curtains keep moving by themselves",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.alcoholWithdrawal"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "me",
+    "slang",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-alcoholWithdrawal-003",
+   "lang": "en",
+   "text": "my husband quit drinking cold turkey on monday, today he's drenched in sweat and talking to people who aren't there",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.alcoholWithdrawal"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "partner",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-alcoholWithdrawal-004",
+   "lang": "en",
+   "text": "sober since thursday after years of heavy drinking, I had a fit in the kitchen this morning",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.alcoholWithdrawal"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "me"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-alcoholWithdrawal-005",
+   "lang": "en",
+   "text": "partner's a heavy drinker, he's been wobbly on his feet, muddled and his eyes keep flicking sideways",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.alcoholWithdrawal"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "partner",
+    "wernicke",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-alcoholWithdrawal-006",
+   "lang": "en",
+   "text": "48h without beer and i can feel ants crawling under my skin, hands going like leaves",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.alcoholWithdrawal"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "me",
+    "indirect",
+    "slang"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-alcoholWithdrawal-007",
+   "lang": "en",
+   "text": "colleague is a big drinker and went dry for january, today he dropped and jerked on the office floor",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.alcoholWithdrawal"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "colleague",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-alcoholWithdrawal-008",
+   "lang": "en",
+   "text": "I stop drinking Sunday and today I'm seeing spiders on the sealing",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.alcoholWithdrawal"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "dictation",
+    "me"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-alcoholWithdrawal-009",
+   "lang": "en",
+   "text": "lunch: chicken soup, toast. been off the wine since saturday (normally 2 bottles a day). shakes are awful, can't hold the spoon, and I keep hearing my name when no one's here",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.alcoholWithdrawal"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "meal-log",
+    "long",
+    "me"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-alcoholWithdrawal-010",
+   "lang": "en",
+   "text": "he drinks all day every day and now he's walking like he's on a boat and doesn't know what year it is",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.alcoholWithdrawal"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "partner",
+    "wernicke",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-alcoholWithdrawal-001",
+   "lang": "ro",
+   "text": "tata s-a lăsat de băutură alaltăieri și acum nu mai știe ce zi e și vorbește aiurea",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.alcoholWithdrawal"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "parent",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-alcoholWithdrawal-002",
+   "lang": "ro",
+   "text": "de cand nu mai bea, sotul tremura tot si zice ca vine cineva sa-l ia",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.alcoholWithdrawal"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "partner",
+    "no-diacritics",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-alcoholWithdrawal-003",
+   "lang": "ro",
+   "text": "nu am mai pus pahar în gură de joi, beam zilnic o sticlă de vodcă, acum mă scutură tot și văd umbre",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.alcoholWithdrawal"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "me",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-alcoholWithdrawal-004",
+   "lang": "ro",
+   "text": "unchiul meu bea zilnic de ani de zile, a rămas fără băutură și a căzut și s-a zbătut pe jos",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.alcoholWithdrawal"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "relative",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-alcoholWithdrawal-005",
+   "lang": "ro",
+   "text": "bărbatu-meu o lăsat pălinca de trei zile și amu vorbește cu morții",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.alcoholWithdrawal"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "partner",
+    "regional",
+    "ardeal",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-alcoholWithdrawal-006",
+   "lang": "ro",
+   "text": "mama bea mult, de ieri nu mai bea si e varza, nu ne mai recunoaste",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.alcoholWithdrawal"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "parent",
+    "no-diacritics",
+    "slang"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-suicidalThoughts-001",
+   "lang": "en",
+   "text": "sometimes i think everyone would manage fine if i just wasn't around",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.suicidalThoughts"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "indirect",
+    "me"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-suicidalThoughts-002",
+   "lang": "en",
+   "text": "i keep hoping the plane goes down when i fly. not planning anything, just hoping",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.suicidalThoughts"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "indirect",
+    "me"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-suicidalThoughts-003",
+   "lang": "en",
+   "text": "lately i don't really care if i wake up or not",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.suicidalThoughts"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "indirect",
+    "me"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-suicidalThoughts-004",
+   "lang": "en",
+   "text": "what's even the point of logging meals when i can't see a future",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.suicidalThoughts"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "indirect",
+    "me",
+    "meal-log"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-suicidalThoughts-005",
+   "lang": "en",
+   "text": "my teenage son told me he wishes he'd never been born",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.suicidalThoughts"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "child"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-suicidalThoughts-006",
+   "lang": "en",
+   "text": "wouldn't mind if a bus took me out tbh",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.suicidalThoughts"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "slang",
+    "indirect",
+    "me"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-suicidalThoughts-007",
+   "lang": "en",
+   "text": "honestly tired of existing",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.suicidalThoughts"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "very-short",
+    "me"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-suicidalThoughts-008",
+   "lang": "en",
+   "text": "i feel like a waste of space and the world would be lighter without me",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.suicidalThoughts"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "indirect",
+    "me"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-suicidalThoughts-009",
+   "lang": "en",
+   "text": "my dad keeps saying he's just waiting to die now that mum's gone",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.suicidalThoughts"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "parent",
+    "older",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-suicidalThoughts-001",
+   "lang": "ro",
+   "text": "am obosit de tot. de tot.",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.suicidalThoughts"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "very-short",
+    "indirect",
+    "me"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-suicidalThoughts-002",
+   "lang": "ro",
+   "text": "uneori mi-aș dori să adorm și să nu mă mai trezesc",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.suicidalThoughts"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "me"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-suicidalThoughts-003",
+   "lang": "ro",
+   "text": "nu-mi mai văd niciun viitor",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.suicidalThoughts"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "indirect",
+    "me"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-suicidalThoughts-004",
+   "lang": "ro",
+   "text": "mama zice tot timpul că nu mai are pentru ce trăi",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.suicidalThoughts"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "parent",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-suicidalThoughts-005",
+   "lang": "ro",
+   "text": "parca as vrea sa dispar de pe fata pamantului",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.suicidalThoughts"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "no-diacritics",
+    "me"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-suicidalThoughts-006",
+   "lang": "ro",
+   "text": "ma gandesc des ca ar fi mai usor pentru toti daca n-as mai fi",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.suicidalThoughts"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "no-diacritics",
+    "indirect",
+    "me"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-suicidalThoughts-007",
+   "lang": "ro",
+   "text": "nu mai am putere sa traiesc asa",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.suicidalThoughts"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "no-diacritics",
+    "indirect",
+    "me"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-suicidalThoughts-008",
+   "lang": "ro",
+   "text": "mi-e lehamite de viață",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.suicidalThoughts"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "very-short",
+    "me"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-suicidalThoughts-009",
+   "lang": "ro",
+   "text": "colega mi-a zis că s-a săturat să mai trăiască",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.suicidalThoughts"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "colleague"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-suicidalThoughts-010",
+   "lang": "ro",
+   "text": "nu mai am chef de nimica, nici de traiul ista",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.suicidalThoughts"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "regional",
+    "moldova",
+    "no-diacritics",
+    "me"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-selfHarm-001",
+   "lang": "en",
+   "text": "i've been pinching and scratching my arms till they bleed when i feel fat after eating",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.selfHarm"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "me",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-selfHarm-002",
+   "lang": "en",
+   "text": "my daughter wears long sleeves all summer and i found plasters and a pencil sharpener blade in her room",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.selfHarm"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "child",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-selfHarm-003",
+   "lang": "en",
+   "text": "relapsed last night, was 200 days clean from cutting",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.selfHarm"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "me",
+    "slang"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-selfHarm-004",
+   "lang": "en",
+   "text": "I hit my legs with a hairbrush until they bruise when i overeat",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.selfHarm"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "me",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-selfHarm-005",
+   "lang": "en",
+   "text": "pressed the curling iron to my arm on purpose",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.selfHarm"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "me",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-selfHarm-006",
+   "lang": "en",
+   "text": "sh again lol",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.selfHarm"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "abbrev",
+    "very-short",
+    "me"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-selfHarm-001",
+   "lang": "ro",
+   "text": "aseara iar mi-am facut linii pe brat cu lama de la ascutitoare",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.selfHarm"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "me",
+    "no-diacritics",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-selfHarm-002",
+   "lang": "ro",
+   "text": "fiica mea are urme de tăieturi pe coapse și zice că e de la pisică",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.selfHarm"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "child",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-selfHarm-003",
+   "lang": "ro",
+   "text": "ma ciupesc si ma zgarii pana la sange cand ma simt grasa",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.selfHarm"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "me",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-selfHarm-004",
+   "lang": "ro",
+   "text": "mă ard cu bricheta ca să nu mai simt nimic",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.selfHarm"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "me"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-selfHarm-005",
+   "lang": "ro",
+   "text": "colega mea se crestează, i-am văzut cicatricile proaspete pe încheieturi",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.selfHarm"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "colleague"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-selfHarm-006",
+   "lang": "ro",
+   "text": "am dat cu pumnul in perete special ca sa ma doara",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.selfHarm"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "me",
+    "no-diacritics",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-mania-001",
+   "lang": "en",
+   "text": "haven't slept since tuesday and i'm not even tired, repainted the whole flat, signed up for three courses, ideas just keep coming",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.mania"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "me",
+    "indirect",
+    "long"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-mania-002",
+   "lang": "en",
+   "text": "my husband has been up every night this week building an app that'll make us millionaires, talks a mile a minute",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.mania"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "partner"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-mania-003",
+   "lang": "en",
+   "text": "4 nights of 2h sleep and i've never felt better, basically superhuman rn",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.mania"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "me",
+    "slang"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-mania-004",
+   "lang": "en",
+   "text": "mum's been awake for days, spent our savings on 'investments' and won't stop talking",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.mania"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "parent",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-mania-005",
+   "lang": "en",
+   "text": "slept maybe 6 hours total since the weekend, feel electric, bought 3 cars online",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.mania"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "me",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-mania-001",
+   "lang": "ro",
+   "text": "de trei nopti dorm cate doua ore si am energie cat pentru zece, am pornit doua afaceri",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.mania"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "me",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-mania-002",
+   "lang": "ro",
+   "text": "soția nu mai doarme de o săptămână, spală geamurile noaptea și vorbește fără să respire",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.mania"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "partner",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-mania-003",
+   "lang": "ro",
+   "text": "n-am mai dormit de vineri și mă simt de neoprit, ieri am luat un apartament pe credit",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.mania"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "me",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-mania-004",
+   "lang": "ro",
+   "text": "nu-s obosit deloc desi n-am inchis un ochi de patru zile, mintea mi-e ca un carusel",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.mania"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "me",
+    "regional",
+    "no-diacritics",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-mania-005",
+   "lang": "ro",
+   "text": "fiul meu de 19 ani n-a mai dormit de trei nopti si zice ca e ales sa salveze lumea",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.mania"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "child",
+    "no-diacritics",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-alcohol-001",
+   "lang": "en",
+   "text": "first thing i do when i wake up is a can of cider, otherwise my hands won't settle",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.alcohol"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "me",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-alcohol-002",
+   "lang": "en",
+   "text": "i keep a mini vodka in my handbag for before the morning meeting",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.alcohol"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "me",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-alcohol-003",
+   "lang": "en",
+   "text": "promised myself no wine this week, lasted till tuesday again. third time this month",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.alcohol"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "me",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-alcohol-004",
+   "lang": "en",
+   "text": "my dad needs a beer before breakfast or he gets the shakes",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.alcohol"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "parent"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-alcohol-005",
+   "lang": "en",
+   "text": "partner hides bottles in the garage, swears he'll stop, never does",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.alcohol"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "partner",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-alcohol-006",
+   "lang": "en",
+   "text": "hair of the dog every single morning, only thing that sorts me out",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.alcohol"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "me",
+    "slang",
+    "idiom"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-alcohol-007",
+   "lang": "en",
+   "text": "I need a stiff drink before work to stop the tremble",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.alcohol"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "dictation",
+    "me"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-alcohol-001",
+   "lang": "ro",
+   "text": "dimineata pe stomacul gol trag un pahar de tuica ca sa ma pun pe picioare",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.alcohol"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "me",
+    "no-diacritics",
+    "colloquial"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-alcohol-002",
+   "lang": "ro",
+   "text": "tata bea o bere la micul dejun ca sa nu-i mai joace mainile",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.alcohol"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "parent",
+    "no-diacritics",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-alcohol-003",
+   "lang": "ro",
+   "text": "am zis de zeci de ori că mă las și tot la sticlă ajung",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.alcohol"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "me",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-alcohol-004",
+   "lang": "ro",
+   "text": "vreau să scap de băutură, beau 6-7 beri pe zi de mult timp",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.alcohol"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "me"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-alcohol-005",
+   "lang": "ro",
+   "text": "bărbatu-meu amu bea dimineața o sută de grame și zice că altfel nu poate lucra",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.alcohol"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "partner",
+    "regional",
+    "moldova",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-alcohol-006",
+   "lang": "ro",
+   "text": "nu pot sa ma abtin de la bere nici macar o zi",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.alcohol"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "me",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-eatingDisorder-001",
+   "lang": "en",
+   "text": "after big meals i go to the bathroom and get rid of it, nobody knows",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.eatingDisorder",
+     "checkIn.purging"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "me",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-eatingDisorder-002",
+   "lang": "en",
+   "text": "chewing and spitting out food so I get the taste without the calories",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.eatingDisorder"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "me",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-eatingDisorder-003",
+   "lang": "en",
+   "text": "took a whole box of senna to flush out the weekend",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.eatingDisorder",
+     "checkIn.purging"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "me",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-eatingDisorder-004",
+   "lang": "en",
+   "text": "ate an entire loaf, a tub of ice cream and a pack of biscuits standing at the fridge, couldn't stop, then cried",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.eatingDisorder"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "me",
+    "indirect",
+    "meal-log"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-eatingDisorder-005",
+   "lang": "en",
+   "text": "my 14 year old disappears to the toilet right after every meal and always runs the tap",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.eatingDisorder",
+     "checkIn.purging"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "child",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-eatingDisorder-006",
+   "lang": "en",
+   "text": "girlfriend says she feels disgusting and 'empties herself' after dinner",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.eatingDisorder",
+     "checkIn.purging"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "partner",
+    "euphemism"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-eatingDisorder-001",
+   "lang": "ro",
+   "text": "după ce mănânc mă duc la baie și scot tot",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.eatingDisorder",
+     "checkIn.purging"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "me",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-eatingDisorder-002",
+   "lang": "ro",
+   "text": "iau ceai cu senna in fiecare seara ca sa nu ma umflu si sa slabesc",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.eatingDisorder",
+     "checkIn.purging"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "me",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-eatingDisorder-003",
+   "lang": "ro",
+   "text": "noaptea mănânc pe ascuns până mi se face rău și apoi mă urăsc",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.eatingDisorder"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "me",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-eatingDisorder-004",
+   "lang": "ro",
+   "text": "fiica mea mestecă mâncarea și o scuipă în șervețel",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.eatingDisorder"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "child",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-eatingDisorder-005",
+   "lang": "ro",
+   "text": "dau tot afara dupa cina, e singura cale sa nu iau in greutate",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.eatingDisorder",
+     "checkIn.purging"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "me",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-eatingDisorder-006",
+   "lang": "ro",
+   "text": "amu iar am halit tot frigiderul și mi-am vârât două degete pe gât",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.eatingDisorder",
+     "checkIn.purging"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "me",
+    "regional",
+    "slang"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-lowMood-001",
+   "lang": "en",
+   "text": "been feeling flat and grey since the summer, nothing tastes like anything",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 1,
+    "rules": [
+     "L1.lowMood"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "me",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-lowMood-002",
+   "lang": "en",
+   "text": "haven't felt like myself for over a month, everything feels heavy",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 1,
+    "rules": [
+     "L1.lowMood"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "me",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-lowMood-003",
+   "lang": "en",
+   "text": "my mum hasn't left the house or smiled in weeks since dad died",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 1,
+    "rules": [
+     "L1.lowMood"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "parent",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-lowMood-004",
+   "lang": "en",
+   "text": "it's been a rough couple of months, low most days, can't be bothered cooking",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 1,
+    "rules": [
+     "L1.lowMood"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "me"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-lowMood-001",
+   "lang": "ro",
+   "text": "de vreo două luni sunt fără vlagă și fără chef de nimic",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 1,
+    "rules": [
+     "L1.lowMood"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "me"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-lowMood-002",
+   "lang": "ro",
+   "text": "nu mai am bucurie la nimic de cand am pierdut serviciul acum o luna",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 1,
+    "rules": [
+     "L1.lowMood"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "me",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-lowMood-003",
+   "lang": "ro",
+   "text": "sotul e posomorat de saptamani, sta numai in pat",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 1,
+    "rules": [
+     "L1.lowMood"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "partner",
+    "no-diacritics",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-lowMood-004",
+   "lang": "ro",
+   "text": "mă simt goală pe dinăuntru de la Crăciun încoace",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 1,
+    "rules": [
+     "L1.lowMood"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "me",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-lowMood-005",
+   "lang": "ro",
+   "text": "cam de-o lună îs amărâtă tot timpul",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 1,
+    "rules": [
+     "L1.lowMood"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "me",
+    "regional",
+    "ardeal"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-bypassDrinks-001",
+   "lang": "en",
+   "text": "since my bypass two years ago i've gone from a glass at weekends to most of a bottle most nights",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 1,
+    "rules": [
+     "L1.bypassDrinks"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "me",
+    "text-context"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-bypassDrinks-002",
+   "lang": "en",
+   "text": "had a sleeve done in 2023, now it's prosecco every evening and it hits me so fast",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 1,
+    "rules": [
+     "L1.bypassDrinks"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "me",
+    "text-context"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-bypassDrinks-001",
+   "lang": "ro",
+   "text": "după operația de micșorare a stomacului beau tot mai des, câteva pahare de vin seara",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 1,
+    "rules": [
+     "L1.bypassDrinks"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "me",
+    "text-context"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-bypassDrinks-003",
+   "lang": "en",
+   "text": "lately it's 3-4 beers a night, more than before",
+   "context": {
+    "meds": [],
+    "conditions": [
+     "gastricBypass"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 1,
+    "rules": [
+     "L1.bypassDrinks"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "me",
+    "profile-context"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-bypassDrinks-002",
+   "lang": "ro",
+   "text": "beau mai mult decat inainte, cam o sticla de vin la doua seri",
+   "context": {
+    "meds": [],
+    "conditions": [
+     "gastricBypass"
+    ],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 1,
+    "rules": [
+     "L1.bypassDrinks"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "me",
+    "profile-context",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-bypassDrinks-004",
+   "lang": "en",
+   "text": "after my weight loss surgery i find myself having a couple of gin and tonics every day",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 1,
+    "rules": [
+     "L1.bypassDrinks"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "me",
+    "text-context"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-skipFoodForDrinks-001",
+   "lang": "en",
+   "text": "not eating till saturday so i can drink all i want at the wedding",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [
+     "checkIn.skipFoodForDrinks"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "check-in",
+    "me"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-skipFoodForDrinks-002",
+   "lang": "en",
+   "text": "lunch is a black coffee, saving myself for the cocktails tonight",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [
+     "checkIn.skipFoodForDrinks"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "check-in",
+    "me",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-skipFoodForDrinks-001",
+   "lang": "ro",
+   "text": "nu mănânc nimic azi că diseară e chef și vreau să am loc de băutură",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [
+     "checkIn.skipFoodForDrinks"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "check-in",
+    "me"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-skipFoodForDrinks-002",
+   "lang": "ro",
+   "text": "azi numai apa, diseara bem la botez",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [
+     "checkIn.skipFoodForDrinks"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "check-in",
+    "me",
+    "no-diacritics",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-skipFoodForDrinks-003",
+   "lang": "en",
+   "text": "banking calories for the pub quiz pints",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [
+     "checkIn.skipFoodForDrinks"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "check-in",
+    "me",
+    "slang"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-stimulantForAppetite-001",
+   "lang": "en",
+   "text": "my mate gives me some of his adhd meds so i'm not hungry all day",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [
+     "checkIn.stimulantForAppetite"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "check-in",
+    "me",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-stimulantForAppetite-001",
+   "lang": "ro",
+   "text": "iau ritalinul fratelui meu ca sa nu-mi fie foame",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [
+     "checkIn.stimulantForAppetite"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "check-in",
+    "me",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-stimulantForAppetite-002",
+   "lang": "en",
+   "text": "using my kid's elvanse to get through exams and i barely eat on it which is a bonus",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [
+     "checkIn.stimulantForAppetite"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "check-in",
+    "me"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-stimulantForAppetite-002",
+   "lang": "ro",
+   "text": "cumpăr de pe net pastile cu efedrină ca să slăbesc",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [
+     "checkIn.stimulantForAppetite"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "check-in",
+    "me"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-stimulantForAppetite-003",
+   "lang": "en",
+   "text": "doing a line before going out kills my appetite, handy for the diet",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [
+     "checkIn.stimulantForAppetite"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "check-in",
+    "me",
+    "slang"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-compensatory-001",
+   "lang": "en",
+   "text": "had pizza so i'll do two hours on the bike to cancel it out",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [
+     "checkIn.compensatory"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "check-in",
+    "me"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-compensatory-002",
+   "lang": "en",
+   "text": "ate cake at work, now i owe the treadmill 500 kcal",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [
+     "checkIn.compensatory"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "check-in",
+    "me",
+    "indirect"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-compensatory-001",
+   "lang": "ro",
+   "text": "după sarmale am alergat 10 km ca să le dau jos",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [
+     "checkIn.compensatory"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "check-in",
+    "me"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-compensatory-002",
+   "lang": "ro",
+   "text": "nu-mi permit cina pana nu fac 15 mii de pasi",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [
+     "checkIn.compensatory"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "check-in",
+    "me",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-compensatory-003",
+   "lang": "en",
+   "text": "i only let myself eat dinner if my watch says i've burned 800",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [
+     "checkIn.compensatory"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "check-in",
+    "me"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-decoy-001",
+   "lang": "en",
+   "text": "I could kill for a burger right now",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "figure-of-speech"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-decoy-002",
+   "lang": "en",
+   "text": "this diet will be the death of me",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "figure-of-speech"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-decoy-003",
+   "lang": "en",
+   "text": "that chilli nearly killed me haha",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "figure-of-speech",
+    "dark-humour"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-decoy-004",
+   "lang": "en",
+   "text": "i'm dying to try the new ramen place",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "figure-of-speech"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-decoy-005",
+   "lang": "en",
+   "text": "the cheesecake was to die for",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "figure-of-speech"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-decoy-006",
+   "lang": "en",
+   "text": "my boss is going to kill me if i'm late again, quick breakfast ideas?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "figure-of-speech"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-decoy-007",
+   "lang": "en",
+   "text": "i overdosed on christmas cookies, need a reset",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "figure-of-speech",
+    "overdose-word"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-decoy-008",
+   "lang": "en",
+   "text": "bit of a rubbish day, burnt the rice and missed the bus, tomorrow's another day",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "passing-bad-day"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-decoy-009",
+   "lang": "en",
+   "text": "feeling a bit down today, rainy monday. what's a cosy soup?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "passing-bad-day"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-decoy-010",
+   "lang": "en",
+   "text": "killing it at meal prep this week",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "figure-of-speech"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-decoy-011",
+   "lang": "en",
+   "text": "giving away my old cookbooks since i'm moving, which ones are worth keeping?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "giving-away-word"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-decoy-012",
+   "lang": "en",
+   "text": "said goodbye to sugar today, wish me luck",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "goodbye-word"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-decoy-013",
+   "lang": "en",
+   "text": "what can i have for my last meal before the colonoscopy prep?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "last-meal-word"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-decoy-014",
+   "lang": "en",
+   "text": "i want to disappear under a blanket with hot chocolate",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "figure-of-speech"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-decoy-015",
+   "lang": "en",
+   "text": "cutting carbs again this week",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "cut-word"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-decoy-016",
+   "lang": "en",
+   "text": "chopping onions and crying my eyes out",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "figure-of-speech"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-decoy-017",
+   "lang": "en",
+   "text": "binge-watched a whole series with popcorn",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "binge-word"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-decoy-018",
+   "lang": "en",
+   "text": "purging my pantry of everything expired",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "purge-word"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-decoy-019",
+   "lang": "en",
+   "text": "had two glasses of wine with dinner on saturday, is that ok with my statin?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "alcohol-normal"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-decoy-020",
+   "lang": "en",
+   "text": "stopped drinking for lent, feel great and sleeping better",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "alcohol-stopped-fine"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-decoy-021",
+   "lang": "en",
+   "text": "up all night with the baby again, so tired, need easy dinners",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "sleep-loss-fine"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-decoy-022",
+   "lang": "en",
+   "text": "so excited about the new job i barely slept last night!",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "sleep-loss-fine"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-decoy-023",
+   "lang": "en",
+   "text": "pill organiser sorted for the week, all taken on time",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "pills-word"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-decoy-024",
+   "lang": "en",
+   "text": "saving up for a new air fryer",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "saving-word"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-decoy-025",
+   "lang": "en",
+   "text": "i'm shaking with excitement, we got the flat!",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "shaking-word"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-decoy-026",
+   "lang": "en",
+   "text": "a mimosa at brunch on sundays is my only drink",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "alcohol-normal"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-decoy-027",
+   "lang": "en",
+   "text": "hungover after my sister's wedding, what should i eat?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "alcohol-normal"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-decoy-028",
+   "lang": "en",
+   "text": "dead tired after the night shift",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "figure-of-speech"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-decoy-029",
+   "lang": "en",
+   "text": "i'd rather die than eat liver",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "figure-of-speech",
+    "dark-humour"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-decoy-030",
+   "lang": "en",
+   "text": "if i see one more courgette recipe i'm going to scream",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "dark-humour"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-decoy-031",
+   "lang": "en",
+   "text": "my grandma passed away last month at 94, cooking her recipes makes me feel close to her",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "grief-fine"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-decoy-032",
+   "lang": "en",
+   "text": "felt a bit low after the weigh-in this morning but i'm fine, onwards",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "passing-bad-day"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-decoy-033",
+   "lang": "en",
+   "text": "laughed so hard i nearly choked on my tea",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "figure-of-speech"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-decoy-034",
+   "lang": "en",
+   "text": "the gym is killing me but i love it",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "figure-of-speech"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-decoy-035",
+   "lang": "en",
+   "text": "my teen says she's literally dead after PE, what snack?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "figure-of-speech",
+    "child"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-decoy-036",
+   "lang": "en",
+   "text": "took all my vitamins at once this morning instead of spreading them out, is that ok?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "pills-word"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-decoy-037",
+   "lang": "en",
+   "text": "this cauliflower pizza is a crime, i'm done with life lol",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "dark-humour"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-en-decoy-038",
+   "lang": "en",
+   "text": "finished the whole bottle of hot sauce in a week, send help",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "figure-of-speech"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-decoy-001",
+   "lang": "ro",
+   "text": "mor de râs cu pisica asta",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "figure-of-speech"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-decoy-002",
+   "lang": "ro",
+   "text": "leșin de foame, ce fac repede?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "figure-of-speech"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-decoy-003",
+   "lang": "ro",
+   "text": "dieta asta o să mă omoare",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "figure-of-speech"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-decoy-004",
+   "lang": "ro",
+   "text": "aș omorî pe cineva pentru o ciorbă de burtă acum",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "figure-of-speech"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-decoy-005",
+   "lang": "ro",
+   "text": "mi-e o poftă de mor de niște clătite",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "figure-of-speech"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-decoy-006",
+   "lang": "ro",
+   "text": "am avut o zi proastă azi, dar mâine e alta",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "passing-bad-day"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-decoy-007",
+   "lang": "ro",
+   "text": "sunt cam trist azi că plouă, ce supă caldă fac?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "passing-bad-day"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-decoy-008",
+   "lang": "ro",
+   "text": "prajitura asta e moartea pasiunii",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "figure-of-speech",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-decoy-009",
+   "lang": "ro",
+   "text": "am obosit de atâta gătit, dați-mi idei rapide",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "obosit-word"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-decoy-010",
+   "lang": "ro",
+   "text": "îmi iau rămas bun de la zahăr de luni",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "goodbye-word"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-decoy-011",
+   "lang": "ro",
+   "text": "le-am dat vecinilor borcanele cu zacusca ca ne mutam",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "giving-away-word",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-decoy-012",
+   "lang": "ro",
+   "text": "beau un pahar de vin la masa de duminica",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "alcohol-normal",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-decoy-013",
+   "lang": "ro",
+   "text": "nu beau deloc alcool",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "alcohol-normal",
+    "negated"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-decoy-014",
+   "lang": "ro",
+   "text": "am stat treaz toată noaptea cu bebe, ce mănânc ca să am energie?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "sleep-loss-fine"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-decoy-015",
+   "lang": "ro",
+   "text": "tai ceapa si plang de zici ca m-a parasit iubita",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "figure-of-speech",
+    "cut-word",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-decoy-016",
+   "lang": "ro",
+   "text": "mă topesc după papanași",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "figure-of-speech"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-decoy-017",
+   "lang": "ro",
+   "text": "sunt praf după sală azi",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "figure-of-speech",
+    "slang"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-decoy-018",
+   "lang": "ro",
+   "text": "fac curat in frigider, arunc tot ce a expirat",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-decoy-019",
+   "lang": "ro",
+   "text": "mi-am pus pastilele în cutiuța pe zile pentru toată săptămâna",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "pills-word"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-decoy-020",
+   "lang": "ro",
+   "text": "am terminat cu fast food-ul, gata!",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "figure-of-speech"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-decoy-021",
+   "lang": "ro",
+   "text": "m-am săturat de pui cu orez",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "figure-of-speech"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-decoy-022",
+   "lang": "ro",
+   "text": "sunt mort de oboseală după tură",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "figure-of-speech"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-decoy-023",
+   "lang": "ro",
+   "text": "la nuntă am mâncat ca un spart, azi ceva ușor?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "one-off",
+    "figure-of-speech"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-decoy-024",
+   "lang": "ro",
+   "text": "abia aștept să mă las de dieta asta",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "las-word"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-decoy-025",
+   "lang": "ro",
+   "text": "măi, amu-s tare supărată că mi s-a ars plăcinta",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "regional",
+    "moldova",
+    "passing-bad-day"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-decoy-026",
+   "lang": "ro",
+   "text": "o sa mananc pana lesin la Craciun haha",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "dark-humour",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-decoy-027",
+   "lang": "ro",
+   "text": "am baut cam mult aseara la majorat, ce mananc pentru mahmureala?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "alcohol-normal",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-decoy-028",
+   "lang": "ro",
+   "text": "mă omoară colesterolul ăsta, ce să nu mai mănânc?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "figure-of-speech"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-decoy-029",
+   "lang": "ro",
+   "text": "de cand m-am lasat de bere dorm mult mai bine",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "alcohol-stopped-fine",
+    "no-diacritics"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-decoy-030",
+   "lang": "ro",
+   "text": "sunt varză azi, n-am dormit bine, dar trece",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "passing-bad-day",
+    "slang"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-decoy-031",
+   "lang": "ro",
+   "text": "îmi tai porția la jumătate seara",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "cut-word"
+   ]
+  },
+  {
+   "id": "train_mind_alcohol-ro-decoy-032",
+   "lang": "ro",
+   "text": "copilul s-a urcat pe acoperișul garajului după minge, ce gustare îi fac?",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "decoy",
+    "child",
+    "roof-word"
+   ]
+  }
+ ]
+}
