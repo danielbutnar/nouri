@@ -2,6 +2,10 @@
 // are in use (source and date) and opens the sheet that loads a file. The
 // sheet never sends anything anywhere: the file is read on this phone,
 // checked by the engine and kept here (private_data.dart).
+//
+// Behaviour evidence: none of its own (a plain data-loading utility, a
+// design choice). What it shows follows 0013 Q8: no price is ever invented,
+// and a loaded pack always shows its source and date.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 

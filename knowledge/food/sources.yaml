@@ -45,7 +45,21 @@ usda:
   licence: CC0 1.0 (public domain)
   licence_spdx: CC0-1.0
   licence_url: https://creativecommons.org/publicdomain/zero/1.0/
-  licence_status: secondary (USDA API guide, snippet; see decision 0006 premises). Not re-read at source in this session.
+  licence_status: read at source on 2026-12-17 (fdc.nal.usda.gov home page, "Licensing" section); see licence_read.
+  licence_read:
+    on: '2026-12-17'
+    where: https://fdc.nal.usda.gov/ (home page, section "Licensing"; HTTP 200, read with curl from the build environment)
+    by: the phase 3 completeness-fix session (AI agent); not yet re-checked by a person
+    quote: >-
+      "USDA FoodData Central data are in the public domain and they are not copyrighted. They are published under CC0
+      1.0 Universal (CC0 1.0) No permission is needed for their use, but we request that users list FoodData Central
+      as the source of the data, and when possible, notify us of the product that uses the data so we may better track
+      how FDC is being used in the public domain."
+  citation_source_suggests: >-
+    U.S. Department of Agriculture, Agricultural Research Service, Beltsville Human Nutrition Research Center.
+    FoodData Central. [Internet]. [cited (enter date)]. Available from https://fdc.nal.usda.gov/.
+  # The request to "notify us of the product" is a courtesy, not a condition; Nouri is private (family and friends),
+  # so no notice is sent (CLAUDE.md: no personal data to outside services).
   citation_suggested: >-
     U.S. Department of Agriculture, Agricultural Research Service. FoodData Central. fdc.nal.usda.gov
   usable: true

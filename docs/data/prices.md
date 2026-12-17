@@ -72,6 +72,10 @@ On a Mac, a launchd agent with `StartCalendarInterval` (Weekday 1, Hour 6, Minut
 
 The same row loads a private recipe pack (`nouri-recipes/1` with `"private": true`, for example `~/.nouri/private/packs/nouri-recipes-by-sa.json`).
 
+**Behaviour evidence.** The Private data row and sheet have no behaviour evidence of their own: they are a plain data-loading utility, a design choice. What they show follows 0013 Q8 (a price is never invented and always carries its source and date), a trust rule, not a behaviour finding.
+
+**Checked in the browser** (2026-12-17): `node tool/web_walk.mjs --no-demo --base /nouri/` loads a made-up price pack and a made-up private recipe pack (written by the walk at run time to a temporary folder, never committed; the price pack's source says "Walk test pack") through this sheet and the browser's file chooser, then checks the dated Shop note and totals, a private recipe in a fresh plan with its "private recipe" note, and that the prices survive a reload.
+
 A build made at home can also carry packs in `app/assets/private/` (git ignores that folder except its README). The GitHub Pages build never has them, and the privacy check fails CI if one gets in.
 
 With no price pack loaded, the app shows no price at all. Shopping lines then use the typical packs from `knowledge/shop/classes.yaml`, marked "typical size", with no price (engine `shoppingLinesFor`).
@@ -204,4 +208,4 @@ The engine reads it with `PricePack.fromJson` (`lib/src/prices/price_pack.dart`)
 - **Category paths** in `classes.yaml` come from a copy of the monitor's category list in the gov2-ro repository, not from the monitor. A renamed category shows up under "unresolved categories" in the pack.
 - **The mapping patterns and the size parser** were checked on names we wrote, not on real monitor names. No shop-checked pack table exists yet (Q10's fallback is the typical sizes, which were not read at a shop).
 - **Carrefour, Mega Image and Profi.** Prices for these chains come from the Council's monitor, never from their sites. Whether their terms reach monitor data was not assessed beyond 0006.
-- **Not yet used by any screen.** The shop screen still runs on demo shopping lines with demo prices. Switching it to `shoppingLinesFor` and the loaded pack is the app-on-real-data slice (done criterion 6).
+- ~~**Not yet used by any screen.**~~ Superseded: the shop screen uses `shoppingLinesFor` and the loaded pack (App on real data, done criterion 6), checked in the browser walk with a made-up pack. Still unchecked: a real collected pack on the iPhone (Safari's file chooser, Files and iCloud Drive).

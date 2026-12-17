@@ -30,6 +30,9 @@
 // the screen) through the recipe, cooking mode, Today and the shopping list,
 // which is summed from the plan and has no prices (none are loaded).
 // Expected texts may be a function of the walker, for names read on the way.
+// Near the end, the family build also loads a made-up price pack and private
+// recipe pack through Me › Private data and the browser's file chooser, and
+// checks the priced shopping list and a private recipe in the plan.
 //
 // Pushed screens show their own address (go_router), so the walk reloads
 // on the chat and on Reminders and checks that the same screen comes back
@@ -44,7 +47,8 @@
 // and walk with `--base /nouri/`.
 // WALK_DEBUG=1 prints every screen's labels; WALK_STOP=N stops after N steps.
 import { createRequire } from 'node:module';
-import { mkdir, readdir, readFile, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 import { baseUrl, root, serve, webRoot } from './web_serve.mjs';
@@ -68,6 +72,11 @@ const dump = Boolean(process.env.WALK_DEBUG);
 const device = deviceName ? devices[deviceName] : { viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 };
 if (!device) throw new Error(`No Playwright device "${deviceName}"`);
 const phone = device.viewport;
+
+// The made-up private packs' file names and the private dishes' name mark (privateFixtures).
+const PRICES_FILE = 'walk-prices.json';
+const RECIPES_FILE = 'walk-recipes.json';
+const PRIVATE_MARK = 'Test privat:';
 
 // A way back, as each pushed screen labels it.
 const BACK = ['Back', 'Close', 'Done', "I'm safe now", 'Retake photo', 'Back to Today', 'Not now', 'Keep my data', 'Keep using Nouri on this phone'];
@@ -312,6 +321,44 @@ const walk = [
   ['shop-after-reload', (w) => w.tap('Shop', { exact: true }), ['2 of', demo ? 'Example prices from 14 Dec at Kaufland' : 'No prices: none are loaded on this phone']],
   ['plan-after-reload', (w) => w.tap('Plan', { exact: true }), ['14 days · Change']],
 
+  // The private-data path (phase 3 criteria 4 and 6), family build only:
+  // a price pack and a private recipe pack, both made up by this walk at
+  // run time (never collected, never committed; see privateFixtures), are
+  // loaded through Me › Private data and the browser's file chooser. Shop
+  // then prices the list with the pack's source and dates, and a fresh plan
+  // holds a private recipe, whose screen says it stays on this phone.
+  ['private-data', async (w) => {
+    await w.tap('Me', { exact: true });
+    await w.tap('Private data');
+  }, ['Kept on this phone only; never in the public app', 'Load private data file'], { back: true, demo: false }],
+  ['private-prices-loaded', (w) => w.upload('Load private data file', w.fixtures.prices), [
+    `Loaded ${PRICES_FILE}: Prices · Walk test pack · 14 Dec 2026. It stays on this phone.`,
+  ], { back: true, demo: false }],
+  ['private-recipes-loaded', (w) => w.upload('Load private data file', w.fixtures.recipes), (w) => [
+    `Loaded ${RECIPES_FILE}: Private recipes · ${w.fixtures.count} recipes · loaded 16 Dec 2026. It stays on this phone.`,
+    'Prices · Walk test pack · 14 Dec 2026',
+  ], { back: true, demo: false }],
+  ['me-private-data', (w) => w.closeSheet(), ['Prices · Walk test pack · 14 Dec 2026'], { demo: false }],
+  ['shop-priced', (w) => w.tap('Shop', { exact: true }), [
+    'Prices from Walk test pack, collected 14 Dec, at Kaufland (seen 13 Dec)',
+  ], { demo: false }],
+  ['plan-private', async (w) => {
+    await w.tap('Plan', { exact: true });
+    await w.tap('14 days · Change');
+    await w.tap('7 days', { exact: true });
+    await w.tap('Apply to plan');
+    await w.findPlanned(PRIVATE_MARK);
+  }, (w) => ['7 days · Change', `DINNER · 19:00 ${w.privateDish}`], { demo: false }],
+  ['recipe-private', async (w) => {
+    await w.tap(`DINNER · 19:00 ${w.privateDish}`);
+    for (let i = 0; i < 6; i++) await w.scroll(1200);
+  }, ['A private recipe: it stays on this phone and is never in the public app.'], { back: true, demo: false }],
+  ['shop-priced-after-reload', async (w) => {
+    await w.tap('Back', { exact: true });
+    await w.reload();
+    await w.tap('Shop', { exact: true });
+  }, ['Prices from Walk test pack, collected 14 Dec, at Kaufland'], { demo: false }],
+
   // Delete all data: setup starts again.
   ['me-delete', async (w) => {
     await w.tap('Me', { exact: true });
@@ -321,6 +368,44 @@ const walk = [
   ['me-deleted', (w) => w.tap('Delete', { exact: true }), ['Deleted. Nothing of yours is left on this phone.']],
   ['setup-after-delete', (w) => w.reload(), ['Language', '1 of 15']],
 ].filter(([, , , opts = {}]) => opts.demo === undefined || opts.demo === demo);
+
+// Made-up private packs for the walk, written at run time to a fresh
+// folder outside the repo (the privacy check forbids price packs in git and
+// in the web build). The price pack prices every shopping class at Kaufland
+// with an invented price; its source says it is a walk test, so no screen
+// can mistake it for collected prices. The recipe pack copies the public
+// dinners under new ids and a "Test privat" name, licensed as share-alike,
+// the way a private pack is made (0002 audit answer C).
+async function privateFixtures() {
+  const dir = await mkdtemp(path.join(tmpdir(), 'nouri-walk-'));
+  const shop = JSON.parse(await readFile(path.join(root, 'app/assets/data/shop.json'), 'utf8'));
+  const kaufland = {};
+  for (const c of shop.classes) {
+    const size = c.typical_packs[0].size;
+    kaufland[c.id] = [{ product: `Walk test: ${c.name.ro}`, sizeValue: size.value, sizeUnit: size.unit, bani: 1000, seenOn: '2026-12-13' }];
+  }
+  const prices = {
+    format: 'nouri-prices/1',
+    source: 'Walk test pack (made up by tool/web_walk.mjs, not collected)',
+    sourceUrl: 'https://monitorulpreturilor.info/',
+    collectedOn: '2026-12-14',
+    robotsCheckedOn: '2026-12-14',
+    robotsAllowed: true,
+    stores: { kaufland },
+  };
+  const pub = JSON.parse(await readFile(path.join(root, 'app/assets/data/recipes.json'), 'utf8'));
+  const copies = pub.recipes.filter((r) => r.meals.includes('dinner')).map((r) => ({
+    ...r,
+    id: `walk-private-${r.id}`,
+    name: { ro: `${PRIVATE_MARK} ${r.name.ro}`, en: `${PRIVATE_MARK} ${r.name.en}` },
+    source: { ...r.source, licence: 'CC-BY-SA-4.0', credit: `Walk test copy of ${r.id} (made up, CC BY-SA 4.0)` },
+  }));
+  const recipes = { format: 'nouri-recipes/1', private: true, notice: 'Made-up pack for the web walk', recipes: copies };
+  const files = { prices: path.join(dir, PRICES_FILE), recipes: path.join(dir, RECIPES_FILE), count: copies.length, dir };
+  await writeFile(files.prices, JSON.stringify(prices));
+  await writeFile(files.recipes, JSON.stringify(recipes));
+  return files;
+}
 
 // Labels of every node in the accessibility tree, one per node.
 const labels = (page) => page.evaluate(() =>
@@ -552,6 +637,27 @@ function walker(page) {
       if (json.records['nouri.profile'].data.name !== 'Daniel') throw new Error('the profile record is not the one entered');
       console.log(`  downloaded ${file}: ${keys.length} records, ${text.length} bytes`);
     },
+    // Taps [name], which opens the browser's file chooser, and chooses [file].
+    async upload(name, file) {
+      const [chooser] = await Promise.all([page.waitForEvent('filechooser', { timeout: 10000 }), w.tap(name, { exact: true, wait: 300 })]);
+      await chooser.setFiles(file);
+      await page.waitForTimeout(2500);
+    },
+    // Taps each day of the plan until one has a dinner whose name starts
+    // with [mark], and remembers that dish.
+    async findPlanned(mark) {
+      const days = (await buttons(page)).filter((b) => /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) \d+ \w+, (fixed|draft)$/.test(b));
+      if (!days.length) throw new Error('No days on the plan');
+      for (const day of days) {
+        await w.tap(day, { exact: true, wait: 600 });
+        const dinner = (await buttons(page)).find((b) => b.startsWith(`DINNER · 19:00 ${mark}`));
+        if (dinner) {
+          w.privateDish = dinner.slice('DINNER · 19:00 '.length);
+          return;
+        }
+      }
+      throw new Error(`No dinner starting "${mark}" on any of ${days.length} days`);
+    },
     async back() {
       await page.goBack();
       await page.waitForTimeout(1200);
@@ -597,6 +703,7 @@ const server = await serve({ dir: buildDir, base });
 const browser = await chromium.launch();
 const failures = [];
 const shots = [];
+let fixtures = null;
 try {
   // Clear only this walk's own screenshots: other files in the folder are kept.
   await mkdir(outDir, { recursive: true });
@@ -618,6 +725,7 @@ try {
   await page.goto(`${baseUrl(server)}${base}#/today`, { waitUntil: 'networkidle' });
   await ready(page);
   const w = walker(page);
+  if (!demo) w.fixtures = fixtures = await privateFixtures();
   for (const [i, [name, act, expected, opts = {}]] of walk.entries()) {
     if (process.env.WALK_STOP && i >= Number(process.env.WALK_STOP)) break;
     const file = `${prefix}${String(i + 1).padStart(2, '0')}-${name}.png`;
@@ -653,6 +761,7 @@ try {
 } finally {
   await browser.close();
   server.close();
+  if (fixtures) await rm(fixtures.dir, { recursive: true, force: true });
 }
 if (failures.length) {
   console.error(failures.join('\n'));
