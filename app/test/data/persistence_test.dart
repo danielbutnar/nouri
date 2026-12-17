@@ -17,6 +17,7 @@ import 'package:nouri/features/chat_me/household_state.dart';
 import 'package:nouri/features/chat_me/me_state.dart';
 import 'package:nouri/features/chat_me/safety_state.dart';
 import 'package:nouri/features/food_prefs/food_prefs_state.dart';
+import 'package:nouri/features/onboarding/profile_state.dart';
 import 'package:nouri/features/plan_recipe/plan_state.dart';
 import 'package:nouri/features/shop/shop_state.dart';
 import 'package:nouri/features/today_log/log_demo.dart';
@@ -89,12 +90,12 @@ void main() {
       expect(household.single.role, MemberRole.owner);
       expect(potPortions(household), 1);
       expect(app.read(emergencyHoldProvider), isFalse);
-      // The plan Nouri made is kept, so the same dinners show tomorrow and
-      // the list stays what was shopped; nothing else until a change.
-      expect(store.keys, ['plan']);
+      // Before setup is finished nothing is stored, not even the plan Nouri
+      // made (the same holds right after "Delete all my data").
+      expect(store.keys, isEmpty);
 
       _addGlasses(app, 1);
-      expect(store.keys, unorderedEquals(['plan', 'water']));
+      expect(store.keys, ['water']);
       expect(app.read(userRecordsProvider).isFirstRun, isFalse);
     });
 
@@ -335,7 +336,14 @@ void main() {
     });
 
     test('the dishes of a date do not change from one day to the next', () {
+      // Once setup is finished, the plan Nouri made is kept, so the same
+      // dinners show tomorrow and the list stays what was shopped.
+      final setUp = reload();
+      setUp
+          .read(profileProvider.notifier)
+          .save(setUp.read(profileProvider).copyWith(completedOn: DateTime.utc(2026, 12, 1)));
       final first = reload().read(planProvider);
+      expect(store.keys, contains('plan'));
       clock.now = DateTime(2026, 12, 17, 9);
       final next = reload().read(planProvider);
       expect(next.first.date, first[1].date);

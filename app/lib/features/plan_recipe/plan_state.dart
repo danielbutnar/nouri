@@ -245,7 +245,10 @@ class PlanController extends Notifier<PlanSettings> {
       store: ref.watch(settingsProvider.select((s) => s.store)),
     );
     // Keep what the planner chose, so the next opening shows the same plan.
-    bool changed(PlanSettings made) => stored == null || _key(made.planned) != _key(stored.planned);
+    // Nothing is stored before setup is finished (or right after "Delete all
+    // my data"): the device then holds no record until the person answers.
+    final setUp = ref.watch(profileProvider.select((p) => p.isComplete));
+    bool changed(PlanSettings made) => setUp && (stored == null || _key(made.planned) != _key(stored.planned));
     if (ref.watch(planInSlicesProvider)) {
       _inSlices(run, save: changed);
       return settings.copyWith(days: _waiting(settings));
