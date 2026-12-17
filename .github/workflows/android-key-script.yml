@@ -1,0 +1,124 @@
+# Proves Daniel's key path end to end before he uses it (phase 7, round 4):
+# tool/new-android-key.ps1 runs on Windows in Windows PowerShell 5.1 (the
+# shell Windows 11 opens), exactly as Daniel will run it, and makes a key;
+# then the Android build signs Nouri with that key through the same scripts
+# the release build uses (tool/ci/android-signing-key.sh,
+# tool/ci/android-check-signature.sh), and the APK's certificate must match
+# the fingerprint the PowerShell script printed.
+#
+# The key made here is a THROWAWAY test key with a fixed, public test
+# password. It is never used for a real build.
+name: Android key script
+
+on:
+  push:
+    paths:
+      - tool/new-android-key.ps1
+      - tool/ci/android-*.sh
+      - app/android/app/build.gradle.kts
+      - .github/workflows/android-key-script.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER_VERSION: 3.50.3
+  NOURI_TEST_KEY_PASSWORD: throwaway-test-key-not-a-secret
+
+jobs:
+  make-key:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      # As Daniel gets it: downloaded from the internet (Mark of the Web) and
+      # run with Windows PowerShell 5.1 into the default folder.
+      - name: Run the key script as Daniel will (Windows PowerShell 5.1, downloaded file)
+        shell: powershell
+        run: |
+          $PSVersionTable.PSVersion
+          $script = "$env:RUNNER_TEMP\new-android-key.ps1"
+          Copy-Item tool/new-android-key.ps1 $script
+          Set-Content -LiteralPath $script -Stream Zone.Identifier -Value "[ZoneTransfer]`r`nZoneId=3"
+          Get-Content -LiteralPath $script -Stream Zone.Identifier
+          powershell -NoProfile -ExecutionPolicy Bypass -File $script -Test
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          $dir = Join-Path $env:LOCALAPPDATA 'Nouri Android key'
+          Get-ChildItem -LiteralPath $dir
+      - name: The script refuses to replace an existing key
+        shell: powershell
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File "$env:RUNNER_TEMP\new-android-key.ps1" -Test
+          if ($LASTEXITCODE -eq 0) { Write-Error 'A second run made a new key over the first'; exit 1 }
+          'Refused, as it should'
+          # GitHub ends a PowerShell step with the last program's exit code,
+          # which here is the refusal we wanted.
+          exit 0
+      - name: Java reads the key file; its fingerprint is the script's; nothing is left in Windows
+        shell: powershell
+        run: |
+          $dir = Join-Path $env:LOCALAPPDATA 'Nouri Android key'
+          $keytool = Join-Path $env:JAVA_HOME_17_X64 'bin\keytool.exe'
+          $list = & $keytool -list -v -storetype PKCS12 -keystore "$dir\nouri-release.pfx" -storepass:env NOURI_TEST_KEY_PASSWORD
+          $list | Select-String 'Alias name|SHA256:|Signature algorithm|Key Algorithm|Valid from'
+          $javaFp = (($list | Select-String 'SHA256:' | Select-Object -First 1).Line -replace '.*SHA256:\s*', '' -replace ':', '').ToLower()
+          $scriptFp = Get-Content -LiteralPath "$dir\fingerprint.txt"
+          "Java: $javaFp"; "Script: $scriptFp"
+          if ($javaFp -ne $scriptFp) { Write-Error 'Fingerprints differ'; exit 1 }
+          if (Get-ChildItem Cert:\CurrentUser\My | Where-Object Subject -eq 'CN=Nouri') { Write-Error 'The certificate was left in the Windows store'; exit 1 }
+          $keyName = Get-Content -LiteralPath "$dir\private-key-name.txt"
+          if (-not $keyName) { Write-Error 'The script did not record the private key name'; exit 1 }
+          $keyFile = Join-Path $env:APPDATA "Microsoft\Crypto\Keys\$keyName"
+          "Private key file: $keyFile"
+          if (Test-Path -LiteralPath $keyFile) { Write-Error 'The private key was left in Windows'; exit 1 }
+          New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\key" | Out-Null
+          Copy-Item -LiteralPath "$dir\key-base64.txt", "$dir\fingerprint.txt" "$env:RUNNER_TEMP\key\"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: throwaway-test-key
+          path: |
+            ${{ runner.temp }}/key/key-base64.txt
+            ${{ runner.temp }}/key/fingerprint.txt
+          retention-days: 1
+
+  sign-apk:
+    needs: make-key
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: throwaway-test-key
+          path: ${{ runner.temp }}/key
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Set up the key with the release build's script
+        run: |
+          export KEYSTORE_BASE64="$(cat "$RUNNER_TEMP/key/key-base64.txt")"
+          export KEYSTORE_PASSWORD="$NOURI_TEST_KEY_PASSWORD"
+          export CERT_SHA256="$(cat "$RUNNER_TEMP/key/fingerprint.txt")"
+          bash tool/ci/android-signing-key.sh
+          test -f app/android/key.properties
+      - name: Build APK
+        run: flutter build apk --release
+        working-directory: app
+      - name: The APK is signed with the Windows-made key
+        run: |
+          export CERT_SHA256="$(cat "$RUNNER_TEMP/key/fingerprint.txt")"
+          bash tool/ci/android-check-signature.sh app/build/app/outputs/flutter-apk/app-release.apk
+          grep -q '^fixed ' "$RUNNER_TEMP/android-signing.txt"
+          cat "$RUNNER_TEMP/android-signing.txt"

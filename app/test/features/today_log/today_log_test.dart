@@ -1,5 +1,6 @@
 // Taps every control of Today and the logging flow and checks what it does.
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nouri/features/chat_me/chat_screen.dart';
 import 'package:nouri/features/plan_recipe/recipe_screen.dart';
@@ -8,6 +9,7 @@ import 'package:nouri/features/today_log/camera_screen.dart';
 import 'package:nouri/features/today_log/guess_screen.dart';
 import 'package:nouri/features/today_log/learned_screen.dart';
 import 'package:nouri/features/today_log/portion_screen.dart';
+import 'package:nouri/features/today_log/today_log_state.dart';
 import 'package:nouri/features/today_log/today_screen.dart';
 import 'package:nouri/features/today_log/water_screen.dart';
 import 'package:nouri/features/today_log/widgets/week_cards.dart';
@@ -268,8 +270,19 @@ void main() {
       expect(find.text('26–32 g protein'), findsOneWidget);
     });
 
+    testWidgets('the lunch is saved when the Learned screen says "Saved", before Back to Today', (tester) async {
+      // Audit pre-pass FSD-2: closing the app on the Learned screen lost the meal.
+      await pumpRoute(tester, '/log/portion');
+      final container = ProviderScope.containerOf(tester.element(find.byType(PortionScreen)));
+      expect(container.read(todayProvider).lunch, isNull);
+      await tapText(tester, 'Confirm: large bowl');
+      expect(find.byType(LearnedScreen), findsOneWidget);
+      expect(container.read(todayProvider).lunch?.name, 'Ciorbă de burtă');
+    });
+
     testWidgets('a large bowl shows the engine ranges for a large bowl', (tester) async {
-      await pumpRoute(tester, '/log/learned', repository: SourcedDemoRepository());
+      await pumpRoute(tester, '/log/portion', repository: SourcedDemoRepository());
+      await tapText(tester, 'Confirm: large bowl');
       await tapText(tester, 'Back to Today');
       await tapText(tester, 'Ciorbă de burtă');
       expect(find.text('560–680 kcal'), findsOneWidget);

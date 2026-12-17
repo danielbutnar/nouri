@@ -15,6 +15,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/storage/records.dart';
+import '../chat_me/eating_check_in_state.dart';
 import '../chat_me/me_state.dart';
 import '../conditions/approaches_state.dart';
 import '../cut_down/cut_down_state.dart';
@@ -95,9 +96,13 @@ final gatesProvider = Provider<SafetyGates>(
 /// Whether kcal and protein ranges may show: the person's choice, unless a
 /// protection keeps them off (0002 #3, 0003 part 4.1), or an approach the
 /// person chose asks for words only (0015; README §4 D5). The gates decide
-/// first; an approach can only hide numbers, never show them.
+/// first; an approach can only hide numbers, never show them. While the 4.4
+/// kind check-in is open (a typed eating-disorder signal), numbers hide too
+/// (0003 part 4.4; round 3, finding F).
 final numbersShownProvider = Provider<bool>(
-  (ref) => ref.watch(adaptationProvider).numbersShown(ref.watch(settingsProvider.select((s) => s.numbers))),
+  (ref) =>
+      !ref.watch(eatingCheckInProvider.select((c) => c.open)) &&
+      ref.watch(adaptationProvider).numbersShown(ref.watch(settingsProvider.select((s) => s.numbers))),
 );
 
 /// Reminders a day in force: the person's choice, within the gate (0012).

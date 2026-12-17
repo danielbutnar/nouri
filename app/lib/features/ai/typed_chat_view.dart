@@ -7,10 +7,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../design/design.dart';
 import '../chat_me/chat_state.dart';
+import '../chat_me/eating_check_in_state.dart';
 import '../chat_me/emergency_screen.dart';
 import '../chat_me/safety_state.dart';
 import '../chat_me/widgets/chat_parts.dart';
+import '../chat_me/widgets/eating_check_in_actions.dart';
 import 'ai_settings.dart';
+import 'chat_language.dart';
 import 'typed_chat_state.dart';
 
 /// The line at the start of the typed chat. With the helper on it says an
@@ -39,6 +42,12 @@ class TypedChatTurns extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final chat = ref.watch(typedChatProvider);
     final controller = ref.read(typedChatProvider.notifier);
+    // The check-in's buttons show on its latest card only. With none in
+    // today's chat (a new day, or a check-in opened with an emergency) an
+    // open check-in still gets its card at the end (round-3 review, F).
+    final lastCheckIn = chat.turns.lastIndexWhere((t) => t.kind == TurnKind.notice && _opensCheckIn(t.rule));
+    final checkInOpen = ref.watch(eatingCheckInProvider.select((c) => c.open));
+    final String lang = chat.turns.lastOrNull?.lang ?? ref.watch(appLanguageCodeProvider);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: NouriSpace.x12,
@@ -81,8 +90,13 @@ class TypedChatTurns extends ConsumerWidget {
                   ),
               ],
             ),
-            TurnKind.notice => _NoticeCard(turn: turn),
+            TurnKind.notice => _NoticeCard(turn: turn, checkIn: index == lastCheckIn),
           },
+        if (checkInOpen && lastCheckIn < 0)
+          _NoticeCard(
+            turn: ChatTurn(kind: TurnKind.notice, text: TypedChatCopy.checkIn(lang), rule: 'checkIn', lang: lang),
+            checkIn: true,
+          ),
         if (chat.busy)
           Align(
             alignment: Alignment.centerLeft,
@@ -177,11 +191,11 @@ class _ProposalCard extends StatelessWidget {
                     dimension: 40,
                     child: Illustration.id(item.picture, borderRadius: BorderRadius.circular(NouriRadius.small)),
                   ),
-                  Expanded(child: Text(item.label, style: NouriText.bodyStrong)),
+                  Expanded(child: Text(item.label(turn.lang), style: NouriText.bodyStrong)),
                   if (open)
                     NouriIconButton(
                       icon: NouriIcons.close,
-                      semanticLabel: ro ? 'Scoate ${item.name}' : 'Remove ${item.name}',
+                      semanticLabel: ro ? 'Scoate ${item.name(turn.lang)}' : 'Remove ${item.name(turn.lang)}',
                       onPressed: () => onRemove(i),
                     ),
                 ],
@@ -221,9 +235,13 @@ class _ProposalCard extends StatelessWidget {
 /// doctor") or a kind check-in. Fixed words from the engine's rules; the
 /// 112 line stays one tap away.
 class _NoticeCard extends ConsumerWidget {
-  const _NoticeCard({required this.turn});
+  const _NoticeCard({required this.turn, this.checkIn = false});
 
   final ChatTurn turn;
+
+  /// The latest card of a typed eating-disorder signal: it offers the
+  /// eating questions again and, once they allow it, numbers back.
+  final bool checkIn;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -256,9 +274,13 @@ class _NoticeCard extends ConsumerWidget {
                 expand: true,
                 onPressed: () => ref.read(dialerProvider)(EmergencyScreen.emergencyCall),
               ),
+            if (checkIn) EatingCheckInActions(lang: turn.lang),
           ],
         ),
       ),
     );
   }
 }
+
+/// Whether a notice with [rule] opens the 4.4 kind check-in (finding F).
+bool _opensCheckIn(String? rule) => rule == 'checkIn' || rule == eatingDisorderRule;

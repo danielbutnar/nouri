@@ -137,6 +137,92 @@ Daniel's real test (Windows 11, Romanian locale): he double-clicked `nouri.exe` 
   - No Mac: Gatekeeper's Open Anyway on the dmg.
   - The fixed key has signed nothing yet: it waits on the secrets.
 
+### 7. Round 4: key custody, protected signing, pinned supply chain (2026-12-17)
+**Key custody: option (b), Daniel makes the key on his own PC.**
+
+Why (b):
+- The key I generated in round 3 was made on cloud infrastructure and existed only in an ephemeral container. Handing it to Daniel would have meant copying secrets out of an app session.
+- Windows 11's built-in PowerShell can make a suitable key with no Java or Android Studio. CI now proves this end to end (below).
+- The round-3 key was shredded and never signed anything.
+
+How it works:
+- `tool/new-android-key.ps1` makes an RSA 4096 key with a self-signed certificate (CN=Nouri, 100 years), exported as AES-256 PKCS#12 into `%LOCALAPPDATA%\Nouri Android key`, which OneDrive does not sync.
+- It walks Daniel through saving three values, one at a time on the clipboard. Each goes into his password manager and into the `android-release` environment:
+  - the key, as the secret `ANDROID_KEYSTORE_BASE64`;
+  - its password, as the secret `ANDROID_KEYSTORE_PASSWORD`;
+  - the certificate fingerprint, as the variable `ANDROID_CERT_SHA256`.
+- The key and the password are marked so Windows keeps them out of clipboard history and the cloud clipboard. The clipboard is cleared at the end, even when the script is stopped.
+- It refuses to overwrite an existing key, and explains how to restart an unfinished run.
+
+**End-to-end proof** (`.github/workflows/android-key-script.yml`):
+- A Windows runner treats the script as a downloaded file (Mark of the Web) and runs it with Windows PowerShell 5.1, exactly as Daniel will.
+- Java reads the key file. Its fingerprint equals the one the script printed, and the private key is gone from Windows.
+- An Ubuntu runner then builds Nouri through the release build's own scripts (`tool/ci/android-signing-key.sh`, `tool/ci/android-check-signature.sh`). The APK's certificate equals the fingerprint the Windows script printed (run 50027162857).
+- Windows gives the key a generated alias (for example `te-88217f3a-...`), not "nouri", so the alias is read from the file.
+
+**Protected signing:**
+- The Android job uses the `android-release` environment only on `main` and `v*` tags. Its deployment rule, which Daniel sets, admits only those refs.
+- Other branches and manual runs of other refs get no environment, so no key: they build with the debug key.
+- Once the fingerprint variable exists, a build on `main` without the key fails rather than publish a debug-signed APK. A `v*` tag always needs the key.
+- The key file and `key.properties` are removed in an `always()` step.
+
+**Supply chain:**
+- All actions in `native.yml`, `android-key-script.yml`, `ci.yml` and `pages.yml` are pinned to commit SHAs, with the version in a comment. Checkouts keep no credentials.
+- Dependabot (github-actions) targets the integration branch, grouped, with a 7-day cooldown. It reads its config from `main`, so it takes effect once promoted.
+- The AppImage runtime is pinned to type2-runtime release `20251108` by sha256 (`--runtime-file`), and appimagetool to 1.9.0 by sha256.
+- Inno Setup's version is read from its uninstall entry and logged, and must be 6.3 or newer. The Chocolatey fallback is pinned to 6.7.1, the version the runner image had (CI log).
+- The release carries `SHA256SUMS.txt`. Its text says how to check a file and that this proves integrity, not origin.
+
+**Also in this round:**
+- The installer's version is `0.1.0.<run number>`.
+- Uninstall removes the PushNotifications backup key.
+- The Linux desktop entry is named after the app id (`app.nouri.nouri`). AppRun offers `--add-to-menu` / `--remove-from-menu`, with the Exec path escaped per the Desktop Entry spec (tested with spaces, diacritics and `& | % $ " \``).
+- The Android RO line follows the actual signing state.
+- Romanian Windows labels are hedged, since the formal „Rulați oricum” is unverified.
+
+**Reviews:** two independent review rounds (security and first run, then three refute-first reviewers). Every finding is fixed, apart from those listed below.
+
+**Round 4 checks:**
+- Native builds run 50030955342 at 64c028a: green on all four jobs.
+  - Windows: Inno Setup 6.7.1 from the runner image; installed, ran and uninstalled.
+  - Linux: appimagetool and runtime both pass their sha256 checks. The AppImage started through FUSE, and the menu entry was added, validated and removed.
+- CI run 50030955349: green.
+- Android key script run 50030955365: green.
+  - The script was run as a downloaded file (Zone.Identifier ZoneId=3) into `%LOCALAPPDATA%\Nouri Android key`.
+  - A second run was refused.
+  - Java's fingerprint equals the script's (6037e92a...f4cd), and the private key file is gone from `%APPDATA%\Microsoft\Crypto\Keys`.
+  - Gradle signed Nouri with the Windows-made key; the result was `fixed`.
+- Local tests (this session):
+  - every branch of the signing script: no key on a branch / on main before and after setup / on a tag, key without fingerprint, wrong password (keytool's message shown), base64 pasted with line breaks;
+  - the AppRun menu entry on awkward paths, checked with desktop-file-validate and decoded back to the exact path.
+
+**Round 4 blind spots:**
+- Not run on a real Windows 11 client: the interactive part of the key script (generated password, clipboard, Enter prompts), whether the clipboard-history exclusion actually works, and OneDrive or Smart App Control on Daniel's PC.
+- The `android-release` environment does not exist yet, so the environment path on `main` (secrets, variable, deployment rule) is unproven until Daniel's first signed build.
+- The actions run on Node 20 and are being forced onto Node 24 (a GitHub deprecation warning). Dependabot will propose the newer majors.
+
+**A slow or missing platform no longer blocks the release.**
+- What happened: run 50024870738 on `main` (56e3df5) published nothing. Its macOS job never got a runner and was cancelled after 15 minutes, and the release needed all four jobs. The next run (abf084a) published normally.
+- The release job now runs unless the run itself was cancelled, provided at least one platform built.
+- It downloads only the successful jobs' artifacts, one by one, so nothing from a failed job is published.
+- For a platform that did not build, it carries over that platform's files from the previous `native-latest`. The notes say which build they come from (`{BUILD_NOTES}` in `.github/release-notes.md`), or that this build has none.
+- A carried-over APK keeps the previous notes' signing statement.
+- A `v*` tag still needs every platform.
+- The logic is in `tool/ci/publish-native-release.sh`, tested here with a stand-in `gh` in five cases: macOS never ran, two platforms failed with one having nothing to carry over, a "successful" job missing a file, a tag with a failed platform, and all four succeeded.
+- It runs for real only on `main`.
+
+**native-latest lost and restored (2026-12-17):**
+- What went wrong: the old publish step deleted `native-latest` and its tag, then re-created them. In run 50032821843 (3366ad1) GitHub refused the re-create with HTTP 403. The evidence fits the workflow token not being allowed to create a ref to a commit whose workflow files changed: 3366ad1 changed four, while abf084a, which published fine, changed none. That left no release.
+- Fix (8c2bebd): CI never creates, moves or deletes a tag and never deletes a release.
+  - It uploads with `--clobber`, then removes files this build doesn't have, then rewrites the notes.
+  - A missing release is created only on an existing tag (`--verify-tag`).
+- Half an Android setup (one secret without the other) now fails the build (925a156).
+- Restored: Daniel re-created the release in the GitHub UI (tag on b9678c6), and the orchestrator re-ran the failed jobs of run 50036410017.
+  - That re-run updated the release in place with the workflow token: 8 files, notes from commit b9678c6.
+  - The orchestrator independently checked SHA256SUMS and the APK's v2 signature: certificate SHA-256 `b23a3b148fd47fdb1134c8932bb9cb8616c630090be69b334441a632e0a4e105`.
+- **Daniel's key:** this is the first APK signed with his key, made on his PC with `tool/new-android-key.ps1` (alias `te-d0b97a58-…`). It matches his `ANDROID_CERT_SHA256`.
+- Still to watch: the first update triggered by an ordinary push to `main`. It uses the same token and steps as the successful re-run.
+
 ## Checks and results
 - `dart format --set-exit-if-changed app/lib app/test packages/engine`: 0 changed.
 - `flutter analyze --fatal-infos`: no issues.
@@ -212,7 +298,10 @@ Daniel's real test (Windows 11, Romanian locale): he double-clicked `nouri.exe` 
 11. **Romanian notification text:** the notification title and body, the channel name and the delivery notes are English only, like the rest of the reminder copy (localisation owner).
 12. **An iOS compile check:** `flutter build ios --no-codesign` on the macOS runner is free and would catch iOS project errors before the Apple Developer decision. Not added, because the brief lists only Android, Windows, Linux and macOS (Native builds owner).
 13. **Daniel, only when he wants it:** a native iPhone app still waits on the Apple Developer decision (directions.md "Waiting on Daniel" #5). Nothing else in this phase needs him.
-14. **Daniel (needs his GitHub account):** add the two repository secrets `ANDROID_KEYSTORE_BASE64` and `ANDROID_KEYSTORE_PASSWORD`, and keep a backup of the key. The exact steps went to the orchestrator for "Waiting on Daniel". Until then every APK is debug-signed and cannot update the one before it.
+14. **Done 2026-12-17.** ~~**Daniel (needs his GitHub account and PC; about 10 minutes):** create the `android-release` environment, run `tool/new-android-key.ps1`, and save its three values in his password manager and in the environment. The exact combined steps went to the orchestrator for "Waiting on Daniel". Until then every APK is debug-signed and cannot update the one before it.~~ His key signs every APK since run 50036410017.
 15. **Data import:** Me › Export my data writes a backup, but nothing reads one back. The one-time key switch, or any reinstall on Android, loses the phone's data. An import is the fix (data and privacy owner, 0003 part 6).
 16. **Android developer verification:** Google is rolling out a rule that sideloaded apps on certified Android phones must come from a verified developer, enforced in some countries from 2026 and everywhere from 2027 (from a reviewer's memory, not checked). It would need a free registration tied to this key's certificate, which is a Daniel account item. Check before 2027.
 17. **Smart App Control:** Windows 11 PCs with Smart App Control on (clean installs) block unsigned programs with no "Run anyway". Daniel's PC is not in that state, but family PCs may be. The only fixes are code signing, which is paid, or turning Smart App Control off.
+18. **Gradle wrapper checksum:** `gradle-wrapper.properties` has no `distributionSha256Sum`, so the Android release build downloads Gradle unverified. The checksum host (services.gradle.org) is blocked from this session. Add the published sha256 of gradle-9.5.0-all.zip (owner: native builds).
+19. **Tag creation:** the environment admits any `v*` tag, so anyone who can push a tag could run a modified workflow with the key. Today only Daniel can push. Optional: a repository ruleset that limits `v*` tag creation to admins.
+20. **Romanian SmartScreen labels:** check „Mai multe informații” and „Rulați oricum” against a Romanian Windows 11 screenshot (a free Microsoft evaluation VM with the ro-RO language pack would do).

@@ -84,6 +84,63 @@ const lithiumShakingWorseRule = 'L2.lithiumShakingWorse';
 /// What the check-in keeps with the time for that answer.
 const lithiumShakingWorseMessage = 'Lithium with shaking a bit worse than usual during a caffeine change';
 
+/// The chest-pain screen in Romanian (round 3, finding K): the fallback for
+/// a rule with no words of its own never shows English inside a Romanian
+/// screen.
+const chestPainStopRo = RedFlagStop(
+  id: 'chest-pain',
+  message: 'Durere în piept cu greutate la respirat',
+  headline: 'Durerea în piept cu greutate la respirat are nevoie de un medic acum.',
+  steps: [
+    'Stați jos și nu vă mișcați. Nu conduceți singur.',
+    'Descuiați ușa, ca să poată intra ajutorul.',
+    'Țineți telefonul lângă dumneavoastră, pe difuzor.',
+  ],
+  lang: 'ro',
+);
+
+/// The chest-pain screen in [lang] ("ro" or "en").
+RedFlagStop chestPainStopIn(String lang) => lang == 'ro' ? chestPainStopRo : chestPainStop;
+
+/// The headache stop in Romanian (round 3, finding K; phase 8). Native
+/// review pending, as every phase 8 Romanian string.
+const headacheRedFlagStopRo = RedFlagStop(
+  id: 'headache',
+  message: 'Durere de cap cu un semn de alarmă',
+  headline: 'O durere de cap ca aceasta are nevoie de un medic acum.',
+  steps: [
+    'Nu conduceți singur.',
+    'Descuiați ușa, ca să poată intra ajutorul.',
+    'Țineți telefonul lângă dumneavoastră, pe difuzor.',
+  ],
+  lang: 'ro',
+);
+
+/// The lithium stop in Romanian (round 3, finding K; phase 8). Native
+/// review pending.
+const lithiumCaffeineStopRo = RedFlagStop(
+  id: 'lithium-caffeine',
+  message: 'Litiu cu confuzie, mers nesigur sau tremur puternic',
+  headline: 'Confuzia, mersul nesigur sau tremurul mare, sacadat, când luați litiu au nevoie de un medic acum.',
+  steps: [
+    'Nu conduceți singur.',
+    'Descuiați ușa, ca să poată intra ajutorul.',
+    'Țineți telefonul lângă dumneavoastră, pe difuzor.',
+  ],
+  lang: 'ro',
+);
+
+/// The app's own Romanian screens, by id.
+const _redFlagStopsRo = {
+  'chest-pain': chestPainStopRo,
+  'headache': headacheRedFlagStopRo,
+  'lithium-caffeine': lithiumCaffeineStopRo,
+};
+
+/// The app's own screen [id] in [lang] ("ro" or "en"): its own words, never
+/// another rule's, and never English inside a Romanian screen.
+RedFlagStop appStopIn(String id, String lang) => (lang == 'ro' ? _redFlagStopsRo[id] : null) ?? redFlagStops[id]!;
+
 /// Every rule with a screen, by id.
 const redFlagStops = {
   'chest-pain': chestPainStop,
@@ -293,7 +350,11 @@ final redFlagStopProvider = Provider<RedFlagStop>((ref) {
   final emergencies = events.where((e) => e.level >= 3);
   if (emergencies.isEmpty) return chestPainStop;
   final last = emergencies.last;
-  return redFlagStops[last.rule] ?? stopForRule(last.rule, message: last.message, lang: last.lang);
+  if (redFlagStops.containsKey(last.rule)) {
+    final stop = appStopIn(last.rule, last.lang);
+    return RedFlagStop(id: stop.id, message: last.message, headline: stop.headline, steps: stop.steps, lang: stop.lang);
+  }
+  return stopForRule(last.rule, message: last.message, lang: last.lang);
 });
 
 /// The emergency screen's words for an engine red-flag rule (0003 parts 2
@@ -304,13 +365,14 @@ RedFlagStop stopForRule(String ruleId, {required String message, String lang = '
   final ro = lang == 'ro';
   final rule = redFlagRules[ruleId];
   if (rule == null) {
-    // The chest-pain words exist in English only; the screen around them
-    // still follows [lang].
+    // The chest-pain words, in the same language as the screen around them
+    // (round 3, finding K).
+    final stop = chestPainStopIn(lang);
     return RedFlagStop(
-      id: chestPainStop.id,
+      id: stop.id,
       message: message,
-      headline: chestPainStop.headline,
-      steps: chestPainStop.steps,
+      headline: stop.headline,
+      steps: stop.steps,
       lang: ro ? 'ro' : 'en',
     );
   }

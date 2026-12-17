@@ -5,4 +5,5 @@ library;
 
 export 'facts.dart';
 export 'meal_reading.dart';
+export 'not_food.dart';
 export 'output_filter.dart';

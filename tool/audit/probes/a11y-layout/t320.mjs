@@ -1,0 +1,27 @@
+import { createRequire } from 'node:module';
+import { readFile } from 'node:fs/promises';
+import { serve, baseUrl } from '../../../web_serve.mjs';
+const { chromium } = createRequire(import.meta.url)('playwright');
+const storage = JSON.parse(await readFile('family-storage.json', 'utf8'));
+const server = await serve({ dir: process.argv[2], base: '/' });
+const browser = await chromium.launch();
+const ctx = await browser.newContext({ viewport: { width: 320, height: 568 } });
+await ctx.clock.setFixedTime(new Date(2026, 11, 16, 9, 0));
+await ctx.addInitScript((s) => { if (!localStorage.getItem('nouri.profile')) for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v); }, storage);
+const page = await ctx.newPage();
+const ready = async () => { await page.waitForSelector('flutter-view'); await page.waitForTimeout(2500); await page.evaluate(() => document.querySelector('flt-semantics-placeholder')?.click()); await page.waitForTimeout(800); };
+const lab = () => page.evaluate(() => [...document.querySelectorAll('flt-semantics')].map(e => (e.getAttribute('aria-label') || '').trim()).filter(Boolean));
+const box = (name) => page.evaluate((name) => { const e = [...document.querySelectorAll('flt-semantics[role=button]')].find(e => (e.getAttribute('aria-label')||e.textContent||'').trim() === name); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; }, name);
+await page.goto(`${baseUrl(server)}/#/shop`, { waitUntil: 'networkidle' }); await ready();
+await page.mouse.move(160, 250); await page.mouse.wheel(0, 250); await page.waitForTimeout(900);
+let b = await box('In the basket: Roșii'); console.log('box', b);
+await page.mouse.click(b.x + b.w / 2, b.y + Math.min(b.h / 2, 20)); await page.waitForTimeout(1500);
+console.log((await lab()).filter(l => /in the basket/.test(l)).slice(0, 2));
+await page.screenshot({ path: 't320-shop-tick.png' });
+// Me: Română then English
+await page.goto(`${baseUrl(server)}/#/me`, { waitUntil: 'networkidle' }); await page.reload({ waitUntil: 'networkidle' }); await ready();
+b = await box('Română'); console.log('ro', b); await page.mouse.click(b.x + b.w / 2, b.y + b.h / 2); await page.waitForTimeout(1500);
+b = await box('English'); console.log('en', b); await page.mouse.click(b.x + b.w / 2, b.y + b.h / 2); await page.waitForTimeout(1500);
+console.log('tabs', (await page.evaluate(() => [...document.querySelectorAll('flt-semantics[role=button]')].map(e => (e.getAttribute('aria-label')||e.textContent||'').trim()))).slice(-5));
+await page.screenshot({ path: 't320-me-lang.png' });
+await browser.close(); server.close();

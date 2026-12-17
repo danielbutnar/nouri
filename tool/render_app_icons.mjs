@@ -35,7 +35,7 @@ const ICONS = [
   ...[16, 32, 64, 128, 256, 512, 1024].map((edge) => [
     `macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_${edge}.png`, edge, 'mac',
   ]),
-  ['linux/packaging/nouri.png', 256, 'tile'],
+  ['linux/packaging/app.nouri.nouri.png', 256, 'tile'],
 ];
 
 // Sizes inside the Windows .ico.

@@ -2,5 +2,37 @@
 # Starts Nouri from inside the AppImage. Flutter's Linux bundle finds its
 # lib/ and data/ folders next to the executable, so the whole bundle sits in
 # usr/bin and this only hands over to it.
+#
+# An AppImage adds no menu entry by itself. Run it once with --add-to-menu
+# to add Nouri to the desktop's app menu (for this user), pointing at this
+# AppImage file; --remove-from-menu takes the entry away again.
 HERE="$(dirname "$(readlink -f "$0")")"
+DATA="${XDG_DATA_HOME:-$HOME/.local/share}"
+ENTRY="$DATA/applications/app.nouri.nouri.desktop"
+ICON="$DATA/icons/hicolor/256x256/apps/app.nouri.nouri.png"
+
+case "$1" in
+  --add-to-menu)
+    if [ -z "$APPIMAGE" ]; then
+      echo "Run this from the AppImage file: ./nouri-x86_64.AppImage --add-to-menu" >&2
+      exit 1
+    fi
+    mkdir -p "$(dirname "$ENTRY")" "$(dirname "$ICON")"
+    cp "$HERE/app.nouri.nouri.png" "$ICON"
+    # The Desktop Entry spec: inside a quoted argument, backslash-escape
+    # \ " ` $ (written twice, as the value is itself an escaped string) and
+    # write % as %%.
+    escaped=$(printf '%s' "$APPIMAGE" | sed -e 's/\\/\\\\\\\\/g' -e 's/["`$]/\\\\&/g' -e 's/%/%%/g')
+    { grep -v '^Exec=' "$HERE/app.nouri.nouri.desktop"; printf 'Exec="%s"\n' "$escaped"; } > "$ENTRY"
+    command -v update-desktop-database >/dev/null && update-desktop-database "$DATA/applications" 2>/dev/null
+    echo "Nouri is in the app menu. If you move the AppImage file, run --add-to-menu again."
+    exit 0
+    ;;
+  --remove-from-menu)
+    rm -f "$ENTRY" "$ICON"
+    echo "Nouri is no longer in the app menu."
+    exit 0
+    ;;
+esac
+
 exec "$HERE/usr/bin/nouri" "$@"

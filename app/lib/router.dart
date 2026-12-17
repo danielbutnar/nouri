@@ -257,6 +257,7 @@ bool _editing(GoRouterState state) => state.uri.queryParameters['edit'] == '1';
 ///   on the device (safety_state.dart).
 ///   Without a hold the emergency address leads to Today: only a red flag
 ///   ([openEmergency]) starts one.
+/// - While a safety pause is on, the plan builder (/habit) leads to Today.
 /// - Until setup is finished, every address leads to setup (the food pages
 ///   it opens stay reachable), so the app never runs on someone else's
 ///   defaults. Once it is finished, setup opens only to change an answer.
@@ -272,6 +273,10 @@ String? _redirect(ProviderContainer container, GoRouterState state) {
   // history after "I'm safe now" must not make one up.
   if (location == Routes.emergency) return Routes.today;
   if (location == Routes.adapts || location.startsWith('${Routes.adapts}/')) return _adaptsRedirect(container, state);
+  // While a safety pause is on (0003 part 2.1), goals stay paused: the plan
+  // builder does not open, so no new goal plan can be set (round 3, finding
+  // L). Today's plan card says it is paused.
+  if (location == '/habit' && container.read(safetyPauseProvider)) return Routes.today;
   // The AI helper only reads typed chat, so its page opens only where
   // typing exists (review finding 9/18): in the family build it leads to Me.
   if (location == Routes.aiHelper && !container.read(chatTypingProvider)) return Routes.me;
