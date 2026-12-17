@@ -11,6 +11,10 @@
 //     (every item of packages/engine/test/safety/*.json through the parse
 //     task; packages/engine/tool/grade_redflag_combo.dart then grades the word
 //     list and the model's concerns together, raise-only)
+//   NODE_USE_ENV_PROXY=1 node --experimental-strip-types eval/run_eval.ts redflag-worker <set.json> --worker <https url>
+//     (one set through the deployed Worker's /v1/parse, as the app sends it;
+//     no key and no family code here: eval/worker_eval.ts, graded by
+//     packages/engine/tool/grade_combo_fresh.dart)
 //
 // The key comes from ANTHROPIC_API_KEY (or a proxy that injects it). Results
 // go to eval/results/<task>-<family>.json (named by family, with the chosen
@@ -19,13 +23,25 @@
 // (packages/engine/tool/grade_replies.dart) checks with the app's own filter.
 import Anthropic from '@anthropic-ai/sdk';
 import { readFileSync, readdirSync, writeFileSync, mkdirSync } from 'node:fs';
-import { newestInFamily } from '../src/models.ts';
 import { costUsd, isFamily, unknownFamily } from '../src/pricing.ts';
 import { parseRequest, replyRequest, validateParsed, type Parsed } from '../src/tasks.ts';
 
+if (process.argv[2] === 'redflag-worker') {
+  // Talks only to the Worker: no Anthropic client, no key.
+  const { runWorkerEval } = await import('./worker_eval.ts');
+  process.exit(await runWorkerEval(process.argv.slice(3)));
+}
+
+// Loaded after the Worker branch: src/models.ts imports './pricing' without
+// an extension, which Node's own TypeScript loader cannot resolve.
+const { newestInFamily } = await import('../src/models.ts');
+
 const [task, family, limitArg] = process.argv.slice(2);
 if (!['parse', 'reply', 'redflag'].includes(task) || !family) {
-  console.error('usage: run_eval.ts parse|reply|redflag <family> [limit]   (family: haiku, sonnet or opus)');
+  console.error(
+    'usage: run_eval.ts parse|reply|redflag <family> [limit]   (family: haiku, sonnet or opus)\n' +
+      '       run_eval.ts redflag-worker <set.json> --worker <https url>',
+  );
   process.exit(2);
 }
 if (!isFamily(family)) {
