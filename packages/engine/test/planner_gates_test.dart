@@ -39,6 +39,16 @@ void main() {
     expect(report.equal, report.cases.length, reason: report.describe());
   });
 
+  test('every other slot set the app can plan (lunch main, breakfasts, two main meals, whole days) equals the exact '
+      'solver', () {
+    // 0013 Q2 slot sets (2026-12-17): the exhaustive search really
+    // exhaustive at each set's length, and the heuristic equal to it.
+    expect(report.slotSets.length, report.cases.length * gateSlotSets.length);
+    expect(report.slotSets.every((c) => c.exactWasExact), isTrue, reason: report.describe());
+    expect(report.slotSetsBetter, 0, reason: report.describe());
+    expect(report.slotSetsEqual, report.slotSets.length, reason: report.describe());
+  });
+
   test('the nutrient-tier gap meets the Q14 gates (median <= 5 %, 95th percentile <= 10 %)', () {
     final gaps = [for (final c in report.cases) c.nutrientGapPercent];
     expect(report.percentile(gaps, 50), lessThanOrEqualTo(5), reason: report.describe());

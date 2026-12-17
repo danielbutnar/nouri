@@ -34,9 +34,38 @@ const objectiveNames = [
   'variety',
 ];
 
+/// The meal sets the app can plan besides dinner alone (0013 Q2: lunch as
+/// the main meal, the other main meal "with one tap", breakfasts, whole
+/// days), each at a length whose candidate product stays within the exact
+/// solver's limit, so the heuristic is compared with an exhaustive search on
+/// every slot set, not only on dinners.
+const gateSlotSets = <String, ({List<MealSlot> meals, int days})>{
+  'lunch main, 7 days': (meals: [MealSlot.lunch], days: 7),
+  'dinner + breakfasts, 2 days': (meals: [MealSlot.dinner, MealSlot.breakfast], days: 2),
+  'lunch + breakfasts, 2 days': (meals: [MealSlot.lunch, MealSlot.breakfast], days: 2),
+  'dinner + lunch, 1 day': (meals: [MealSlot.dinner, MealSlot.lunch], days: 1),
+  'whole day, 1 day': (meals: [MealSlot.dinner, MealSlot.lunch, MealSlot.breakfast], days: 1),
+  'whole day, lunch main, 1 day': (meals: [MealSlot.lunch, MealSlot.dinner, MealSlot.breakfast], days: 1),
+};
+
+/// One slot set's comparison on one date ([gateSlotSets]).
+typedef SlotSetCase = ({String name, List<int> heuristic, List<int> exact, bool exactWasExact});
+
 /// One start date's comparison.
 class GateCase {
-  GateCase(this.start, this.heuristic, this.exact, this.exactWasExact, this.micros7, this.micros14, this.micros7x3);
+  GateCase(
+    this.start,
+    this.heuristic,
+    this.exact,
+    this.exactWasExact,
+    this.micros7,
+    this.micros14,
+    this.micros7x3, {
+    this.slotSets = const [],
+  });
+
+  /// The other slot sets on this date ([gateSlotSets]).
+  final List<SlotSetCase> slotSets;
 
   final DateTime start;
   final List<int> heuristic;
@@ -80,6 +109,15 @@ class GateReport {
   /// The objective entries on which the heuristic fell short at least once.
   Set<String> get gapTiers => {for (final c in cases) ?c.firstGap};
 
+  /// Every slot-set comparison ([gateSlotSets]) of every date.
+  List<SlotSetCase> get slotSets => [for (final c in cases) ...c.slotSets];
+
+  /// Slot-set cases where the heuristic equals the exact solver.
+  int get slotSetsEqual => slotSets.where((c) => compareObjective(c.exact, c.heuristic) == 0).length;
+
+  /// Slot-set cases where the heuristic beats the exact solver (a bug).
+  int get slotSetsBetter => slotSets.where((c) => compareObjective(c.exact, c.heuristic) < 0).length;
+
   /// The value at percentile [p] (nearest rank below).
   int percentile(List<int> xs, int p) => _pct(xs, p);
 
@@ -104,6 +142,11 @@ class GateReport {
       'exact solver really exhaustive on every case: ${cases.every((c) => c.exactWasExact)}',
       'heuristic objective equal to exact: $equal, worse: $worse, better (impossible): $better',
       if (gaps.isNotEmpty) ...gaps,
+      'other slot sets (${gateSlotSets.keys.join('; ')}): ${slotSets.length} cases, exact really exhaustive on '
+          'every one: ${slotSets.every((c) => c.exactWasExact)}, heuristic equal to exact: $slotSetsEqual, '
+          'better (impossible): $slotSetsBetter',
+      for (final c in slotSets)
+        if (compareObjective(c.exact, c.heuristic) != 0) '${c.name}: ${c.heuristic} vs exact ${c.exact}',
       '7-day plan: median ${_pct(t7, 50) ~/ 1000} ms, max ${_pct(t7, 100) ~/ 1000} ms',
       'nutrient-tier gap: median ${_pct(nut, 50)} %, 95th percentile ${_pct(nut, 95)} % (gates: 5 % and 10 %)',
       '14-day plan: median ${_pct(t14, 50) ~/ 1000} ms, max ${_pct(t14, 100) ~/ 1000} ms',
@@ -143,7 +186,23 @@ GateReport measureGates(RecipeLibrary library, {int dates = 24}) {
     );
     final micros7x3 = watch.elapsedMicroseconds;
     final e = planFromLibrary(library, start: start, length: 7, rules: rules, tuning: exactTuning()).result!;
-    cases.add(GateCase(start, h.objective, e.objective, e.exact, micros7, micros14, micros7x3));
+    final sets = <SlotSetCase>[
+      for (final MapEntry(key: name, value: set) in gateSlotSets.entries)
+        if ((
+              planFromLibrary(library, start: start, length: set.days, rules: rules, meals: set.meals).result!,
+              planFromLibrary(
+                library,
+                start: start,
+                length: set.days,
+                rules: rules,
+                meals: set.meals,
+                tuning: exactTuning(),
+              ).result!,
+            )
+            case (final sh, final se))
+          (name: name, heuristic: sh.objective, exact: se.objective, exactWasExact: se.exact),
+    ];
+    cases.add(GateCase(start, h.objective, e.objective, e.exact, micros7, micros14, micros7x3, slotSets: sets));
   }
   return GateReport(cases);
 }

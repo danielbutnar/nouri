@@ -148,6 +148,29 @@ List<String> edgePlanLines(RecipeLibrary library) {
         for (var d = 0; d < 7; d++) d: {MealSlot.dinner: dinners[d * 3 % dinners.length]},
       },
     ),
+    // The app's other slot sets (0013 Q2, 2026-12-17): lunch as the main
+    // meal, the other main meal added, breakfasts, whole days with either
+    // main meal, a strict fast and a household with a child.
+    'lunch-main-14': () => startLibraryPlan(library, start: start, length: 14, meals: const [MealSlot.lunch]),
+    'dinner-lunch-7': () =>
+        startLibraryPlan(library, start: start, length: 7, meals: const [MealSlot.dinner, MealSlot.lunch]),
+    'lunch-dinner-breakfast-strict-7': () => startLibraryPlan(
+      library,
+      start: start,
+      length: 7,
+      meals: const [MealSlot.lunch, MealSlot.dinner, MealSlot.breakfast],
+      rules: const DietRules(fasting: Fasting.orthodoxStrict),
+    ),
+    'whole-days-household-14': () => startLibraryPlan(
+      library,
+      start: start,
+      length: 14,
+      meals: const [MealSlot.dinner, MealSlot.lunch, MealSlot.breakfast],
+      eaters: const [
+        LibraryEater(id: 'adult', age: 40, dailyEnergyFloor: 1500),
+        LibraryEater(id: 'child', age: 6, shareQuarters: 2),
+      ],
+    ),
     'leftovers-3meals-floor': () => startLibraryPlan(
       library,
       start: start,

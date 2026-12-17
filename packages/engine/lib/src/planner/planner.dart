@@ -43,8 +43,9 @@
 ///    fridge window (2 days, rice 1), keeping at least one free slot a week.
 /// 7. **Portion steps** in quarters (3/4 .. 6/4) per eater, aimed at the
 ///    eater's main-meal energy (a target, or a band) within every daily
-///    upper limit and every per-main-meal limit (main meal only; other meals
-///    keep the standard portion where the limits allow), and only at steps
+///    upper limit and every per-meal limit (the energy aim is the main meal's
+///    only; other meals keep the standard portion where the limits allow;
+///    the per-meal limits hold at every meal), and only at steps
 ///    that give the eater's share a whole quarter of a serving
 ///    ([EaterRules.wholeStep]), so the screens show exactly what was checked.
 ///    Then the 0003 daily floor ([EaterRules.dailyEnergyFloor]), only when
@@ -211,11 +212,12 @@ List<(int day, MealSlot meal)> plannerCookSlots(PlannerInput input) => [
 ];
 
 /// Whether every eater's per-slot hard rules allow [recipe] on [day] at [meal].
+/// The per-meal limits ([EaterRules.mainMealMax], salt) hold at every planned
+/// meal, not only the main one (0003: tightened, never loosened; a second
+/// main meal or a breakfast is a meal too, 0013 Q2).
 bool plannerAllows(PlannerInput input, PlannerRecipe recipe, int day, MealSlot meal) =>
     recipe.meals.contains(meal) &&
-    input.eaters.every(
-      (e) => e.allows(recipe, day, meal) && (meal != input.meals.first || _mainMealFits(e, recipe, e.minQuarters)),
-    );
+    input.eaters.every((e) => e.allows(recipe, day, meal) && _mainMealFits(e, recipe, e.minQuarters));
 
 /// Whether [recipe] at [quarters] of a serving keeps every per-main-meal
 /// limit of [e] ([EaterRules.mainMealMax]); a missing value is never under a
@@ -843,7 +845,7 @@ class _Planner {
             if (_check(dayLoad(s.day, id, except: i) + per) > max * 4) fits = false;
             if (twinDay != null && _check(dayLoad(twinDay, id, except: i) + per) > max * 4) fits = false;
           }
-          if (s.main && !_mainMealFits(e, r, q)) fits = false;
+          if (!_mainMealFits(e, r, q)) fits = false;
           if (!fits) continue;
           final energy = r.nutrients[tuning.energyNutrient];
           // Only the main meal aims at the main-meal energy; other meals keep the standard portion.
@@ -906,7 +908,7 @@ class _Planner {
                 next++;
               }
               if (next > e.maxQuarters) continue;
-              if (cookSlots[i].main && !_mainMealFits(e, recipes[values[i]], next)) continue;
+              if (!_mainMealFits(e, recipes[values[i]], next)) continue;
               final days = {
                 cookSlots[i].day,
                 for (final MapEntry(key: t, value: j) in leftoverOf.entries)
@@ -944,7 +946,7 @@ class _Planner {
       for (final e in eaters) {
         final q = portions[i][e.id]!;
         if (q < e.minQuarters || q > e.maxQuarters || !e.wholeStep(q)) failed.add(i);
-        if (s.main && !_mainMealFits(e, r, q)) failed.add(i);
+        if (!_mainMealFits(e, r, q)) failed.add(i);
       }
     }
     for (final MapEntry(key: t, value: i) in leftoverOf.entries) {

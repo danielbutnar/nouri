@@ -193,12 +193,13 @@ class EaterRules {
   /// single target). At least [mainMealEnergy].
   final int? mainMealEnergyMax;
 
-  /// Nutrient id → most allowed in one main meal at the chosen portion, per
-  /// standard serving (checked as value × quarters ≤ max × 4, like
-  /// [dailyMax]): a larger portion of the main meal never passes a per-meal
-  /// limit that one standard serving had to pass (0003: tightened, never
-  /// loosened). A missing value under such a limit refuses the recipe at
-  /// the main meal.
+  /// Nutrient id → most allowed in one planned meal at the chosen portion,
+  /// per standard serving (checked as value × quarters ≤ max × 4, like
+  /// [dailyMax]): a larger portion never passes a per-meal limit that one
+  /// standard serving had to pass (0003: tightened, never loosened). It holds
+  /// at every planned meal (the main meal, a second main meal, a breakfast;
+  /// 0013 Q2), as the main-meal salt limit is the per-meal one. A missing
+  /// value under such a limit refuses the recipe at any meal.
   final Map<String, int> mainMealMax;
 
   /// This eater's share of the pot in quarters of a serving (1,5 portions

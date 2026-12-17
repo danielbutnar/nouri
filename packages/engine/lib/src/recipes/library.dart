@@ -529,6 +529,13 @@ class LibraryPlan {
       ? 'Nouri nu calculează tot ce are nevoie fiecare într-o zi, așa că ziua aceasta nu e socotită completă.'
       : "Nouri doesn't work out everything each person needs in a day, so this day isn't counted as complete.";
 
+  /// What a [belowDailyFloor] day may say: no number, no "below", nobody
+  /// named, no advice to eat more or less (0003 part 4.2; 0012: no shaming
+  /// wording). The person's own food fills the day.
+  static String incompleteDayNote({bool romanian = false}) => romanian
+      ? 'Mesele planificate în ziua aceasta nu fac o zi întreagă, așa că Nouri nu o socotește completă.'
+      : "This day's planned meals don't make a whole day, so Nouri doesn't count it as complete.";
+
   /// The planner's own result (objective, iterations, whether it was exact).
   final PlannerResult? result;
 
@@ -727,11 +734,13 @@ LibraryPlanRun startLibraryPlan(
           allows: allows,
         ),
       ];
-  // What every eater shares: the recipe exists, takes the meal, and a main
-  // meal keeps the salt limit (on the tables and the person's own values).
+  // What every eater shares: the recipe exists, takes the meal, and keeps
+  // the per-meal salt limit (on the tables and the person's own values) at
+  // every planned meal, not only the main one (0003: tightened; a second
+  // main meal or a breakfast is a meal too, 0013 Q2).
   bool common(String id, MealSlot slot) {
     if (library.recipes[id] == null || !library.plannerRecipe(id).meals.contains(slot)) return false;
-    return slot != meals.first || library.saltAllows(id, overrides: overrides);
+    return library.saltAllows(id, overrides: overrides);
   }
 
   // One eater's own hard rules ([RecipeLibrary.eaterAllows]); the daily
@@ -957,4 +966,71 @@ Meal? plannedMealOf(List<PlanDay> days, String dishId) {
     }
   }
   return null;
+}
+
+/// The recipes that may fill [slot] on at least one day of a plan from
+/// [start] for [length] days: the meal type, the per-meal salt limit and
+/// every eater's own hard rules on that day ([RecipeLibrary.eaterAllows]:
+/// preferences, pregnancy and breastfeeding, eating pattern, the fast that
+/// day, allergens with their label checks, conditions, and the dish alone
+/// within each daily upper limit). The same filter [planFromLibrary] puts
+/// on each slot, so a recipe outside this set is never planned there. Used
+/// to say plainly when too few fit (0013 Q2: never pad a breakfast with a
+/// dinner; [SlotSupply]).
+Set<String> recipesFittingSlot(
+  RecipeLibrary library, {
+  required DateTime start,
+  required int length,
+  required MealSlot slot,
+  required List<LibraryEater> eaters,
+  Map<int, Map<String, double>> overrides = const {},
+}) => {
+  for (final id in library.recipes.keys)
+    if (library.plannerRecipe(id).meals.contains(slot) &&
+        library.saltAllows(id, overrides: overrides) &&
+        Iterable<int>.generate(length)
+            .any((d) => eaters.every((e) => library.eaterAllows(e, id, addDays(start, d), overrides: overrides))))
+      id,
+};
+
+/// How well the recipes cover one planned meal of a plan (0013 Q2), so the
+/// plan can say so plainly instead of padding the slot with another meal's
+/// dishes or leaving it empty without a word.
+class SlotSupply {
+  const SlotSupply({required this.slot, required this.fitting, required this.days, this.emptyDays = 0});
+
+  /// The meal.
+  final MealSlot slot;
+
+  /// Recipes that may fill it on at least one day ([recipesFittingSlot]).
+  final int fitting;
+
+  /// Days the plan holds this meal.
+  final int days;
+
+  /// Days on which the plan left it empty (nothing fitted that day).
+  final int emptyDays;
+
+  /// Nothing fits at all: the meal stays the person's own.
+  bool get none => fitting == 0;
+
+  /// Fewer fitting recipes than days: some days repeat (or stay empty).
+  bool get few => fitting > 0 && (fitting < days || emptyDays > 0);
+
+  /// Whether the plan should say anything about this meal.
+  bool get limited => none || few;
+
+  @override
+  bool operator ==(Object other) =>
+      other is SlotSupply &&
+      other.slot == slot &&
+      other.fitting == fitting &&
+      other.days == days &&
+      other.emptyDays == emptyDays;
+
+  @override
+  int get hashCode => Object.hash(slot, fitting, days, emptyDays);
+
+  @override
+  String toString() => 'SlotSupply(${slot.name}: $fitting fit, $days days, $emptyDays empty)';
 }
