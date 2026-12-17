@@ -185,8 +185,9 @@ const Map<String, KeyRule> nouriKeyRules = {
     'The AI helper\'s settings and consent on this device (phase 4); its family code is a password for the '
     'family\'s server, so it never leaves the device.',
   ),
-  'aiFilterStats': KeyRule.deviceOnly(
-    'Counts of replies the device\'s safety filter passed or held (phase 4, 0005): a log for this device only.',
+  'eatingCheckIn': KeyRule.deviceOnly(
+    'The kind eating check-in opened by what the person typed (phase 4, 0003 part 4.4): what triggered it is an '
+    'eating-disorder signal, so it is kept on this phone only, like the safety record.',
   ),
   'approaches': KeyRule.health(
     'Which condition approaches the person turned on and which changes they kept (phase 6): they name a '

@@ -8,6 +8,7 @@ import '../../features/account/account_state.dart';
 import '../../features/ai/ai_settings.dart';
 import '../../features/ai/typed_chat_state.dart';
 import '../../features/chat_me/chat_state.dart';
+import '../../features/chat_me/eating_check_in_state.dart';
 import '../../features/conditions/approaches_state.dart';
 import '../../features/chat_me/household_state.dart';
 import '../../features/chat_me/me_state.dart';
@@ -32,7 +33,7 @@ final List<RecordType<Object?>> appRecordTypes = [
   accountInterestRecord,
   aiSettingsRecord,
   typedChatRecord,
-  filterStatsRecord,
+  eatingCheckInRecord,
   approachesRecord,
   chatRecord,
   householdRecord,
