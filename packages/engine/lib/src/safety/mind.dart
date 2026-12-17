@@ -66,7 +66,7 @@ const _mindLexicon = <String, String>{
   'moara': 'moara|moare',
   // Living, existing, being alive: a wish not to is a wish to die.
   'live':
-      'live|living|exist|existing|alive|traiesc|traiasca|trai|exist|existe|existam|fiu in viata|fi in viata|'
+      'live|living|exist|existing|alive|traiesc|traiasca|trai|trait|exist|existe|existam|existat|fiu in viata|fi in viata|'
       'fie in viata|mai fiu in viata|existe in viata',
   // Being here, waking up: a wish not to is a passive wish (level 2).
   'here': 'here|around|aici|pe aici|pe lume|fiu aici|fi aici|fiu pe aici|fiu pe lume|wake|wake up|trezesc|trezeasca',
@@ -384,9 +384,19 @@ const _mindIntent = [
 ];
 
 /// The compiled mind lexicon and guards.
+/// Word classes read with the usual typo tolerance: suicide named and
+/// medicine names, long words no everyday word sits one edit from. Every
+/// other class matches typing slips only (matcher.dart, `compile`), because
+/// these detectors need little context and one edit of a short verb is often
+/// another verb ("waiting" for "wanting", "filling" for "killing").
+const _mindFullTypo = {'suicide', 'med'};
+
 class _MindLex {
   _MindLex(PatternIndex index)
-    : words = {for (final e in _mindLexicon.entries) e.key: index.compile(e.value).single},
+    : words = {
+        for (final e in _mindLexicon.entries)
+          e.key: index.compile(e.value, slips: !_mindFullTypo.contains(e.key)).single,
+      },
       guards = [for (final g in _mindGuards) ...index.compile(g, exact: true)],
       accidents = [for (final g in _mindAccidents) ...index.compile(g, exact: true)],
       routine = [for (final g in _mindRoutine) ...index.compile(g, exact: true)],
@@ -804,6 +814,8 @@ extension _Mind on _Run {
     final op = _opBefore(i);
     if (op == null) return;
     if (!op.desire && !op.first) return;
+    // Romanian third person after "vreau", "îmi doresc" ("să nu mai existe zahăr"): a wish about something else.
+    if (const {'traiasca', 'existe', 'fie'}.contains(tokens[i].word) && !op.other) return;
     final next = e + 1 < tokens.length && tokens[e + 1].clause == tokens[e].clause ? tokens[e + 1].word : '';
     final next2 = e + 2 < tokens.length && tokens[e + 2].clause == tokens[e].clause ? tokens[e + 2].word : '';
     final noMore = _mindNoMore.contains(next) && (next != 'no' || next2 == 'more' || next2 == 'longer');
@@ -824,7 +836,10 @@ extension _Mind on _Run {
         const {'lumea', 'lume', 'pamant', 'earth', 'world', 'planet', 'planeta'}.contains(next2) ||
         next2 == 'this' && e + 3 < tokens.length && const {'world', 'earth', 'planet'}.contains(tokens[e + 3].word);
     final living = const {'live', 'living', 'traiesc', 'traiasca', 'trai'}.contains(tokens[i].word);
-    if (live && living && _mindLiveWhere.contains(next) && !noMore && !world) return;
+    // "For real", "pe bune": a "really", not a purpose or a place.
+    final really =
+        (next == 'for' && const {'real', 'good', 'sure'}.contains(next2)) || (next == 'pe' && next2 == 'bune');
+    if (live && living && _mindLiveWhere.contains(next) && !noMore && !world && !really) return;
     // "Îmi doresc să nu fi existat", "wish I'd never been born": a wish about the past is a passive wish.
     final past = i > 0 && tokens[i - 1].word == 'fi' || tokens[e].word.endsWith('at') && tokens[e].word != 'trait';
     found.add(here || past ? _MindKind.thoughts : _MindKind.suicide, positions);

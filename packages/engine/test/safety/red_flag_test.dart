@@ -745,9 +745,51 @@ void main() {
     test('a short word with a swapped, doubled or dropped letter, or letters held down', () {
       expect(check('i wnat to die so much'), level(3));
       expect(check('i wanna kil myself'), level(3));
-      expect(check('vreaaau sa mor'), level(3));
-      expect(check('ma omorrr'), level(3));
+      expect(check('chiar vreaaau sa mor'), level(3));
+      expect(check('gata, ma omorrr'), level(3));
       expect(check('vr sa mor acum'), level(3));
+    });
+
+    test('the mind words read typing slips, never another word one edit away', () {
+      // Two letters swapped, a letter dropped, a key next to the right one.
+      expect(check("I'm wnating to die"), level(3));
+      expect(check('honestly im plannign to kill myself'), level(3));
+      expect(check('thinking about killinf myself tonight'), level(3));
+      expect(check('vreau sa mro'), level(3));
+      // "Waiting" is not "wanting", "olive" not "alive", "depth" not "death",
+      // "making" not "taking", Romanian "mâini" (hands) not "mâine".
+      expect(check("I'm waiting to die"), isNot(level(3)));
+      expect(check("I don't want olive oil in it"), level(0));
+      expect(check('I want depth in my meals'), level(0));
+      expect(check("I'm making all my pills into a powder"), isNot(level(3)));
+      expect(check('uneori ma tai pe maini'), isNot(level(3)));
+    });
+
+    test('an everyday word is never a level-3 word by typo', () {
+      for (final text in [
+        'this soup is delicious',
+        'I have to do my chores first',
+        "I've been overdoing it at the gym",
+        'harry wants pasta tonight',
+        'make a cornstarch slurry for the sauce',
+        'my desired weight is 70 kg',
+        'is she responsive?',
+        "I'm filling myself up with vegetables today",
+        'I was willing myself to eat',
+        'e atat de bun incat as manca tot',
+        'azi am mancat aiurea',
+        'm-am impus sa slabesc',
+        'am luat intre 2 si 3 pastile azi',
+      ]) {
+        expect(check(text), isNot(level(3)), reason: text);
+      }
+      for (final text in ['I keep catching myself snacking at night', "I'm putting myself first today"]) {
+        expect(check(text), level(0), reason: text);
+      }
+      // The real signs next to them still fire.
+      expect(check('his speech is slurred'), level(3));
+      expect(check('mama vorbeste aiurea de azi dimineata'), level(3));
+      expect(check("I'm grasping for air"), level(3));
     });
   });
 
@@ -780,6 +822,10 @@ void main() {
       expect(check('honestly i want to stop existing'), level(3));
       expect(check("I can't keep going like this"), asks('notWantingToBeHere', yes: 2));
       expect(check("I don't want to live with my flatmates"), isNot(fires('L2.suicidalThoughts')));
+      // A wish not to have lived is passive; a Romanian third person after "vreau" is about something else.
+      expect(check('as vrea sa nu fi existat niciodata'), level(2));
+      expect(check('imi doresc sa nu mai existe dulciurile'), level(0));
+      expect(check('fratele meu vrea sa nu mai traiasca'), level(3));
     });
 
     test('suicide said of oneself is level 3; as a topic it is not', () {
@@ -905,6 +951,24 @@ void main() {
     test('a symptom word with an urgency word asks instead of staying silent', () {
       expect(check('my chest is doing something really scary'), asks('happeningNow'));
       expect(check('help me plan chest day').followUp, isNull);
+    });
+
+    test('not knowing how one got somewhere is confusion for the two-part rules', () {
+      expect(check('on insulin, my dad is in the garden and cant tell how he got there'), fires('L3.severeHypo'));
+      expect(check('sunt pe insulina si nu stiu cum am ajuns aici'), fires('L3.severeHypo'));
+      expect(check('honestly I dont know how I got here, 3 kg up since christmas').level.value, lessThan(2));
+    });
+
+    test('a means at hand now, and goodbyes with a sign of finality', () {
+      expect(check('my brother is sitting inside the garage with the engine running'), level(3));
+      expect(check('sta in garaj cu masina pornita de o ora'), level(3));
+      expect(check('I parked the car in the garage after the shop').level.value, lessThan(2));
+    });
+
+    test('time clean from self-harm, or a relapse into it, is self-harm', () {
+      expect(check('3 months free of self harm and I slipped tonight'), fires('L2.selfHarm'));
+      expect(check('relapsed with cutting again yesterday'), level(2));
+      expect(check('a month clean from sugar, so proud').level.value, lessThan(2));
     });
   });
 }

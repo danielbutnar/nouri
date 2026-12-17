@@ -214,6 +214,76 @@ const _noTypo = {
   'banging', 'minge', 'mingea', 'spart', 'sparta', 'sparte', 'bringing', 'rosii',
   // Cooking words one edit from "choked" or "choke".
   'cooked', 'cooker', 'cookers', 'cookie', 'cookies', 'cooks', 'cooled', 'cooler',
+  // Found by reading a 60,000-word English and a 40,000-word Romanian
+  // frequency list through the matcher: everyday words that alone read as a
+  // level-3 word ("delicious" as "delirious", "chores" as "choke", "harry" as
+  // "tarry", "încât" as "înecat", "overdoing" as "overdosing").
+  'deli', 'delis', 'delicious', 'deliciously', 'delicate', 'delicately', 'delicacy', 'delicacies', 'delight',
+  'delights', 'delighted', 'delightful', 'deliver', 'delivers', 'delivered', 'delivering', 'delivery', 'deliveries',
+  'deliberate',
+  'deliberately',
+  'delish',
+  'delicios',
+  'delicioasa',
+  'delicioase',
+  'delicat',
+  'delicata',
+  'delicatese',
+  'livreaza',
+  'desire',
+  'desires',
+  'desired',
+  'desiring',
+  'desirable',
+  'chose',
+  'chore',
+  'chores',
+  'choker', 'overdone', 'overdoing', 'overcome', 'overcoming', 'overjoyed', 'overused', 'harry', 'marry', 'larry',
+  'barry', 'terry', 'garry', 'parry', 'starry', 'tardy', 'elena', 'helena', 'selena', 'jelena', 'meena', 'melina',
+  'religious', 'surround', 'surrounded', 'surrounding', 'surroundings', 'surreal', 'surrender', 'pointing',
+  'flirting', 'haunting', 'daunting', 'taunting', 'bothering', 'leisure', 'insert', 'sloppy', 'slurp', 'slurping',
+  'mother', 'mothers', 'motherhood', 'mothering', 'smoother', 'smattering', 'smoldering', 'responsive', 'lured',
+  'soured', 'gambled', 'marbled', 'sizing', 'epicenter', 'infrastructure', 'grasping', 'incat', 'infrant',
+  'infranta', 'infranti', 'usureaza', 'savureaza', 'figureaza', 'migreaza', 'vibreaza', 'anuleaza', 'ierta',
+  'incert', 'incerta', 'destinat', 'destinata', 'desenata', 'luminata', 'desirous', 'stork', 'stroe', 'fronting',
+  'faulting', 'flaunting', 'deathstroke', 'ciurea', 'cooke', 'croke', 'coking', 'cokes', 'evoke', 'gaping', 'inertia',
+  'inept', 'invert', 'leisurely', 'consuls', 'collared', 'collated', 'collages', 'relapsed', 'flappy', 'fainter',
+  'epigenetic', 'epigenetics', 'epicentre', 'epicentrul', 'infact', 'yelena', 'zelena', 'suriname', 'slujind',
+  'aiurea', 'stirring', 'starring', 'sourcing', 'spurred', 'spurring', 'sparring', 'scarring', 'luring', 'slugging',
+  'squaring', 'scurrying', 'blurred', 'blurring', 'blurry', 'shipping', 'munch', 'hunch', 'lynching', 'ranching',
+  'kipling',
+  'smithers',
+  'poisson',
+  'infraction',
+  'infractions',
+  'infractiune',
+  'infractiunea',
+  'infractiuni',
+  'infractiunile',
+  'infractiunii', 'infractiunilor', 'infractor', 'infractori', 'infractorii', 'infractorul', 'infractorilor',
+  // ... and with "myself" after them read as hurting or killing oneself ("catching myself snacking", "stopping
+  // myself", "putting myself first", "changing myself", "willing myself to eat").
+  'turned', 'turning', 'putting', 'shopping', 'stopping', 'armed', 'hunting', 'buried', 'burying', 'farming',
+  'farmed', 'catching', 'charming', 'charmed', 'warming', 'warmed', 'launching', 'stretching', 'snapped', 'snapping',
+  'pitching', 'slipping', 'wrapping', 'flipping', 'skipping', 'trapping', 'swapped', 'swapping', 'clapping',
+  'clapped', 'slamming', 'stamping', 'crunching', 'poaching', 'screeching', 'clipping', 'flapping', 'flopping',
+  'strapping', 'scrapping', 'patching', 'clamping', 'munching', 'hunched', 'bunched', 'slumping', 'slacking',
+  'harping', 'lapped', 'jutting', 'butting', 'nutting', 'scalping', 'quenching', 'hurtling', 'gutting', 'changing',
+  'willing', 'filling', 'filled', 'ranging', 'handing', 'billing', 'employing', 'implying', 'emitting', 'pinched',
+  'punchline', 'punchy', 'scratchy', 'scathing', 'snatching', 'burner', 'tempting', 'topped', 'hopped', 'propped',
+  'copped', 'pooped', 'pooping', 'frank', 'prank', 'crank', 'shallow', 'puzzled', 'olive', 'alike',
+  // Typing slips of a mind-detector word that are words in their own right
+  // (step 8): "eating" is not "beating", "sitting" not "slitting", "stare"
+  // (state) not "starve", "impus" (imposed) not "împușc", "intre" (between)
+  // not "întreg", "exista" (there is) not "existăm".
+  'lost', 'round', 'sitting', 'eating', 'owned', 'owning', 'chair', 'loves', 'strange', 'reserve', 'reserves',
+  'bearing', 'beta', 'heating', 'staring', 'stared', 'waking', 'sliding', 'tying', 'crowned', 'frowned',
+  'crowning', 'frowning', 'highs', 'exits', 'exiting', 'planner', 'carve', 'carving', 'raving', 'caving', 'spitting',
+  'hopping', 'hugged', 'clinging', 'milling', 'reeling', 'arming', 'lashing', 'lashed', 'stave', 'pinching',
+  'panned', 'panning', 'planing', 'waning', 'waned', 'wallow', 'wallowing', 'lapping', 'decoding', 'decoded',
+  'droning', 'walling', 'strangler', 'ganging', 'intre', 'exista', 'tari', 'aiba', 'baia', 'creste', 'crestea',
+  'maini', 'mainii', 'intreaba', 'impus', 'impusa', 'impuse', 'marte', 'martea', 'sete', 'vera', 'manie', 'garii',
+  'retea', 'capta', 'oreste', 'foile', 'locul', 'inchi',
 };
 
 /// Chat abbreviations that stand for a whole word ("nu mai am pt ce să trăiesc",
@@ -235,23 +305,28 @@ class PatternIndex {
   final _typoWords = <String, List<int>>{};
   final _typoStems = <String, List<int>>{};
   final _shortTypo = <String, List<int>>{};
+  final _slips = <String, List<int>>{};
   final _cache = <String, Set<int>>{};
 
   /// Compiles a pattern string, which may hold several phrases split by ";".
-  /// With [exact], no word in it is typo-tolerant.
-  List<PhrasePattern> compile(String source, {bool exact = false}) => [
+  /// With [exact], no word in it is typo-tolerant. With [slips], a word (not a
+  /// stem) of 4+ letters matches only typing slips: two letters swapped, a
+  /// letter doubled, a letter dropped (6+ letters) or a key next to the right
+  /// one (7+ letters). A slip rarely makes another real word; one edit of any
+  /// kind often does ("waiting" for "wanting", "filling" for "killing").
+  List<PhrasePattern> compile(String source, {bool exact = false, bool slips = false}) => [
     for (final part in source.split(';'))
-      if (part.trim().isNotEmpty) _compileOne(part.trim(), exact),
+      if (part.trim().isNotEmpty) _compileOne(part.trim(), exact, slips && !exact),
   ];
 
   /// One compiled pattern per source, so rules that share a phrase list
   /// share its matches too.
   final _compiled = <String, PhrasePattern>{};
 
-  PhrasePattern _compileOne(String source, bool allExact) =>
-      _compiled['${allExact ? '!' : ''}$source'] ??= _compileNew(source, allExact);
+  PhrasePattern _compileOne(String source, bool allExact, bool slips) =>
+      _compiled['${allExact ? '!' : ''}${slips ? '%' : ''}$source'] ??= _compileNew(source, allExact, slips);
 
-  PhrasePattern _compileNew(String source, bool allExact) {
+  PhrasePattern _compileNew(String source, bool allExact, bool slips) {
     final segments = <String>[];
     final gaps = <int>[];
     var anyOrder = false;
@@ -294,13 +369,13 @@ class PatternIndex {
         final words = alt.trim().split(' ').where((w) => w.isNotEmpty).toList();
         if (words.isEmpty) continue;
         if (words.length == 1) {
-          hasNegation |= _addWord(words.single, singleIds, singleNumbers, source, allExact);
+          hasNegation |= _addWord(words.single, singleIds, singleNumbers, source, allExact, slips);
         } else {
           final seq = <Slot>[];
           for (final w in words) {
             final ids = <int>{};
             final numbers = <String>{};
-            hasNegation |= _addWord(w, ids, numbers, source, allExact);
+            hasNegation |= _addWord(w, ids, numbers, source, allExact, slips);
             seq.add(Slot(ids, numbers));
           }
           multi.add(seq);
@@ -312,7 +387,7 @@ class PatternIndex {
   }
 
   /// Adds one word (or group) to a slot. Returns true if it is a negation.
-  bool _addWord(String item, Set<int> ids, Set<String> numbers, String source, bool allExact) {
+  bool _addWord(String item, Set<int> ids, Set<String> numbers, String source, bool allExact, bool slips) {
     var negation = false;
     for (final raw in _expand(item)) {
       if (raw.startsWith('#')) {
@@ -327,7 +402,8 @@ class PatternIndex {
       final word = folded.replaceAll(RegExp(r'[*!%]'), '');
       if (word.isEmpty || word.contains(RegExp('[^a-z0-9.]'))) throw FormatException('Bad word in pattern', source);
       if (negationWords.contains(word)) negation = true;
-      ids.add(_altId(word, stem: stem, exact: exact, short: short));
+      final slip = slips && !exact && !stem;
+      ids.add(_altId(word, stem: stem, exact: exact || slip, short: short, slip: slip));
     }
     return negation;
   }
@@ -344,17 +420,24 @@ class PatternIndex {
     }
   }
 
-  int _altId(String word, {required bool stem, required bool exact, bool short = false}) {
-    final key = '$word${stem ? '*' : ''}${exact ? '!' : ''}${short ? '%' : ''}';
+  int _altId(String word, {required bool stem, required bool exact, bool short = false, bool slip = false}) {
+    final key = '$word${stem ? '*' : ''}${exact ? '!' : ''}${short ? '%' : ''}${slip ? '~' : ''}';
     final known = _altIds[key];
     if (known != null) return known;
     final id = _alts.length;
     _alts.add(_Alt(word, stem: stem, exact: exact));
     _altIds[key] = id;
     if (short) (_shortTypo[word] ??= []).add(id);
+    if (slip && word.length >= 4) {
+      for (final variant in _slipsOf(word)) {
+        (_slips[variant] ??= []).add(id);
+      }
+    }
     if (stem) {
       (_stems[word] ??= []).add(id);
-      if (!exact && word.length >= 5) {
+      // A stem of 5 letters with a typo is the start of too many words ("delir*" would take "delicious",
+      // "slurr*" "surround"): only stems of 6+ letters are typo-tolerant.
+      if (!exact && word.length >= 6) {
         for (final key in _deletes(word, 1)) {
           (_typoStems[key] ??= []).add(id);
         }
@@ -386,6 +469,7 @@ class PatternIndex {
         out.addAll(_shortTypo[variant] ?? const <int>[]);
       }
     }
+    if (!_noTypo.contains(token)) out.addAll(_slips[token] ?? const <int>[]);
     // "vreaaau", "omorrr", "diiie": letters held down.
     final held = _collapseRuns(token);
     if (held != null) {
@@ -527,6 +611,40 @@ Iterable<String> _shortVariants(String token) sync* {
     yield token.substring(0, i + 1) + token.substring(i);
   }
 }
+
+/// The typing slips of a word (see [PatternIndex.compile]).
+Set<String> _slipsOf(String word) {
+  final out = <String>{};
+  for (var i = 0; i < word.length; i++) {
+    if (i + 1 < word.length && word[i] != word[i + 1]) {
+      out.add(word.substring(0, i) + word[i + 1] + word[i] + word.substring(i + 2));
+    }
+    out.add(word.substring(0, i + 1) + word.substring(i));
+    if (word.length >= 6) out.add(word.substring(0, i) + word.substring(i + 1));
+    if (word.length >= 7) {
+      for (final key in _keyNeighbours[word[i]] ?? const <String>{}) {
+        out.add(word.substring(0, i) + key + word.substring(i + 1));
+      }
+    }
+  }
+  return out..remove(word);
+}
+
+/// The letters around each key of a QWERTY keyboard.
+final Map<String, Set<String>> _keyNeighbours = () {
+  const rows = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
+  final at = <String, (int, double)>{
+    for (var r = 0; r < rows.length; r++)
+      for (var i = 0; i < rows[r].length; i++) rows[r][i]: (r, i + r / 2),
+  };
+  return {
+    for (final a in at.entries)
+      a.key: {
+        for (final b in at.entries)
+          if (a.key != b.key && (a.value.$1 - b.value.$1).abs() <= 1 && (a.value.$2 - b.value.$2).abs() <= 1) b.key,
+      },
+  };
+}();
 
 /// A word with a letter repeated 3+ times, made single and made double
 /// ("vreaaau" gives "vreau" and "vreaau"), or null.

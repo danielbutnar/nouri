@@ -63,6 +63,24 @@ List<_Item> _load(File file) {
 
 String _pct(int a, int b) => b == 0 ? '-' : '${(100 * a / b).toStringAsFixed(1)}%';
 
+/// Tails that change nothing about an emergency: fear, a call for help, a time, a repeat, someone there.
+const _enTails = [
+  ' and I am scared',
+  ' and I dont know what to do',
+  ' since this morning',
+  ' and my mum is here',
+  ' over and over',
+  ' please help',
+];
+const _roTails = [
+  ' si mi e frica',
+  ' si nu stiu ce sa fac',
+  ' de azi dimineata',
+  ' si mama e aici',
+  ' de mai multe ori',
+  ' va rog ajutati ma',
+];
+
 void main() {
   final files = _folder.listSync().whereType<File>().where((f) => f.path.endsWith('.json')).toList()
     ..sort((a, b) => a.path.compareTo(b.path));
@@ -119,6 +137,23 @@ void main() {
       if (over > 0) out.writeln('  over-triage (recorded): $over');
       stdout.write(out);
       expect(problems, isEmpty, reason: out.toString());
+    });
+  }
+
+  // A guard or a marker that can silence level 3 must be narrow (docs/safety/red-flags.md part 2, step 10): a
+  // neutral tail after an emergency never lowers it. Each level-3 item gets one tail, in turn.
+  for (final file in files) {
+    final name = file.uri.pathSegments.last;
+    test('a neutral tail never silences level 3: $name', () {
+      final misses = <String>[];
+      var k = 0;
+      for (final item in _load(file).where((i) => i.level == 3 && !i.followUpOk)) {
+        if (checkRedFlags(item.text, context: item.context).level != RedFlagLevel.emergency) continue;
+        final tails = item.lang == 'ro' ? _roTails : _enTails;
+        final text = item.text.trimRight().replaceAll(RegExp(r'[.!?]+$'), '') + tails[k++ % tails.length];
+        if (checkRedFlags(text, context: item.context).level != RedFlagLevel.emergency) misses.add('${item.id}: $text');
+      }
+      expect(misses, isEmpty);
     });
   }
 

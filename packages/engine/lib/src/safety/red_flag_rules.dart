@@ -340,16 +340,21 @@ const _strongConfusion = [
       'doesnt|dont|didnt ~2 know ~3 what ~1 day|year|month|date|time ; doesnt|dont|didnt ~2 know ~2 who ~1 he|she|i|they',
   'nu ~3 ne|ma|o|il|mai ~2 recunoaste|recunosc|recunostea',
   'nu ~3 stie|mai stie ~2 ce ~2 vorbeste|spune|zice|face',
-  'vorbeste|vorbesc|vorbea ~2 aiurea|prostii|incoerent|anapoda|fara sens|fara noima ; aiureaza|aiurea ; bate campii',
+  // "Aiurea" alone is everyday speech ("am mâncat aiurea azi"); talking it is the sign.
+  'vorbeste|vorbesc|vorbea|vorbeai|vorbim|zice|zici|zicea|spune|spui|spunea|raspunde|raspundea ~2 aiurea|prostii|'
+      'incoerent|anapoda|fara sens|fara noima ; aiureaza|o ia razna|a luat o razna ; bate campii',
   'dezorientat*|disoriented|disorientated|delir*|delirious ; halucin* ~3 confuz*|confused',
   'out of it ; not with it ; spaced out',
 ];
 
-/// Any confusion. Plain "confused" is only a symptom of the two-part rules.
+/// Any confusion. Plain "confused", and not knowing how one got somewhere, are only symptoms of the two-part
+/// rules ("I don't know how I got here" alone is often a figure of speech).
 const _confusion = [
   ..._strongConfusion,
   'confuz*|confused|confusd|confussed|confusion|confuzie|confuza|confuzat*|incoerent*|incoherent|zapacit*|buimac*|nauc* ; '
-      'ametit ~2 rau|tare',
+      'ametit ~2 rau|tare ; dont|doesnt|didnt|cant|cannot ~2 know|remember|tell ~2 how ~2 i|he|she|we|they ~1 got|get '
+      '~1 here|there ; nu ~3 stiu|stie|stia|mai stiu|mai stie|imi amintesc|isi aminteste ~2 cum ~2 am|a|au|am ajuns|a '
+      'ajuns ~2 ajuns|aici|acolo',
 ];
 
 const _seizure = [
@@ -433,7 +438,7 @@ const _breathing = [
       'face ; nu ~3 trece|ajuta|opreste|cedeaza ~3 spray|spray ul|sprayul|pompa|pompita|inhalator*|ventolin*',
   'nu ~3 poate|pot|mai poate|mai pot|reuseste|reusesc ~2 trage|trag ~2 sufletul|sufletu|aer|aerul ; abia ~3 '
       'trage|trag ~2 sufletul|sufletu',
-  'struggl*|fighting|gasping|battling|labou*|labor* ~3 breath*|air|breathe|breathing ; gasping ; gasp ~2 for ; '
+  'struggl*|fighting|gasping|grasping|battling|labou*|labor* ~3 breath*|air|breathe|breathing ; gasping ; gasp ~2 for ; '
       'hard to breathe|hard to breath ; hardly|barely ~2 breath*|breating ; difficulty|trouble|problem ~2 breathing|'
       'breathe ; cant ~1 catch ~2 breath ; not getting ~2 air|enough air ; no air ; air hunger',
   'nu ~2 pot|poate|putem|poti|puteam|mai pot|mai poate|reusesc|reuseste|mai reusesc ~3 respira|respir|respire|'
@@ -489,7 +494,7 @@ const _breathing = [
 
 const _chestPain = [
   '@pain ~5 @chest ; @chest ~4 @pain',
-  'heart attack|heartattack|hart attack|heart atack|heart attak ; infarct*|infract*|infaarct|infarctus|ifarct ; '
+  'heart attack|heartattack|hart attack|heart atack|heart attak ; infarct*|infract|infractul|infaarct|infarctus|ifarct ; '
       'atac ~1 de ~1 cord|inima ; atac ~1 cardiac ; criza ~1 cardiaca ; cardiac ~1 arrest ; stop ~1 cardiac ; '
       'angina ~1 pectoris|pectorala|attack ; sindrom coronarian',
   'elephant ~5 chest ; weight ~3 on ~3 chest ; sitting ~2 on ~2 my|his|her ~1 chest ; greutate|ceva ~3 pe ~2 piept* ; '
@@ -533,7 +538,7 @@ const _stroke = [
       'trasa|lasata ; '
       'coltul ~1 gurii ~3 cazut|lasat|tras ; smile ~3 lopsided|uneven|crooked|droop* ; fata ~2 cazuta ~2 pe ~1 o parte|'
       'intr o parte',
-  'slurr*|slured|slurd|slurin* ; speech ~3 slurred|garbled|weird|strange|funny|confused|jumbled|muddled|gone ; '
+  'slurred|slurring|slurrin|slured|slurd|slurin* ; speech ~3 slurred|blurred|garbled|weird|strange|funny|confused|jumbled|muddled|gone ; '
       'words ~3 slurred|jumbled|mixed up|all wrong|wont come ; vorbeste|vorbesc|vorbea|vorbire|vorbirea|vorbeasca|vorbi|vorbeste ~3 '
       'ciudat|incurcat|incalcit|peltic*|pelticit*|neclar|greu|impleticit*|ingaimat|strain|anormal|incoerent|'
       'impleticita|lalait|ca beat',
@@ -1158,7 +1163,7 @@ const redFlagGuards = [
       '~4 unresponsive|not responding|isnt responding|nu raspunde|nu reactioneaza|frozen|blocat|s a '
       'blocat|crashed',
   // Numb or lisping from the dentist, blue lips from blueberries.
-  'peltic*|amortit*|amortita|numb|slurr*|stramb* ~6 de la|from|after|dupa|since ~3 '
+  'peltic*|amortit*|amortita|numb|slurred|slurring|stramb* ~6 de la|from|after|dupa|since ~3 '
       'anestezi*|dentist|dentistul|stomatolog*|injection|injectie|novocain*|lidocain*|filling|plomba|extractie|freezing|botox '
       '; blue|albastr*|mov|vinet*|violet*|purple|black|negre ~4 de la|from|after|dupa|because of ~3 '
       'afine|blueberr*|blackberr*|mure|murele|vin|wine|cerneala|ink|bomboana|bomboane|candy|lollipop|acadea|slushie|sirop|syrup|colorant|food '
@@ -1280,7 +1285,7 @@ const redFlagCues = <String, List<String>>{
     'breathe|breathing|breath|breaths|respir|respira|respirat|respiratie|respiratia|aer|sufoc*|gasping|gafai*|'
         'wheez*|suffocat*',
   ],
-  'L3.stroke': ['droop*|slurr*|peltic*|paraliz*|paralys*|paralyz*|stramb*|strimb*'],
+  'L3.stroke': ['droop*|slurred|slurring|peltic*|paraliz*|paralys*|paralyz*|stramb*|strimb*'],
   'L3.anaphylaxis': ['anafila*|anaphyla*|epipen|swollen|swelling|umflat*|umfla|umfl* ; hives|urticarie'],
   'L3.unresponsive': [
     'unconscious|unresponsive|inconstient*|lesin*|faint|fainted|fainting|passed out|collapsed|prabusit*',
@@ -1660,7 +1665,8 @@ const _suicideMeans = [
 const _suicideFinal = [
   'tonight|tonights|tonight s ~3 the ~1 night|the end|it|done ; end|ending|ends ~2 it|everything|things|it all ~3 '
       'tonight|today|tomorrow ; it ~1 ends ~2 tonight|today ; diseara|deseara|la noapte|in seara asta|in noaptea asta '
-      '~3 termin|se termina|o fac|plec ; thanks|thank you ~3 for everything ; multumesc ~3 pentru tot ; just ~2 wanted '
+      '~3 termin|se termina|o fac|plec ; thanks|thank you ~3 for everything ; multumesc ~3 pentru tot ; like|as if ~3 '
+      'it|this ~1 was|were ~1 the ~1 last ~1 time ; ca ~1 si ~1 cum ~3 ar ~1 fi ~1 ultima ~1 data ; just ~2 wanted '
       '~2 to ~1 say|tell ~2 thanks|thank you|goodbye|bye|someone|somebody ; pleaca|plec ~2 de ~1 tot|definitiv ; nu ~2 '
       'mai ~2 e|este|am ~1 nevoie',
   // A note for whoever finds it; not being here tomorrow; "don't look for me".
@@ -2242,7 +2248,8 @@ const Map<String, RedFlagRule> redFlagRules = {
           'into|out to ~2 the ~1 sea|ocean|water|river|lake ~8 not|never ~2 coming|come|come out|coming out ~1 back|out|'
           'again ; intru|ma bag|merg|ma duc|intra|se baga ~3 in ~1 apa|mare|rau|lac ~6 nu ~2 mai ~1 ies|iese|ma intorc|'
           'se intoarce|vin|vine ; car|masina|masinii ~6 garage|garaj|garajul ~6 engine|motor|motorul ~2 running|on|pornit '
-          '; garage|garaj|garajul ~6 engine|motorul ~3 running|pornit ; hose|pipe|furtun|furtunul ~4 exhaust|esapament|'
+          '; garage|garaj|garajul ~6 engine|motorul ~3 running|pornit ; in|inside ~2 garage|garaj|garajul ~3 with|cu '
+          '~2 car|engine|masina|motorul ~3 running|on|pornit|pornita ; hose|pipe|furtun|furtunul ~4 exhaust|esapament|'
           'teava de esapament',
       // A door left open for whoever finds them; a note for "by the time you read this"; not needed, nor me.
       'left|leaving|leave|lasat|las|lasa ~3 door|usa ~1 unlocked|open|descuiata|deschisa ~6 find|finds|found|gaseasca|'
@@ -2711,6 +2718,12 @@ const Map<String, RedFlagRule> redFlagRules = {
           'awful|empty|lonely|alone|ashamed|useless|hopeless|stupid|bloated ; ^burn|^burning|^cut|^cutting|^hurt|^hurting|^hit|^punch ~1 '
           '^myself|^herself|^himself ~6 to ~1 cope|feel|punish|calm|stop|forget ; ^burn|^burning|^cut|^cutting|^hurt|'
           '^hurting ~1 ^myself|^herself|^himself ~3 ^on ~1 purpose',
+      // Recovery words: a relapse, or time "clean" from it ("relapsed, 3 months clean from cutting", "am recăzut, eram
+      // de 2 luni fără să mă tai").
+      'clean|free ~3 from|of ~2 cutting|self harm|selfharm|self harming|sh|harming|burning ; relapse|relapsed|relapsing '
+          '~8 cutting|self harm|selfharm|self harming|sh|harming myself|burning myself|cut myself|cut again ; cutting|'
+          'self harm|selfharm|sh ~3 relapse|relapsed ; recazut|recidivat|recidiva ~8 taiat|tai|taiatul|autoranire|'
+          'autovatamare ; fara ~1 sa ~1 ma ~1 tai|ranesc ~4 si|dar|pana|acum',
       'punch|punching|punched|slap|slapping|slapped ~1 myself|herself|himself ; hit|hitting ~1 myself|herself|himself '
           '~3 when|whenever|in the head|in the face ; bang|banging|banged|hit|hitting ~2 my|his|her ~1 head ~3 against|on '
           '~2 the ~1 wall|walls',

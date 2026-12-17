@@ -602,9 +602,8 @@ class _Run {
       final words = [for (var k = i; k <= end; k++) k];
       final opens = words.take(3).any((k) => _nowWords.contains(tokens[k].word));
       final points = words.any((k) => _referWords.contains(tokens[k].word));
-      final over = words.any(
-        (k) => _resolvedWords.contains(tokens[k].word) || suppressingNegations.contains(tokens[k].word),
-      );
+      // A hedge is no negation ("and I don't know what to do"), and "over and over" is no "it's over".
+      final over = words.any((k) => (_resolvedWords.contains(tokens[k].word) && !_overAndOver(k)) || _negates(k));
       if (i > 0 && opens && points && !over) {
         final sentence = tokens[i].sentence;
         final bringsBack = words.any(pain.contains) && !words.any(body.contains);
@@ -615,6 +614,13 @@ class _Run {
       }
       i = end + 1;
     }
+  }
+
+  /// "Over and over": a repeat, not "it's over".
+  bool _overAndOver(int k) {
+    if (tokens[k].word != 'over') return false;
+    bool at(int j, String w) => j >= 0 && j < tokens.length && tokens[j].word == w;
+    return (at(k + 1, 'and') && at(k + 2, 'over')) || (at(k - 1, 'and') && at(k - 2, 'over'));
   }
 
   /// A medicine word followed by how long it has been missed ("since
