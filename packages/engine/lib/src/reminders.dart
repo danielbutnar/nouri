@@ -899,7 +899,7 @@ class ReminderSchedule {
   /// opens), or when it was already settled as ignored meanwhile. One not
   /// yet recorded as shown (Linux shows it while Nouri runs, which records
   /// nothing until the banner does) is recorded as shown at its time and
-  /// answered, if it was due. Its slot starts afresh.
+  /// answered, if it was due. Its slot (or the cue's record) starts afresh.
   ReminderState answeredPrompt(Reminder reminder, DateTime now) {
     if (now.isBefore(reminder.at)) return answered(now);
     final after = answered(now);
@@ -926,7 +926,9 @@ class ReminderSchedule {
     }
     if (!changed) return after;
     if (reminder.slot case final slot?) slots[slot] = const SlotRecord();
-    return after.copyWith(shown: shown, slots: slots).pruned(calendarDate(now));
+    return after
+        .copyWith(shown: shown, slots: slots, cue: reminder.isCue ? const SlotRecord() : null)
+        .pruned(calendarDate(now));
   }
 
   /// [count] eating occasions are logged on [date] (the date's total) at

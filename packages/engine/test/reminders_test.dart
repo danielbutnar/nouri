@@ -578,6 +578,21 @@ void main() {
         ReminderSettings(slots: ReminderSettings.slotsFor(perDay), cue: cue);
     List<String> kinds(ReminderSchedule s, [DateTime? date]) => [for (final r in s.plannedFor(date ?? day0)) r.kind];
 
+    test('a cue answered from its notification after it was settled as ignored starts its record afresh', () {
+      final s = pastStart(settings: withCue(1));
+      final cue = s.plannedFor(day0).single;
+      final shown = ReminderSchedule(settings: s.settings, state: s.showed(cue, cue.at), context: s.context);
+      final settled = ReminderSchedule(
+        settings: s.settings,
+        state: shown.settled(cue.at.add(const Duration(hours: 3))),
+        context: s.context,
+      );
+      expect(settled.state.cue.ignoredInRow, 1);
+      final answered = settled.answeredPrompt(cue, cue.at.add(const Duration(minutes: 10)));
+      expect(answered.shown.firstWhere((p) => p.reminder == cue).outcome, PromptOutcome.answered);
+      expect(answered.cue.ignoredInRow, 0);
+    });
+
     test('no cue unless the person sets one', () {
       expect(const ReminderSettings().cue, isNull);
       expect(kinds(pastStart()), ['dinner']);
