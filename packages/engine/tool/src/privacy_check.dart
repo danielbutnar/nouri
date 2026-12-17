@@ -14,7 +14,13 @@
 /// - monitor answers or databases (`*.db`, `*.sqlite`, monitor XML) outside
 ///   our own hand-written test fixtures;
 /// - any file under `app/assets/private/` (the web build: `assets/assets/
-///   private/`) other than its README.md.
+///   private/`) other than its README.md;
+/// - in any text file but Dart source (review finding 13): the collector's
+///   log lines (`GET https://monitorulpreturilor.info/…`, its "prices from
+///   N requests" summary), its full User-Agent as a server log writes it,
+///   field names only a monitor price answer has (`Pricedate`, `Catprod`,
+///   `Retailcategid`, …), and, in Markdown, a share-alike or unknown recipe
+///   licence inside a fenced YAML block.
 library;
 
 import 'dart:convert';
@@ -32,6 +38,11 @@ final _kaggleNames = RegExp(
   r'(^|/)(RAW_recipes|RAW_interactions|PP_recipes|PP_users|interactions_(train|test|validation))\.csv$',
 );
 final _monitorXml = RegExp(r'pmonsvc\.Models\.Protos');
+final _collectorGet = RegExp(r'^\s*(\S+\s+)?GET\s+https?://(www\.)?monitorulpreturilor\.info/', multiLine: true);
+final _collectorSummary = RegExp(r'prices from \d+ requests\.');
+final _collectorUserAgent = RegExp(r'NouriPriceCollector/\d+(\.\d+)*\s*\(');
+final _priceAnswerFields = RegExp(r'\b(Pricedate|Catprod|Retailcategid|Retailcategname|Retailnetwork|Networkid)\b');
+final _fencedYaml = RegExp(r'^```\s*(yaml|yml)\s*\n(.*?)^```', multiLine: true, dotAll: true);
 const _dataExtensions = {'.json', '.yaml', '.yml', '.csv', '.tsv', '.txt', '.xml', '.ndjson'};
 const _ownMonitorFixtures = 'packages/engine/test/fixtures/monitor/';
 
@@ -71,6 +82,21 @@ List<PrivacyProblem> checkFile(String path, List<int> bytes, {required bool webB
   // source is exempt: tests build made-up packs in code.
   if (ext != '.dart' && _priceFormat.hasMatch(text)) flag('a price pack (nouri-prices): collected prices stay private');
   if (_datedPack.hasMatch(path) && text.contains('robotsAllowed')) flag('a dated price pack');
+  if (ext != '.dart') {
+    final ownFixture = path.startsWith(_ownMonitorFixtures) && !webBuild;
+    if (_collectorGet.hasMatch(text) || _collectorSummary.hasMatch(text)) {
+      flag('a price collector log (requests to the monitor stay in the private store)');
+    }
+    if (_collectorUserAgent.hasMatch(text)) flag('the collector\'s User-Agent as a log writes it (a request log)');
+    if (!ownFixture && _priceAnswerFields.hasMatch(text)) {
+      flag('field names of a monitor price answer (only our own hand-written fixtures may be in git)');
+    }
+    if (ext == '.md') {
+      for (final m in _fencedYaml.allMatches(text)) {
+        problems.addAll(_yamlLicences(path, m.group(2)!));
+      }
+    }
+  }
   if (!_dataExtensions.contains(ext)) return problems;
   if (_recipeFormat.hasMatch(text)) {
     if (_privateTrue.hasMatch(text)) flag('a private recipe pack (nouri-recipes, private: true)');

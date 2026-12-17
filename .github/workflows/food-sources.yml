@@ -1,0 +1,75 @@
+name: Food sources
+
+# Proves app/assets/data/foods.json is what the open sources give (phase 3, criterion 1): fetches the CIQUAL 2025 XML
+# (doi:10.57745/RDMHWY, Etalab 2.0) and the USDA FoodData Central CSVs (CC0), checks every file the build reads against
+# knowledge/food/downloads.md5, and runs foods_regenerate_test, which fails (never skips) here.
+#
+# It depends on two outside servers and on exact checksums of files they may change, so it runs only when the food
+# build or its inputs change, once a week, or by hand (review finding 23), never on every push. The downloads are
+# cached by the checksum list: a cached copy is still checked against it before use.
+on:
+  push:
+    paths:
+      - app/assets/data/foods.json
+      - docs/data/food-gaps.md
+      - knowledge/food/**
+      - packages/engine/tool/build_foods.dart
+      - packages/engine/tool/src/food_build.dart
+      - packages/engine/test/foods_regenerate_test.dart
+      - packages/engine/pubspec.yaml
+      - pubspec.lock
+      - tool/fetch_food_sources.sh
+      - .github/workflows/food-sources.yml
+  pull_request:
+    paths:
+      - app/assets/data/foods.json
+      - docs/data/food-gaps.md
+      - knowledge/food/**
+      - packages/engine/tool/build_foods.dart
+      - packages/engine/tool/src/food_build.dart
+      - packages/engine/test/foods_regenerate_test.dart
+      - packages/engine/pubspec.yaml
+      - pubspec.lock
+      - tool/fetch_food_sources.sh
+      - .github/workflows/food-sources.yml
+  schedule:
+    - cron: '23 4 * * 1'
+  workflow_dispatch:
+
+jobs:
+  food-sources:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.3
+          channel: stable
+          cache: true
+
+      - name: Get packages (workspace)
+        run: flutter pub get
+
+      - name: Cached food sources
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/nouri-downloads
+          key: food-sources-${{ hashFiles('knowledge/food/downloads.md5', 'tool/fetch_food_sources.sh') }}
+
+      - name: Download and check the food sources
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: bash tool/fetch_food_sources.sh "$RUNNER_TEMP/nouri-downloads"
+
+      - name: Check the cached food sources against the checksums
+        if: steps.cache.outputs.cache-hit == 'true'
+        run: (cd "$RUNNER_TEMP/nouri-downloads" && md5sum --check --strict "$GITHUB_WORKSPACE/knowledge/food/downloads.md5")
+
+      - name: foods.json and food-gaps.md equal a rebuild from the sources
+        run: dart test test/foods_regenerate_test.dart
+        working-directory: packages/engine
+        env:
+          NOURI_DOWNLOADS: ${{ runner.temp }}/nouri-downloads
+          NOURI_REQUIRE_DOWNLOADS: '1'

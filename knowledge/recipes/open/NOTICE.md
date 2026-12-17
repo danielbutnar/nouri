@@ -82,7 +82,10 @@ and at the import commit d9766cb. Three named an outside, non-open source and we
 teriyaki chicken rice (its file cites a xiachufang.com recipe as 参考资料), pork and onion stir-fry (cites icook.tw) and
 scallion-braised chicken thighs (says it follows "the video", which it does not name). The other 26 name no outside
 source (internal links to HowToCook's own tips only). The check for every HowToCook and based.cooking recipe is recorded
-in `research/recipes/provenance.yaml` and pinned by `test/recipe_provenance_test.dart`.
+in `research/recipes/provenance.yaml` and pinned by `test/recipe_provenance_test.dart`. The three removed files were added to the phase
+branch in 99b05ab and deleted in 7600f82, so they remain in that branch's history only: the phase is squash-merged into
+the integration branch (they never enter its history) and the phase branch is deleted at the end of the phase. They
+are in no build.
 
 | Recipe | Original | Credit |
 |---|---|---|

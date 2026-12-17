@@ -30,9 +30,9 @@ const retailPath = '/pmonsvc/Retail';
 const userAgentToken = 'NouriPriceCollector';
 
 /// An honest, generic User-Agent: the tool and what it does, no person, no
-/// e-mail, no account.
+/// e-mail, no account, and no count that goes stale.
 const userAgent =
-    '$userAgentToken/1.0 (weekly basket of about 100 food classes for a private, non-commercial nutrition app; '
+    '$userAgentToken/1.0 (weekly basket of food classes for a private, non-commercial nutrition app; '
     'at most one run a week)';
 
 /// The shortest pause between two requests. It can only be raised.
@@ -83,9 +83,64 @@ abstract final class CollectExit {
   static const outputRefused = 7;
   static const dailyCap = 8;
 
-  /// No monitor product matched any shopping class: no pack is written, so
-  /// an empty pack never takes the week's run.
+  /// No monitor product matched any shopping class: no pack is written (the
+  /// requests sent still take the week's run).
   static const noProducts = 9;
+
+  /// A live run outside a durable private store on its collector machine
+  /// (docs/data/private-store.md): the weekly guard's state would be lost.
+  static const noDurableStore = 10;
+}
+
+/// The file at the root of a durable private store (docs/data/private-store.md),
+/// written by `tool/private_store.sh init`.
+const storeMarkerName = 'nouri-private-store.json';
+
+/// The marker's format id.
+const storeMarkerFormat = 'nouri-private-store/1';
+
+/// Why a live run may not use [pricesDir], or null when it may.
+///
+/// The weekly guard and the daily ledger live in `prices/log/`; they only
+/// protect the monitor if they outlive the machine. So a live run needs:
+/// - the parent of [pricesDir] to be a durable store: it holds
+///   [storeMarkerName] with this format, the private git remote it is saved
+///   to and the id of its one collector machine;
+/// - this machine to be that collector: [collectorIdPath] (outside the
+///   store, never committed) holds the same id.
+/// A throwaway development container has neither (2026-12-17: a live run
+/// from one lost its guard state; review finding 3).
+String? durableStoreProblem(String pricesDir, {required String collectorIdPath}) {
+  final root = Directory(pricesDir).absolute.parent.path;
+  final marker = File('$root/$storeMarkerName');
+  const how = 'see docs/data/private-store.md';
+  if (!marker.existsSync()) {
+    return 'No durable private store: $root has no $storeMarkerName, so the weekly guard would not outlive this '
+        'machine. Live runs happen only on the collector machine of the private store ($how).';
+  }
+  try {
+    final json = jsonDecode(marker.readAsStringSync());
+    if (json is! Map || json['format'] != storeMarkerFormat) {
+      return 'The store marker ${marker.path} is not $storeMarkerFormat ($how).';
+    }
+    final remote = json['remote'];
+    if (remote is! String || remote.trim().isEmpty) {
+      return 'The store marker names no private remote the store is saved to ($how).';
+    }
+    final id = json['collectorId'];
+    if (id is! String || id.trim().isEmpty) {
+      return 'The private store names no collector machine: run tool/private_store.sh init --collector on the '
+          'machine that runs the weekly collection ($how).';
+    }
+    final idFile = File(collectorIdPath);
+    if (!idFile.existsSync() || idFile.readAsStringSync().trim() != id.trim()) {
+      return 'This machine is not the private store\'s collector machine ($collectorIdPath does not hold its id), '
+          'so no live run here ($how).';
+    }
+  } on Object catch (e) {
+    return 'The store marker ${marker.path} cannot be read ($e).';
+  }
+  return null;
 }
 
 /// Why a run ended early.
@@ -198,7 +253,10 @@ class CollectOptions {
     this.maxProductsPerClass = 4,
     this.force = false,
     this.fixtures = false,
-  });
+    String? collectorIdPath,
+    this.diagnose,
+    this.diagnoseQuery = const {},
+  }) : collectorIdPath = collectorIdPath ?? '${Directory(pricesDir).absolute.parent.parent.path}/collector-id';
 
   final String repo;
   final String pricesDir;
@@ -210,6 +268,18 @@ class CollectOptions {
   final int maxProductsPerClass;
   final bool force;
   final bool fixtures;
+
+  /// The file naming this machine's collector id (default: next to the
+  /// private store, `~/.nouri/collector-id`; never inside the store).
+  final String collectorIdPath;
+
+  /// A diagnosis: one request to this retail endpoint (one of
+  /// [neededPaths]) through every guard, its answer saved privately; no
+  /// pack. Replaces ad-hoc requests by hand (review finding 14).
+  final String? diagnose;
+
+  /// The diagnosis request's query parameters.
+  final Map<String, String> diagnoseQuery;
 
   String get todayIso => today.toIso8601String().substring(0, 10);
 }
@@ -254,10 +324,13 @@ DateTime? newestPackDate(String pricesDir) {
   return newest;
 }
 
-/// The record of the last real run that wrote a pack (anywhere, also with
-/// `--out`) or met a technical block: `log/last-run.json` in the prices
-/// folder. The weekly guard counts it like a pack, so neither `--out` nor a
-/// retry after a block makes a second run within the week.
+/// The record of the last real run that got any answer from the retail API
+/// (whatever the outcome: a pack, also one written with `--out`, no product
+/// matched, an unknown area, the daily cap, an error answer) or met a
+/// technical block: `log/last-run.json` in the prices folder. The weekly
+/// guard counts it like a pack, so neither `--out` nor a retry makes a
+/// second run within the week. Only a run that failed before any API
+/// answer (robots.txt unreadable, a TLS or network error) is not counted.
 String lastRunPath(String pricesDir) => '$pricesDir/log/last-run.json';
 
 /// The date in [lastRunPath], or null when there is none. An unreadable
@@ -371,6 +444,7 @@ class Collector {
   late RobotsRules _robots;
   int _requestsToday = 0;
   String _lastError = '';
+  bool _counted = false;
 
   String get _ledgerPath => options.fixtures
       ? '${options.pricesDir}/dry-run/log/requests-${options.todayIso}.json'
@@ -396,7 +470,7 @@ class Collector {
     if (options.force && !options.fixtures) {
       throw CollectStop(CollectExit.usage, '--force works only for a dry run against fixtures (--fixtures DIR)');
     }
-    if (options.uat == null || options.uat!.trim().isEmpty) {
+    if (options.diagnose == null && (options.uat == null || options.uat!.trim().isEmpty)) {
       throw CollectStop(CollectExit.usage, 'Name the area with --uat (a town as the monitor lists it)');
     }
     // 3. The output stays private: never inside the repository or any git
@@ -412,7 +486,17 @@ class Collector {
     } on ImportError catch (e) {
       throw CollectStop(CollectExit.outputRefused, e.message);
     }
-    // 4. Weekly guard.
+    // 4. Live runs only where the guard state persists: a durable private
+    // store, on its collector machine.
+    if (!options.fixtures) {
+      final problem = durableStoreProblem(options.pricesDir, collectorIdPath: options.collectorIdPath);
+      if (problem != null) throw CollectStop(CollectExit.noDurableStore, problem);
+    }
+    // A full day stops the run before the weekly guard is even asked.
+    _requestsToday = _readLedger();
+    _refuseFullDay();
+    if (options.diagnose != null) return _diagnose();
+    // 5. Weekly guard.
     final notes = <String>[];
     final packDate = newestPackDate(options.pricesDir);
     final runDate = lastRunDate(options.pricesDir, today: options.today);
@@ -423,7 +507,7 @@ class Collector {
         if (!(options.force && options.fixtures)) {
           throw CollectStop(
             CollectExit.weeklyGuard,
-            'The last run (a pack or a technical block) is from ${last.toIso8601String().substring(0, 10)} '
+            'The last run (a pack, or any run the API answered) is from ${last.toIso8601String().substring(0, 10)} '
             '($age days ago); '
             'the collector runs at most once every $weeklyGuardDays days',
           );
@@ -432,48 +516,17 @@ class Collector {
       }
     }
     _interval = Duration(seconds: options.intervalSeconds);
-    _requestsToday = _readLedger();
 
     final catalog = ShopCatalog.fromJson(
       jsonDecode(encodeShop(buildShop(File('${options.repo}/knowledge/shop/classes.yaml').readAsStringSync()).json))
           as Map<String, dynamic>,
     );
 
-    // 5. robots.txt first, honoured for every path.
-    final robotsResponse = await _fetch(Uri.https(monitorHost, '/robots.txt'), checkRobots: false, robotsFetch: true);
-    final robotsStatus = robotsResponse.status;
-    if (robotsStatus == 599) {
-      throw CollectStop(
-        CollectExit.blocked,
-        'robots.txt could not be read ($_lastError). Nothing collected. If the error is about the certificate '
-        'chain, pass the missing intermediate certificate with --ca-file (verification stays on).',
-      );
-    }
-    if (robotsStatus == 200) {
-      _robots = parseRobots(robotsResponse.body, userAgentToken);
-    } else if (robotsStatus >= 400 && robotsStatus < 500 && robotsStatus != 429) {
-      _robots = RobotsRules.allowAll();
-    } else {
-      _robots = RobotsRules.disallowAll();
-    }
-    final refused = [
-      for (final p in neededPaths)
-        if (!_robots.allows(p)) p,
-    ];
-    if (refused.isNotEmpty) {
-      throw CollectStop(
-        CollectExit.robots,
-        'robots.txt (HTTP $robotsStatus, group ${_robots.group}) does not allow: ${refused.join(', ')}. Nothing collected.',
-      );
-    }
-    final delay = _robots.crawlDelaySeconds;
-    if (delay != null && delay > options.intervalSeconds) {
-      _interval = Duration(seconds: delay);
-      notes.add('robots.txt asks for a crawl delay of $delay s; used.');
-    }
+    // 6. robots.txt first, honoured for every path.
+    final robotsStatus = await _readRobots(notes);
     final robotsCheckedOn = options.todayIso;
 
-    // 6. Chains, categories, the basket's products.
+    // 7. Chains, categories, the basket's products.
     final networks = parseNetworks((await _api('GetRetailNetworks', {})).body);
     final networkStore = {for (final n in networks) n.id: storeForNetwork(n.id, n.name)};
     final paths = categoryPaths(parseCategories((await _api('GetProductCategoriesNetwork', {})).body));
@@ -555,7 +608,7 @@ class Collector {
         if (c.monitor != null && !byClass.containsKey(c.id)) c.id,
     ];
 
-    // 7. The area.
+    // 8. The area.
     final uats = parseUats((await _api('GetUATByName', {'uatname': options.uat ?? ''})).body);
     final uat = pickUat(uats, options.uat ?? '');
     if (uat == null) {
@@ -568,7 +621,7 @@ class Collector {
       );
     }
 
-    // 8. Prices for the chosen products in that area.
+    // 9. Prices for the chosen products in that area.
     final productIds = chosen.keys.toList()..sort();
     final observations = <MonitorPrice>[];
     for (var i = 0; i < productIds.length; i += _productBatch) {
@@ -582,7 +635,7 @@ class Collector {
       observations.addAll(parseStorePrices(answer.body).where((o) => batch.contains(o.productId)));
     }
 
-    // 9. Medians per chain and product, dated, regular prices only.
+    // 10. Medians per chain and product, dated, regular prices only.
     final skipped = <String, int>{};
     void skip(String why) => skipped[why] = (skipped[why] ?? 0) + 1;
     final grouped = <(Store, int), List<MonitorPrice>>{};
@@ -685,6 +738,82 @@ class Collector {
     return CollectResult(outPath: out, requests: requested.length, priceCount: priceCount, notes: notes);
   }
 
+  /// Reads robots.txt and sets the rules; stops when a needed path is not
+  /// allowed. Returns the HTTP status.
+  Future<int> _readRobots(List<String> notes) async {
+    final robotsResponse = await _fetch(Uri.https(monitorHost, '/robots.txt'), checkRobots: false, robotsFetch: true);
+    final robotsStatus = robotsResponse.status;
+    if (robotsStatus == 599) {
+      throw CollectStop(
+        CollectExit.blocked,
+        'robots.txt could not be read ($_lastError). Nothing collected. If the error is about the certificate '
+        'chain, pass the missing intermediate certificate with --ca-file (verification stays on).',
+      );
+    }
+    if (robotsStatus == 200) {
+      _robots = parseRobots(robotsResponse.body, userAgentToken);
+    } else if (robotsStatus >= 400 && robotsStatus < 500 && robotsStatus != 429) {
+      _robots = RobotsRules.allowAll();
+    } else {
+      _robots = RobotsRules.disallowAll();
+    }
+    final refused = [
+      for (final p in neededPaths)
+        if (!_robots.allows(p)) p,
+    ];
+    if (refused.isNotEmpty) {
+      throw CollectStop(
+        CollectExit.robots,
+        'robots.txt (HTTP $robotsStatus, group ${_robots.group}) does not allow: ${refused.join(', ')}. Nothing collected.',
+      );
+    }
+    final delay = _robots.crawlDelaySeconds;
+    if (delay != null && delay > options.intervalSeconds) {
+      _interval = Duration(seconds: delay);
+      notes.add('robots.txt asks for a crawl delay of $delay s; used.');
+    }
+    return robotsStatus;
+  }
+
+  /// A full day's ledger stops the run before any request.
+  void _refuseFullDay() {
+    if (_requestsToday >= options.dailyCap) {
+      throw CollectStop(
+        CollectExit.dailyCap,
+        'Daily cap of ${options.dailyCap} requests already reached today; nothing sent',
+      );
+    }
+  }
+
+  /// A diagnosis: robots.txt, then one request to [CollectOptions.diagnose]
+  /// through every guard (stop switch, durable store, robots.txt, interval,
+  /// daily cap, host, technical blocks). The answer is saved in the private
+  /// log folder, whatever its status; no pack is written, and the request
+  /// does not take the week's run unless it meets a technical block.
+  Future<CollectResult> _diagnose() async {
+    final endpoint = options.diagnose!;
+    if (!neededPaths.contains('$retailPath/$endpoint')) {
+      throw CollectStop(
+        CollectExit.usage,
+        'Diagnose only an endpoint the collector uses: ${neededPaths.map((p) => p.split('/').last).join(', ')}',
+      );
+    }
+    _interval = Duration(seconds: options.intervalSeconds);
+    final notes = <String>[];
+    await _readRobots(notes);
+    final answer = await _fetch(monitorUri(endpoint, options.diagnoseQuery), countsAsRun: false);
+    final out =
+        '${options.pricesDir}${options.fixtures ? '/dry-run' : ''}/log/diagnose-${options.todayIso}-$endpoint.xml';
+    File(out)
+      ..parent.createSync(recursive: true)
+      ..writeAsStringSync(answer.body);
+    notes.add(
+      'Diagnosis: HTTP ${answer.status}, ${answer.body.length} characters from $endpoint, saved privately. '
+      'Never commit or paste it.',
+    );
+    return CollectResult(outPath: out, requests: requested.length, priceCount: 0, notes: notes);
+  }
+
   /// One request through every guard except robots.txt (tests check the
   /// host guard with it).
   Future<TransportResponse> debugFetch(Uri uri) => _fetch(uri, checkRobots: false);
@@ -702,7 +831,12 @@ class Collector {
     return response;
   }
 
-  Future<TransportResponse> _fetch(Uri uri, {bool checkRobots = true, bool robotsFetch = false}) async {
+  Future<TransportResponse> _fetch(
+    Uri uri, {
+    bool checkRobots = true,
+    bool robotsFetch = false,
+    bool countsAsRun = true,
+  }) async {
     if (uri.scheme != 'https' || uri.host != monitorHost) {
       throw CollectStop(CollectExit.usage, 'Refusing $uri: the collector only reads $monitorHost');
     }
@@ -741,6 +875,12 @@ class Collector {
         'HTTP ${response.status} for $uri: a technical block. The collector stops and does not retry; '
         'the weekly guard now counts this run. If it repeats, set the stop switch (knowledge/shop/prices_stop.yaml).',
       );
+    }
+    // Any answer from the retail API takes the week's run, whatever comes
+    // next (review finding 6): only a failure before any API answer is free.
+    if (!robotsFetch && countsAsRun && !_counted) {
+      _counted = true;
+      _recordRun('requests answered (run in progress or stopped after an answer)', uri.toString());
     }
     return response;
   }

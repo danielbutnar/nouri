@@ -85,6 +85,50 @@ void main() {
       expect(_why('data/prices.db', ''), isNotEmpty);
     });
 
+    test('collector logs, its User-Agent in a request log and price-answer fields, in any text file', () {
+      // Review finding 13: these were found only by the pack's format marker.
+      const get = 'GET https://monitorulpreturilor.info/pmonsvc/Retail/GetUATByName?uatname=X';
+      expect(_why('notes/run.log', get), isNotEmpty);
+      expect(_why('docs/run.md', 'Output:\n\n```\n$get\n```\n'), isNotEmpty);
+      expect(_why('notes/run.txt', '2026-12-17T06:37 $get'), isNotEmpty);
+      expect(
+        _why('notes/run.txt', 'Wrote /x/2026-12-17.json: 0 prices from 11 requests. Private: never commit'),
+        isNotEmpty,
+      );
+      expect(
+        _why('logs/access.log', '1.2.3.4 "GET /x" 200 "NouriPriceCollector/1.0 (weekly basket of food)"'),
+        isNotEmpty,
+      );
+      expect(
+        _why('notes/answer.json', '{"Catprod": {"Id": 5001}, "Price": "3.49", "Pricedate": "14.12.2026"}'),
+        isNotEmpty,
+      );
+      expect(_why('notes/a.html', '<Product><Pricedate>14.12.2026</Pricedate></Product>'), isNotEmpty);
+      // Our own fixtures, Dart source and prose about the collector stay allowed.
+      expect(
+        _why(
+          'packages/engine/test/fixtures/monitor/GetStoresForProductsByUat.xml',
+          '<Product><Pricedate>x</Pricedate>',
+        ),
+        isEmpty,
+      );
+      expect(_why('tool/prices/src/collector.dart', "_log('GET \$uri'); // $get"), isEmpty);
+      expect(
+        _why(
+          'docs/data/prices.md',
+          'It reads `https://monitorulpreturilor.info/pmonsvc/Retail/...` with the token NouriPriceCollector.',
+        ),
+        isEmpty,
+      );
+    });
+
+    test('a share-alike recipe licence in a fenced YAML block of a Markdown file', () {
+      const sa = '# Notes\n\n```yaml\nid: x\nsource:\n  licence: CC-BY-SA-4.0\n```\n';
+      expect(_why('docs/recipes.md', sa), isNotEmpty);
+      expect(_why('docs/recipes.md', sa.replaceAll('CC-BY-SA-4.0', 'CC0-1.0')), isEmpty);
+      expect(_why('docs/recipes.md', 'The licence is CC-BY-SA-4.0 in prose.\n'), isEmpty);
+    });
+
     test('anything but the README in the private asset folder', () {
       expect(_why('app/assets/private/README.md', '# Private data'), isEmpty);
       expect(_why('app/assets/private/prices.json', '{}'), isNotEmpty);

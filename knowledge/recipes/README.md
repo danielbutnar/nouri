@@ -19,6 +19,9 @@ Not here, on purpose: **share-alike recipes** (CC BY-SA: Wikibooks, open-recipe-
 recipes. They live in the private store, `~/.nouri/private/recipes/by-sa/` (same schema, with a `NOTICE.md` of
 credit lines and "changed" notes, stating that those files are CC BY-SA 4.0) and `~/.nouri/private/foodcom/`, and
 reach the app only as a private pack (0002 audit answer C). They are never committed and never deployed.
+**Not retained (2026-12-17):** the 134 share-alike recipes imported in phase 3 were written to the private store of a
+throwaway development container and are lost with it; no durable private store exists until Daniel sets one up
+(docs/data/private-store.md, a private repository in his account). Once it exists, a session can rebuild them there.
 
 ## Schema (phase 3 contract)
 

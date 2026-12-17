@@ -42,7 +42,21 @@ class _Transport implements MonitorTransport {
 
 void main() {
   late Directory tmp;
-  setUp(() => tmp = Directory.systemTemp.createTempSync('nouri-prices-'));
+
+  /// [dir] as a durable private store whose collector machine is this one
+  /// (what tool/private_store.sh init --collector writes).
+  void durableStore(String dir, {String? collectorId = 'machine-1', String idOnThisMachine = 'machine-1'}) {
+    Directory(dir).createSync(recursive: true);
+    File('$dir/$storeMarkerName').writeAsStringSync(
+      jsonEncode({'format': storeMarkerFormat, 'remote': 'file:///tmp/store.git', 'collectorId': collectorId}),
+    );
+    File('${tmp.path}/collector-id').writeAsStringSync('$idOnThisMachine\n');
+  }
+
+  setUp(() {
+    tmp = Directory.systemTemp.createTempSync('nouri-prices-');
+    durableStore(tmp.path);
+  });
   tearDown(() => tmp.deleteSync(recursive: true));
 
   /// A copy of the repository's knowledge with the stop switch set as given.
@@ -63,6 +77,8 @@ void main() {
     bool force = false,
     bool fixtures = false,
     DateTime? today,
+    String? diagnose,
+    Map<String, String> query = const {},
   }) => CollectOptions(
     repo: repo ?? _repo,
     pricesDir: pricesDir ?? '${tmp.path}/prices',
@@ -73,6 +89,9 @@ void main() {
     dailyCap: cap,
     force: force,
     fixtures: fixtures,
+    collectorIdPath: '${tmp.path}/collector-id',
+    diagnose: diagnose,
+    diagnoseQuery: query,
   );
 
   Future<(Collector, CollectResult)> run(CollectOptions o, {_Transport? transport}) async {
@@ -145,6 +164,8 @@ void main() {
       expect(userAgent, startsWith('NouriPriceCollector/'));
       expect(userAgent, isNot(contains('@')));
       expect(userAgent.toLowerCase(), isNot(contains('daniel')));
+      // Generic: no class count that goes stale (review finding 15).
+      expect(userAgent.substring(userAgent.indexOf('(')), isNot(contains(RegExp(r'\d'))));
       final products = transport.seen.firstWhere((u) => u.path.endsWith('GetStoresForProductsByUat'));
       expect(products.query, contains('csvnetworkids=&'));
       expect(products.query, contains('csvprodids=5001,5002'));
@@ -281,9 +302,14 @@ Crawl-delay: 3
     }
 
     test('a server error or a redirect also stops it', () async {
+      // Each status in its own store: the first answer already takes the
+      // week's run (review finding 6), so a second run there would meet the
+      // weekly guard instead.
       for (final status in [500, 302]) {
         final transport = _Transport(overrides: {'GetRetailNetworks': (status: status, body: '')});
-        expect((await stopOf(options(), transport: transport)).exitCode, CollectExit.blocked);
+        durableStore('${tmp.path}/store-$status');
+        final stop = await stopOf(options(pricesDir: '${tmp.path}/store-$status/prices'), transport: transport);
+        expect(stop.exitCode, CollectExit.blocked);
       }
     });
   });
@@ -392,10 +418,19 @@ Crawl-delay: 3
     });
   });
 
-  test('the area must match exactly one place', () async {
+  test('the area must match exactly one place, and the requests already answered take the week', () async {
     final stop = await stopOf(options(uat: 'TESTO'));
     expect(stop.exitCode, CollectExit.usage);
     expect(stop.message, contains('TESTOPOLIS NORD'));
+    // Review finding 6: on 2026-12-17 two runs stopped at the area name and
+    // did not count; now the next try with the exact name waits a week.
+    expect(lastRunDate('${tmp.path}/prices', today: _today), _today);
+    final again = _Transport();
+    expect(
+      (await stopOf(options(today: DateTime.utc(2026, 12, 17)), transport: again)).exitCode,
+      CollectExit.weeklyGuard,
+    );
+    expect(again.seen, isEmpty);
   });
 
   group('the live shape (first live run, 2026-12-17)', () {
@@ -438,7 +473,7 @@ Crawl-delay: 3
       expect((json['skipped'] as Map)['classes with no monitor product'], isA<List>());
     });
 
-    test('no product matched: the run stops, writes no pack and does not take the week', () async {
+    test('no product matched: the run stops and writes no pack, but its requests take the week', () async {
       final transport = _Transport(
         overrides: {
           'GetCatalogProductsByNameNetwork': (
@@ -454,8 +489,12 @@ Crawl-delay: 3
       final stop = await stopOf(options(), transport: transport);
       expect(stop.exitCode, CollectExit.noProducts);
       expect(Directory('${tmp.path}/prices').listSync().whereType<File>(), isEmpty);
-      expect(lastRunDate('${tmp.path}/prices', today: _today), isNull);
+      // Review finding 6: 2026-12-17 had three such runs (33 requests) in one
+      // day because this case did not count. Requests were answered, so the
+      // week's run is taken (exit 9 is not free).
+      expect(lastRunDate('${tmp.path}/prices', today: _today), _today);
       expect(transport.seen.map((u) => u.path), isNot(contains(endsWith('GetStoresForProductsByUat'))));
+      expect((await stopOf(options(today: DateTime.utc(2026, 12, 17)))).exitCode, CollectExit.weeklyGuard);
     });
   });
 
@@ -505,5 +544,126 @@ Crawl-delay: 3
       () => c.debugFetch(Uri.parse('https://www.kaufland.ro/')),
       throwsA(isA<CollectStop>().having((e) => e.message, 'message', contains('only reads'))),
     );
+  });
+  group('weekly guard counts any run the API answered (review finding 6)', () {
+    test('an error answer from the API takes the week; a failure before any API answer does not', () async {
+      final down = _Transport(overrides: {'GetProductCategoriesNetwork': (status: 500, body: '')});
+      expect((await stopOf(options(), transport: down)).exitCode, CollectExit.blocked);
+      expect(lastRunDate('${tmp.path}/prices', today: _today), _today);
+      // robots.txt unreachable before any API request: free to repeat.
+      durableStore('${tmp.path}/fresh');
+      final fresh = '${tmp.path}/fresh/prices';
+      final tls = _Transport(fail: {'robots.txt'});
+      expect((await stopOf(options(pricesDir: fresh), transport: tls)).exitCode, CollectExit.blocked);
+      expect(lastRunDate(fresh, today: _today), isNull);
+      // So is a TLS failure on the first API request (no answer came).
+      final tlsApi = _Transport(fail: {'GetRetailNetworks'});
+      expect((await stopOf(options(pricesDir: fresh), transport: tlsApi)).exitCode, CollectExit.blocked);
+      expect(lastRunDate(fresh, today: _today), isNull);
+    });
+
+    test('the daily cap after answered requests takes the week too', () async {
+      expect((await stopOf(options(cap: 4))).exitCode, CollectExit.dailyCap);
+      expect(lastRunDate('${tmp.path}/prices', today: _today), _today);
+    });
+  });
+
+  group('live runs only where the guard state persists (review finding 3)', () {
+    test('no store marker: refused before any request; a dry run needs none', () async {
+      File('${tmp.path}/$storeMarkerName').deleteSync();
+      final transport = _Transport();
+      final stop = await stopOf(options(), transport: transport);
+      expect(stop.exitCode, CollectExit.noDurableStore);
+      expect(stop.message, contains('docs/data/private-store.md'));
+      expect(transport.seen, isEmpty);
+      expect(Directory('${tmp.path}/prices/log').existsSync(), isFalse, reason: 'not even a ledger entry');
+      final (_, dry) = await run(options(fixtures: true));
+      expect(File(dry.outPath).existsSync(), isTrue);
+    });
+
+    test('a store with no collector machine, or another machine, is refused', () async {
+      durableStore(tmp.path, collectorId: null);
+      expect((await stopOf(options())).exitCode, CollectExit.noDurableStore);
+      durableStore(tmp.path, collectorId: 'machine-1', idOnThisMachine: 'a-dev-container');
+      final transport = _Transport();
+      final stop = await stopOf(options(), transport: transport);
+      expect(stop.exitCode, CollectExit.noDurableStore);
+      expect(stop.message, contains('not the private store'));
+      expect(transport.seen, isEmpty);
+      File('${tmp.path}/collector-id').deleteSync();
+      expect((await stopOf(options())).exitCode, CollectExit.noDurableStore);
+    });
+
+    test('a broken marker or one without a remote is refused (fail closed)', () async {
+      File('${tmp.path}/$storeMarkerName').writeAsStringSync('not json');
+      expect((await stopOf(options())).exitCode, CollectExit.noDurableStore);
+      File('${tmp.path}/$storeMarkerName')
+          .writeAsStringSync(jsonEncode({'format': storeMarkerFormat, 'remote': '', 'collectorId': 'machine-1'}));
+      expect((await stopOf(options())).exitCode, CollectExit.noDurableStore);
+    });
+
+    test('the default collector id lives next to the store, outside it', () {
+      final o = CollectOptions(repo: _repo, pricesDir: '/home/x/.nouri/private/prices', today: _today);
+      expect(o.collectorIdPath, '/home/x/.nouri/collector-id');
+    });
+  });
+
+  group('diagnosis through the collector (review finding 14)', () {
+    test('robots.txt, then one request; the answer saved privately; the week not taken', () async {
+      final transport = _Transport();
+      final (c, result) = await run(
+        options(diagnose: 'GetUATByName', query: {'uatname': 'TESTOPOLIS'}),
+        transport: transport,
+      );
+      expect(transport.seen.map((u) => u.path), ['/robots.txt', '/pmonsvc/Retail/GetUATByName']);
+      expect(transport.seen.last.query, 'uatname=TESTOPOLIS');
+      expect(transport.agents, {userAgent});
+      expect(c.pauses, [const Duration(seconds: 5)]);
+      expect(result.outPath, '${tmp.path}/prices/log/diagnose-2026-12-16-GetUATByName.xml');
+      expect(File(result.outPath).readAsStringSync(), contains('TESTOPOLIS'));
+      expect(result.notes.last, contains('Never commit'));
+      expect(lastRunDate('${tmp.path}/prices', today: _today), isNull);
+      expect(newestPackDate('${tmp.path}/prices'), isNull);
+      // Counted in the daily ledger.
+      final ledger = jsonDecode(File('${tmp.path}/prices/log/requests-2026-12-16.json').readAsStringSync()) as Map;
+      expect(ledger['requests'], 2);
+    });
+
+    test('every guard applies: stop switch, durable store, endpoint, robots.txt, daily cap, blocks', () async {
+      final stopped = repoWith(stopSwitch: 'stopped: true\nreason: objection\n');
+      final t1 = _Transport();
+      expect(
+        (await stopOf(
+          options(repo: stopped, diagnose: 'GetUATByName'),
+          transport: t1,
+        )).exitCode,
+        CollectExit.stopped,
+      );
+      expect(t1.seen, isEmpty);
+      expect((await stopOf(options(diagnose: 'GetSomethingElse'))).exitCode, CollectExit.usage);
+      final disallow = _Transport(
+        overrides: {'robots.txt': (status: 200, body: 'User-agent: *\nDisallow: /pmonsvc/\n')},
+      );
+      expect((await stopOf(options(diagnose: 'GetUATByName'), transport: disallow)).exitCode, CollectExit.robots);
+      expect(disallow.seen.length, 1);
+      final blocked = _Transport(overrides: {'GetUATByName': (status: 403, body: '')});
+      expect((await stopOf(options(diagnose: 'GetUATByName'), transport: blocked)).exitCode, CollectExit.blocked);
+      expect(lastRunDate('${tmp.path}/prices', today: _today), _today, reason: 'a block always takes the week');
+      File('${tmp.path}/$storeMarkerName').deleteSync();
+      final t2 = _Transport();
+      expect((await stopOf(options(diagnose: 'GetUATByName'), transport: t2)).exitCode, CollectExit.noDurableStore);
+      expect(t2.seen, isEmpty);
+    });
+
+    test('a full day refuses a diagnosis before any request', () async {
+      final transport = _Transport();
+      await stopOf(options(cap: 4), transport: transport);
+      final t = _Transport();
+      expect(
+        (await stopOf(options(cap: 4, diagnose: 'GetRetailNetworks'), transport: t)).exitCode,
+        CollectExit.dailyCap,
+      );
+      expect(t.seen, isEmpty);
+    });
   });
 }

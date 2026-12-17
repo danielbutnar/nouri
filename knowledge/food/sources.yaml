@@ -65,14 +65,15 @@ usda:
   usable: true
 
 fineli:
-  # Absent on purpose: the licence gate in 0006 stays closed until a person records the licence from fineli.fi itself.
+  # Absent on purpose: the licence gate in 0006 stays closed until the licence is recorded from fineli.fi itself.
   name: Fineli (Finnish Institute for Health and Welfare, THL)
   url: https://fineli.fi/
   licence: null
   licence_read: null
   absent_reason: >-
-    fineli.fi answered HTTP 403 to the build environment on 2026-12-16; a person must record it from fineli.fi
+    fineli.fi answered HTTP 403 to the build environment on 2026-12-16, so no licence record could be made
   to_open_the_gate: >-
-    A person opens fineli.fi, and fills in licence, licence_url, licence_read (on, where, by, quote). The licence must be
-    CC BY 4.0 or an equally open, attribution-only licence, read on the Fineli/THL site itself. Then set usable: true.
+    Any session that can reach fineli.fi or thl.fi reads the licence there and fills in licence, licence_url,
+    licence_read (on, where, by, quote). This is not Daniel's job. The licence must be CC BY 4.0 or an equally open,
+    attribution-only licence, read on the Fineli/THL site itself. Then set usable: true.
   usable: false

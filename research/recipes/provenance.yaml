@@ -89,6 +89,10 @@ kept:
   - {id: vinegar-glazed-eggs, collection: HowToCook, file: "dishes/vegetable_dish/油醋爆蛋.md", outside_source: none}
   - {id: winter-risotto, collection: based.cooking, file: "content/winter-risotto.md", outside_source: none}
   - {id: zurich-style-meat-saute, collection: based.cooking, file: "content/zurich-sytle-meat-saute.md", outside_source: none}
+# The three removed recipes were committed to the phase branch claude/phase-3-food-data in 99b05ab and deleted in
+# 7600f82, so their files stay in that branch's history (review finding 12). The phase is squash-merged into the
+# integration branch, so they never enter its history, and the phase branch is deleted when the phase ends. They are
+# not in any build.
 removed:
   - {id: teriyaki-chicken-rice, collection: HowToCook, file: "dishes/staple/照烧鸡腿饭.md", outside_source: "参考资料: a recipe by 小晓姐姐 on xiachufang.com (recipe 104126605)"}
   - {id: pork-and-onion-stir-fry, collection: HowToCook, file: "dishes/meat_dish/洋葱炒猪肉.md", outside_source: "参考资料: icook.tw (爱料理)"}

@@ -12,16 +12,18 @@
 //    stored on this device under the storage key `privateData` (record
 //    version 1: {"prices": <pack JSON or null>, "recipes": <pack JSON or
 //    null>, "pricesLoadedAt", "recipesLoadedAt"}); "Delete all my data"
-//    removes it with everything else, and "Export my data" includes it;
+//    removes it with everything else, and "Export my data" writes only a
+//    reference to it (it is in [localOnlyKeys]);
 // 2. a JSON file in `app/assets/private/` of a build made on the person's
 //    own machine (git ignores that folder except its README; the Pages build
 //    never has one; tool/check_private.dart fails CI if one gets in).
 // A loaded file wins over a bundled one of the same kind. With no pack, no
 // price is shown anywhere (0013 Q8: never invented).
 //
-// `privateData` must stay on the device: when a synced store replaces the
-// local one (0009), this key is never uploaded (collected prices stay in the
-// private store, 0006).
+// `privateData` must stay on the device: it is in [localOnlyKeys], so when a
+// synced store replaces the local one (0009) this key is never uploaded, and
+// the export file holds a reference, not the packs (collected prices stay in
+// the private store, 0006).
 import 'dart:convert';
 
 import 'package:engine/engine.dart';

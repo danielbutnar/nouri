@@ -54,31 +54,3 @@ jobs:
           name: golden-failures
           path: app/test/**/failures/
           if-no-files-found: ignore
-
-  food-sources:
-    # Proves app/assets/data/foods.json is what the open sources give (phase 3, criterion 1): fetches the CIQUAL 2025
-    # XML (doi:10.57745/RDMHWY, Etalab 2.0) and the USDA FoodData Central CSVs (CC0), checks every file the build
-    # reads against knowledge/food/downloads.md5, and runs foods_regenerate_test, which fails (never skips) here.
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: subosito/flutter-action@v2
-        with:
-          flutter-version: 3.50.3
-          channel: stable
-          cache: true
-
-      - name: Get packages (workspace)
-        run: flutter pub get
-
-      - name: Download and check the food sources
-        run: bash tool/fetch_food_sources.sh "$RUNNER_TEMP/nouri-downloads"
-
-      - name: foods.json and food-gaps.md equal a rebuild from the sources
-        run: dart test test/foods_regenerate_test.dart
-        working-directory: packages/engine
-        env:
-          NOURI_DOWNLOADS: ${{ runner.temp }}/nouri-downloads
-          NOURI_REQUIRE_DOWNLOADS: '1'
