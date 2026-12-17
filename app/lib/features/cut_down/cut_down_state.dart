@@ -295,6 +295,12 @@ class CutDownRecord {
 
   /// Celebration days, left out of the weekly comparison (H "Lapses").
   final Set<DateTime> celebrations;
+
+  /// Whether [date] has any tap: counted, taken back (an edit), or a
+  /// caffeine drink. A celebration is marked before the first one
+  /// (celebrationMarkable).
+  bool tappedOn(DateTime date) =>
+      events.any((e) => e.date == date) || taps.any((t) => t.date == date) || (edits[date] ?? 0) > 0;
   final DateTime? nameDay;
 
   /// "My doctor knows" (H rows clozapine, lithium, theophylline), for the
@@ -749,11 +755,19 @@ class CutDownController extends Notifier<CutDownRecord> with PersistedNotifier<C
     if (index >= 0) state = state.copyWith(taps: [...state.taps]..removeAt(index));
   }
 
-  /// Marks or unmarks [date] (default today) as a celebration day.
+  /// Marks or unmarks [date] (default today) as a celebration day. Marking
+  /// is in advance only (H "Lapses": a later day, or today before its first
+  /// tap; celebrationMarkable); unmarking is always allowed.
   void toggleCelebration([DateTime? date]) {
     final day = date ?? _today;
     final days = {...state.celebrations};
-    days.contains(day) ? days.remove(day) : days.add(day);
+    if (days.contains(day)) {
+      days.remove(day);
+    } else if (celebrationMarkable(date: day, today: _today, tappedOn: state.tappedOn(day))) {
+      days.add(day);
+    } else {
+      return;
+    }
     state = state.copyWith(celebrations: days);
   }
 

@@ -245,7 +245,10 @@ class _CutDownSetupScreenState extends ConsumerState<CutDownSetupScreen> {
   }
 
   /// The reflection reflects what the person said: with nothing typed, a
-  /// neutral line instead (MI spirit, 03 S7). The loss-of-control line is
+  /// neutral line instead (MI spirit, 03 S7). The per-kind line states an
+  /// experience, so it shows only when the words carry its theme (the
+  /// engine's reflectionFits; for sweets, the loss-of-control words);
+  /// otherwise their words are quoted back. The loss-of-control line is
   /// about eating, so not for caffeine; "starts with swaps" only where the
   /// form is swap-first.
   List<Widget> _reflectionPage(CutDownAccess access) {
@@ -261,8 +264,11 @@ class _CutDownSetupScreenState extends ConsumerState<CutDownSetupScreen> {
       if (text.trim().isEmpty)
         const _Line(reflectionSkippedLine)
       else
-        Text(reflection(kind), style: NouriText.quote.copyWith(color: NouriColors.textSecondary)),
-      if (wordsIn(text).contains('addiction')) _Line(quotedWord(kind)),
+        Text(
+          reflectionFits(kind, text) ? reflection(kind) : neutralReflection(text),
+          style: NouriText.quote.copyWith(color: NouriColors.textSecondary),
+        ),
+      if (quotableWordIn(text) case final word?) _Line(quotedWord(kind, word)),
       if (lostControl)
         NouriNote(
           text: swapsFirst ? '$lostControlLine ${formLine(CutDownForm.swapFirst, mgShown: false)}' : lostControlLine,
@@ -513,12 +519,13 @@ class _CutDownSetupScreenState extends ConsumerState<CutDownSetupScreen> {
   List<Widget> _caffeineGoalPage(CutDownAccess access) {
     final mgShown = _mgShown(access);
     final limit = access.limit;
-    final cupMg = usualCupMg(_baseline);
-    final cupName = _baseline.isEmpty ? null : drinkName(_baseline.first.drink);
+    final cup = limit == null
+        ? null
+        : limitUnitCup(_baseline, minor: limit.reason == CaffeineLimitReason.underEighteen);
     if (access.form == CutDownForm.fixedLimit && limit != null) {
       return [
         Text(
-          limitLine(limit, mgShown: mgShown, cupMg: cupMg, cupName: cupName),
+          limitLine(limit, mgShown: mgShown, cup: cup),
           style: NouriText.title,
         ),
         _Line(formLine(CutDownForm.fixedLimit, mgShown: mgShown)!),
@@ -535,7 +542,7 @@ class _CutDownSetupScreenState extends ConsumerState<CutDownSetupScreen> {
     final bedtime = ref.watch(cutDownProvider).bedtime;
     return [
       if (limit != null && limit.reason != CaffeineLimitReason.adult)
-        _Line(limitLine(limit, mgShown: mgShown, cupMg: cupMg, cupName: cupName)),
+        _Line(limitLine(limit, mgShown: mgShown, cup: cup)),
       _Chips(
         labels: [for (final g in goals) caffeineGoalLabel(g)],
         selected: _caffeineGoal == null ? null : caffeineGoalLabel(_caffeineGoal!),
@@ -712,7 +719,13 @@ class _CutDownSetupScreenState extends ConsumerState<CutDownSetupScreen> {
   ];
 
   List<Widget> _environmentPage(CutDownAccess access) {
-    final ideas = environmentIdeas(kind, energyDrinks: true);
+    // No food-distance idea where the gate rules distance out (H "Who gets
+    // what": swap-first and add-and-swap forms; 0003 part 4).
+    final ideas = environmentIdeas(
+      kind,
+      energyDrinks: _baseline.any((d) => d.drink == CaffeineDrink.energyDrink),
+      distance: !access.has(CutDownFlag.noDistance) && access.form != CutDownForm.addAndSwap,
+    );
     return [
       const _Line(swapNote),
       for (final idea in ideas)

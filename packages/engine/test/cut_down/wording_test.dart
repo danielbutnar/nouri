@@ -80,6 +80,29 @@ void main() {
       expect(bannedIn('Sugar addiction is real'), ['sugar addiction']);
     });
 
+    test(
+      'Romanian: the bare noun may be quoted; "ești dependent(ă)" and "addictive" are banned (H, RO same rules)',
+      () {
+        expect(bannedIn('Ați numit-o dependență. Oricum i-am spune, vreți mai puține căni.'), isEmpty);
+        expect(bannedIn('Ați numit-o adicție.'), isEmpty);
+        expect(bannedIn('Ești dependentă'), contains('esti dependenta'));
+        expect(bannedIn('Ești dependent'), containsAll(['esti dependent', 'dependent']));
+        expect(bannedIn('Zahărul e adictiv'), ['adictiv']);
+        expect(bannedIn('Zahărul creează dependență'), ['creeaza dependenta']);
+        expect(bannedIn('O mică scăpare'), ['scapare']);
+        expect(bannedIn('O abatere de la plan'), ['abatere']);
+        expect(bannedIn('Ești dependentă de dulce'), containsAll(['esti dependenta', 'dependenta de dulce']));
+      },
+    );
+
+    test("the person's own word is found as typed, for quoting", () {
+      expect(quotableWordIn('My coffee addiction is bad'), 'addiction');
+      expect(quotableWordIn('Am o dependență de zahăr'), 'dependență');
+      expect(quotableWordIn('Am o Adicție'), 'adicție');
+      expect(quotableWordIn('I am addicted'), isNull);
+      expect(quotableWordIn(''), isNull);
+    });
+
     test('taste-reset phrases', () {
       expect(bannedIn('Your sweet tooth will reset in a month'), contains('your sweet tooth will reset'));
       expect(bannedIn('Cravings vanish in 2 weeks'), contains('cravings vanish'));
@@ -234,6 +257,27 @@ void main() {
       }
       // The setup-box reader takes the phrase alone: the goal itself is the caffeine.
       expect(skipMealsWithCaffeineIn('I skip lunch on busy days'), ['skip lunch']);
+    });
+  });
+
+  group('reflection themes (H "Wording rules": reflect, don\'t confirm)', () {
+    test('a per-kind reflection fits only words that carry its theme', () {
+      expect(reflectionFits(CutDownKind.sweets, "I can't stop once I start"), isTrue);
+      expect(reflectionFits(CutDownKind.sweets, 'I eat it all'), isTrue);
+      expect(reflectionFits(CutDownKind.sweets, 'I want to be healthier'), isFalse);
+      expect(reflectionFits(CutDownKind.sweets, 'too many biscuits at work'), isFalse);
+      expect(reflectionFits(CutDownKind.caffeine, "I can't function without coffee"), isTrue);
+      expect(reflectionFits(CutDownKind.caffeine, 'Nu pot funcționa fără cafea'), isTrue);
+      expect(reflectionFits(CutDownKind.caffeine, 'too much coffee'), isFalse);
+      expect(reflectionFits(CutDownKind.caffeine, 'sleep better'), isFalse);
+      expect(reflectionFits(CutDownKind.sweetDrinks, 'a cola with every meal'), isTrue);
+      expect(reflectionFits(CutDownKind.sweetDrinks, 'Beau suc în fiecare zi'), isTrue);
+      expect(reflectionFits(CutDownKind.sweetDrinks, 'save money'), isFalse);
+      expect(reflectionFits(CutDownKind.fastFood, "It's hard to stop ordering"), isTrue);
+      expect(reflectionFits(CutDownKind.fastFood, 'Friday pizza'), isFalse);
+      for (final k in CutDownKind.values) {
+        expect(reflectionFits(k, ''), isFalse, reason: k.name);
+      }
     });
   });
 }

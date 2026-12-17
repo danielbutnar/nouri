@@ -64,12 +64,22 @@ class CutDownCard extends ConsumerWidget {
           _Header(title: kindName(goal.kind)),
           if (goal.kind == CutDownKind.caffeine) _CaffeineBody(goal: goal) else _CountBody(goal: goal),
           if (goal.swap case final swap?) _Caption(swapLine(swap)),
-          if (goal.environment case final idea?) _Caption(environmentLine(idea)),
+          // A food-distance idea chosen before the gate ruled distance out
+          // is no longer shown (H "Who gets what"; 0003 part 4).
+          if (goal.environment case final idea? when idea != sweetsDistanceIdea || _distanceAllowed(ref, goal.kind))
+            _Caption(environmentLine(idea)),
           _CelebrationChip(kind: goal.kind),
         ],
       ),
     );
   }
+}
+
+/// Whether a food-distance step fits [kind] now (the engine's `noDistance`,
+/// and never in the add-and-swap form).
+bool _distanceAllowed(WidgetRef ref, CutDownKind kind) {
+  final access = ref.watch(cutDownAccessProvider(kind));
+  return !access.has(CutDownFlag.noDistance) && access.form != CutDownForm.addAndSwap;
 }
 
 class _Header extends StatelessWidget {
@@ -358,8 +368,7 @@ class _CaffeineBody extends ConsumerWidget {
             limitLine(
               limit,
               mgShown: mgShown,
-              cupMg: usualCupMg(goal.baseline),
-              cupName: goal.baseline.isEmpty ? null : drinkName(goal.baseline.first.drink),
+              cup: limitUnitCup(goal.baseline, minor: limit.reason == CaffeineLimitReason.underEighteen),
             ),
           ),
           if (overDailyLimit(day.mg, limit.mgPerDay)) const _Caption(overLimitLine),
@@ -640,6 +649,10 @@ class _CelebrationChip extends ConsumerWidget {
     if (!access.counts || access.form == CutDownForm.fixedLimit) return const SizedBox.shrink();
     final today = ref.watch(currentDateProvider);
     final on = ref.watch(cutDownProvider.select((r) => r.celebrations.contains(today)));
+    // Marked in advance only: today before its first tap (H "Lapses"; the
+    // engine's celebrationMarkable). Once on, it can always be taken off.
+    final tapped = ref.watch(cutDownProvider.select((r) => r.tappedOn(today)));
+    if (!on && !celebrationMarkable(date: today, today: today, tappedOn: tapped)) return const SizedBox.shrink();
     return Align(
       alignment: Alignment.centerLeft,
       child: NouriCheckChip(

@@ -23,6 +23,12 @@ final _everyApproachTone = ToneDimension.combine([
     for (final change in approach.changes) change.effectFor(InsideAnswers.none).tone,
 ]);
 
+/// Engine safety lines that keep 0003's exact wording ("A headache in
+/// pregnancy should be checked", 0003 part 2 level 2; H pregnancy row):
+/// 0012 section 5 is about what reminders and coaching say, and a safety
+/// line is quoted exactly, never reworded to fit it.
+const _exempt0012 = {pregnancyHeadacheText, postpartumHeadacheText};
+
 void _check(String text) {
   expect(bannedIn(text, tone: _everyApproachTone), isEmpty, reason: text);
   final lower = text.toLowerCase();
@@ -53,16 +59,18 @@ void main() {
         kindBlurb(k),
         countNoun(k),
         reflection(k),
-        quotedWord(k),
+        quotedWord(k, 'addiction'),
+        quotedWord(k, 'dependență'),
         countBaselinePrompt(k),
         countBaselineNote(k),
         setupProgress(k, 3, 9),
         activeGoalLine(k),
         reachedLine(k, 7),
+        reachedLine(k, 0),
         reachedLine(k, null),
         countWeek(4, 7, k),
         countWeek(4, null, k),
-        ...environmentIdeas(k, energyDrinks: true),
+        ...environmentIdeas(k, energyDrinks: true, distance: true),
         for (final (cue, action) in planIdeas(k)) planSentence(cue, action),
         insightLine(const CueInsight(fromMinute: 840, toMinute: 960, cue: CueChip.atWork), k),
         estimateQuestion(k),
@@ -98,11 +106,12 @@ void main() {
         limitLine(
           const CaffeineLimit(mgPerDay: 200, reason: CaffeineLimitReason.pregnancy),
           mgShown: mgShown,
-          cupMg: 90,
-          cupName: 'Filter coffee',
+          cup: const DrinkAt(CaffeineDrink.filterCoffee, minute: 0),
         ),
+        limitLine(const CaffeineLimit(mgPerDay: 150, reason: CaffeineLimitReason.underEighteen), mgShown: mgShown),
       ],
       for (final withWeight in [true, false]) fastFoodEvidence(withWeight: withWeight),
+      neutralReflection('I want to feel better'),
       ...sweetDrinkSwaps(dietDrinks: true, sparkling: true),
       ...sweetsSwaps(conditionLimits: false),
       ...fastFoodSwaps(dietDrinks: true),
@@ -177,17 +186,78 @@ void main() {
     }
   });
 
-  test('the engine lines shown as they are pass too', () {
-    for (final text in [
+  test('the engine lines shown as they are pass too, 0012 words included', () {
+    final shown = [
       ...cutDownFixedCopy,
       stopAllText,
       pregnancyReliefText,
       lithiumShakingText,
       minorEnergyDrinkLine,
+      painRelieverLine,
+      headacheAskGpText,
+      headacheNotUsualPatternText,
+      headacheNewMedicineText,
+      pregnancyHeadacheText,
       postpartumHeadacheText,
-    ]) {
+    ];
+    for (final text in shown) {
       expect(bannedIn(text).where((w) => w != 'out of control'), isEmpty, reason: text);
+      final lower = text.toLowerCase();
+      for (final word in _wordsOf0012) {
+        if (_exempt0012.contains(text) && word == 'should') continue;
+        expect(RegExp('\\b${RegExp.escape(word)}\\b').hasMatch(lower), isFalse, reason: '"$word" in: $text');
+      }
     }
+    // The exemption covers only these two, and only "should".
+    for (final text in _exempt0012) {
+      expect(text, contains('should be checked'));
+    }
+  });
+
+  test('"addiction" and "dependență" appear only when quoting the person (H "Wording rules")', () {
+    bool hasNoun(String text) => wordsIn(text).any(quotableWords.contains);
+    for (final text in [...cutDownFixedStrings, ...cutDownFixedCopy]) {
+      expect(hasNoun(text), isFalse, reason: text);
+    }
+    for (final k in CutDownKind.values) {
+      expect(hasNoun(reflection(k)), isFalse, reason: k.name);
+      expect(quotedWord(k, 'dependență'), contains('"dependență"'));
+      expect(quotedWord(k, 'addiction'), contains('"addiction"'));
+    }
+  });
+
+  test('an end of none is worded as an action, not a zero count', () {
+    for (final k in CutDownKind.values) {
+      expect(reachedLine(k, 0), isNot(contains('0')), reason: k.name);
+      expect(reachedLine(k, 0), contains('choosing something else'));
+    }
+  });
+
+  test('the withdrawal reassurance is H\'s, verbatim, with "up to about 9 days", then the offer', () {
+    expect(
+      '$commonLine $holdOfferLine',
+      "That's common in the first couple of days. For most people it passes within a few days to a week; "
+          'sometimes it takes up to about 9 days. Want to hold this step?',
+    );
+  });
+
+  test('the caffeine limit with numbers off or under 18: never mg, never an energy drink or cola as the unit', () {
+    const minor = CaffeineLimit(mgPerDay: 150, reason: CaffeineLimitReason.underEighteen);
+    // No usual drink with an mg (instant coffee): no number at all.
+    expect(limitLine(minor, mgShown: false), limitNoNumberLine);
+    expect(limitNoNumberLine, isNot(contains('mg')));
+    expect(limitNoNumberLine, isNot(matches(RegExp(r'\d'))));
+    // Name and mg from the same drink: 150 / 50 = 3 black teas.
+    final cup = limitUnitCup([
+      DrinkAt.atSlot(CaffeineDrink.energyDrink, DaySlot.morning),
+      DrinkAt.atSlot(CaffeineDrink.blackTea, DaySlot.afternoon),
+    ], minor: true);
+    expect(limitLine(minor, mgShown: false, cup: cup), 'Your limit: about 3 black teas a day.');
+    // A cup bigger than the limit gives no "about 0".
+    expect(
+      limitLine(minor, mgShown: false, cup: DrinkAt.atSlot(CaffeineDrink.largeCafeCoffee, DaySlot.morning)),
+      limitNoNumberLine,
+    );
   });
 
   test('the headache check-in wording (research/behaviour/headache-check.md L3–L11)', () {

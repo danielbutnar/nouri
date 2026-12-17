@@ -113,7 +113,9 @@ const fastFoodWordsPrompt = 'What counts for you? Delivery, the drive-through, p
 const fastFoodWordsLabel = 'What counts';
 const fastFoodWordIdeas = ['delivery', 'drive-through', 'pizza night', 'the kebab place'];
 
-/// One reflection before any suggestion (H "Wording rules"; 03 S7).
+/// One reflection before any suggestion (H "Wording rules"; 03 S7). Each
+/// states an experience, so it shows only when the person's words carry
+/// its theme (the engine's reflectionFits); otherwise [neutralReflection].
 String reflection(CutDownKind kind) => switch (kind) {
   CutDownKind.sweetDrinks =>
     "It sounds like sweet drinks have become a habit. That's very common, and small swaps work.",
@@ -125,10 +127,23 @@ String reflection(CutDownKind kind) => switch (kind) {
   CutDownKind.fastFood => "It sounds like ordering in is hard to cut back. That's very common, and small changes work.",
 };
 
+/// A reflection that claims no experience: the person's own words, quoted
+/// (MI simple reflection, 03 S7; H "Reflect, don't confirm"). Long text is
+/// shortened to its first [_quoteLength] characters.
+String neutralReflection(String words) {
+  final text = words.trim().replaceAll(RegExp(r'\s+'), ' ');
+  final quote = text.length > _quoteLength ? '${text.substring(0, _quoteLength).trimRight()}…' : text;
+  return 'In your words: "$quote". The next questions fit the plan around that.';
+}
+
+const _quoteLength = 120;
+
 /// The person's own word quoted, never asserted, and an offer, not a
-/// command (H "Wording rules"; 0012 section 5).
-String quotedWord(CutDownKind kind) =>
-    'You called it an addiction. Whatever we call it, you want fewer ${countNoun(kind)}. '
+/// command (H "Wording rules"; 0012 section 5). [word] is the word as they
+/// typed it (the engine's quotableWordIn: "addiction", or the Romanian
+/// "dependență" or "adicție"); Nouri never uses these nouns otherwise.
+String quotedWord(CutDownKind kind, String word) =>
+    'You called it "$word". Whatever we call it, you want fewer ${countNoun(kind)}. '
     'Want to see where they happen?';
 
 /// After nothing typed in "In your words": no reflection of words the
@@ -144,10 +159,13 @@ const lostControlLine =
 
 /// The interim 0003 part 4.4 check-in (design rule 9) after words about
 /// coffee or drinks to eat less, or "appetite or weight" as the why.
+/// Design wording (C): it states no effect of caffeine on eating (no source
+/// found), only what Nouri does (regular meals first: H's binge-eating
+/// pathway, gaps S1) and that a GP can help (0003 part 4.4).
 const checkInTitle = 'A kind check-in';
 const appetiteCheckInLine =
-    'Thanks for telling Nouri. Coffee or drinks to keep hunger away can make eating harder over time. '
-    'Regular meals help, and a GP can help too. Your goal can still start.';
+    'Thanks for telling Nouri. Using coffee or drinks to keep hunger away is something a GP can talk through with '
+    'you, without judging. Nouri keeps regular meals first. Your goal can still start.';
 
 /// After words about skipping or cutting insulin (0003 part 4.4 (d)).
 const insulinCheckInLine =
@@ -349,12 +367,20 @@ const bedtimeLabel = 'Your usual bedtime';
 String cutOffLine(int bedtime) =>
     'No caffeine after ${clockText(cutOffMinute(bedtime))}, about 9 hours before your bedtime.';
 
-/// The limit that applies, in mg or as cups of the usual drink.
-String limitLine(CaffeineLimit limit, {required bool mgShown, double? cupMg, String? cupName}) {
-  if (mgShown || cupMg == null || cupName == null) return 'Your limit: about ${aboutMg(limit.mgPerDay)} mg a day.';
-  final cups = cupsWithin(limit.mgPerDay, cupMg);
-  return 'Your limit: about $cups ${cupName.toLowerCase()}${cups == 1 ? '' : 's'} a day.';
+/// The limit that applies: in mg when mg are shown, else as cups of [cup]
+/// (the engine's limitUnitCup: name and mg from the same drink, never an
+/// energy drink, cola or tablet under 18), else with no number at all (H
+/// "Progress feedback": no mg with numbers off or under 18).
+String limitLine(CaffeineLimit limit, {required bool mgShown, DrinkAt? cup}) {
+  if (mgShown) return 'Your limit: about ${aboutMg(limit.mgPerDay)} mg a day.';
+  final cupMg = cup?.mg;
+  final cups = cup == null || cupMg == null ? 0 : cupsWithin(limit.mgPerDay, cupMg);
+  if (cup == null || cups == 0) return limitNoNumberLine;
+  return 'Your limit: about $cups ${drinkName(cup.drink).toLowerCase()}${cups == 1 ? '' : 's'} a day.';
 }
+
+/// [limitLine] when no usual drink can word it.
+const limitNoNumberLine = 'Nouri keeps a daily caffeine limit for you and says if a day goes over it.';
 
 // The taper.
 
@@ -451,14 +477,22 @@ String swapCaffeineLine(double change, {required bool mgShown}) {
 
 const environmentTitle = 'One change around you';
 
-/// Environment ideas (H S5 and per goal).
-List<String> environmentIdeas(CutDownKind kind, {required bool energyDrinks}) => switch (kind) {
+/// The one food-distance idea: sweets out of sight and farther away (H S5
+/// [83]; "Sweets" step 7: distance only with a negative binge-eating screen).
+const sweetsDistanceIdea = 'Sweets in a box you cannot see into, on a high shelf';
+
+/// Environment ideas (H S5 and per goal). Without [distance] (the engine's
+/// `noDistance`, and the add-and-swap form: H "Who gets what", no food
+/// distance) the food-distance idea is left out; the pack size, a smaller
+/// glass and things in view stay (they move no food away, [82]). The
+/// energy-drink idea only when the person has energy drinks.
+List<String> environmentIdeas(CutDownKind kind, {required bool energyDrinks, required bool distance}) => switch (kind) {
   CutDownKind.sweetDrinks => [
     'No multipack of soft drinks at home, or the smallest pack',
     'Water where you can see it',
     'A smaller glass',
   ],
-  CutDownKind.sweets => ['Sweets in a box you cannot see into, on a high shelf', 'Fruit where you can see it'],
+  CutDownKind.sweets => [if (distance) sweetsDistanceIdea, 'Fruit where you can see it'],
   CutDownKind.caffeine => [
     'A smaller cup',
     'Decaf next to the regular beans',
@@ -594,8 +628,13 @@ String fastFoodStepLine(FastFoodStep step) => switch (step) {
   FastFoodStep.ownCeiling => 'Now: your own ceiling.',
 };
 
-String reachedLine(CutDownKind kind, int? weekly) =>
-    weekly == null ? "You've kept to your goal for a month." : "You've kept to ${perWeek(weekly)} for a month.";
+/// The goal reached (H S9). An end of none is worded as what the person did,
+/// not as a count of zero (H "Progress feedback": identity from action).
+String reachedLine(CutDownKind kind, int? weekly) => switch (weekly) {
+  null => "You've kept to your goal for a month.",
+  0 => "You've kept to your plan for a month, choosing something else each time.",
+  final n => "You've kept to ${perWeek(n)} for a month.",
+};
 
 const caffeineReachedLine = "You've kept to your caffeine goal for 4 weeks.";
 const maintenanceQuestion = 'What would you like now?';
@@ -791,8 +830,13 @@ const notUsualNoStepLine =
 const notUsualNoStepLineRo =
     'Această durere de cap nu seamănă cu cea obișnuită de la reducerea cofeinei, așa că merită discutată cu medicul '
     'de familie.';
+
+/// H "Withdrawal-aware messages", verbatim after its question, then its
+/// offer ([holdOfferLine]).
 const commonLine =
-    "That's common in the first couple of days, and for most people it passes within a few days to a week.";
+    "That's common in the first couple of days. For most people it passes within a few days to a week; sometimes it "
+    'takes up to about 9 days.';
+const holdOfferLine = 'Want to hold this step?';
 const fineLine = 'Good. Keep going at your pace.';
 
 /// Romanian for the check-in questions (the cutting-down screens are in
@@ -1015,6 +1059,9 @@ const cutDownFixedStrings = [
   notUsualNoStepLine,
   newMedicineLine,
   commonLine,
+  holdOfferLine,
+  limitNoNumberLine,
+  sweetsDistanceIdea,
   fineLine,
   stepHeldLine,
   keepStepLabel,

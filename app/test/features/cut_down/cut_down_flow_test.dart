@@ -66,6 +66,18 @@ Future<void> tap(WidgetTester tester, Finder finder) async {
 
 Future<void> next(WidgetTester tester) => tap(tester, find.text(nextLabel));
 
+/// Next until the environment page (at most 12 pages), picking the first
+/// caffeine goal on the goal page.
+Future<void> toEnvironment(WidgetTester tester) async {
+  for (var i = 0; i < 12 && find.text(environmentTitle).evaluate().isEmpty; i++) {
+    if (find.text(goalTitle).evaluate().isNotEmpty && find.text('Less coffee').evaluate().isNotEmpty) {
+      await tap(tester, find.text('Less coffee'));
+    }
+    await next(tester);
+  }
+  expect(find.text(environmentTitle), findsOneWidget);
+}
+
 String location(WidgetTester tester) =>
     GoRouter.of(tester.element(find.byType(Navigator).first)).routerDelegate.currentConfiguration.last.matchedLocation;
 
@@ -176,7 +188,10 @@ void main() {
       expect(location(tester), Routes.cutDownKind(CutDownKind.caffeine));
       await tester.enterText(find.byType(EditableText), 'too much coffee');
       await next(tester);
-      expect(find.text(reflection(CutDownKind.caffeine)), findsOneWidget);
+      // "Too much coffee" says nothing about it being hard to go without:
+      // the person's words are quoted back, no experience asserted.
+      expect(find.text(neutralReflection('too much coffee')), findsOneWidget);
+      expect(find.text(reflection(CutDownKind.caffeine)), findsNothing);
       await next(tester);
       // Medicines are not known: one tap, only the answer is kept. Without
       // the conditions-and-medicines consent Nouri asks for it first and
@@ -396,6 +411,71 @@ void main() {
       expect(find.text(reflection(CutDownKind.caffeine)), findsOneWidget);
       expect(find.textContaining(lostControlLine), findsNothing);
     });
+
+    for (final (words, fits) in [
+      ('I want to be healthier', false),
+      ('too many biscuits at work', false),
+      ("Once I open a packet I can't stop", true),
+    ]) {
+      testWidgets(
+        'sweets: "$words" ${fits ? 'gets the per-kind reflection' : 'is quoted back, no experience asserted'}',
+        (tester) async {
+          await open(tester, Routes.cutDownKind(CutDownKind.sweets), cutDown: allKinds);
+          await tester.enterText(find.byType(EditableText), words);
+          await next(tester);
+          expect(find.text(reflection(CutDownKind.sweets)), fits ? findsOneWidget : findsNothing);
+          expect(find.text(neutralReflection(words)), fits ? findsNothing : findsOneWidget);
+        },
+      );
+    }
+
+    for (final (words, word) in [('my coffee addiction', 'addiction'), ('o dependență de cafea', 'dependență')]) {
+      testWidgets('"$words": the person\'s own word is quoted back as typed', (tester) async {
+        await open(tester, Routes.cutDownKind(CutDownKind.caffeine), store: storeFor(profile: knownMedicines()));
+        await tester.enterText(find.byType(EditableText), words);
+        await next(tester);
+        expect(find.text(quotedWord(CutDownKind.caffeine, word)), findsOneWidget);
+      });
+    }
+
+    testWidgets('no food-distance idea where distance is ruled out: swap-first and add-and-swap sweets', (
+      tester,
+    ) async {
+      // Adult: no binge-eating screen yet, so swap-first (noDistance).
+      final adult = await open(tester, Routes.cutDownKind(CutDownKind.sweets), cutDown: allKinds);
+      expect(adult.read(cutDownAccessProvider(CutDownKind.sweets)).has(CutDownFlag.noDistance), isTrue);
+      await toEnvironment(tester);
+      expect(find.text(sweetsDistanceIdea), findsNothing);
+      expect(find.text('Fruit where you can see it'), findsOneWidget);
+      // Under 18: add-and-swap, nothing counted.
+      final minor = demoProfile().copyWith(birthDate: DateTime.utc(2009, 1, 1));
+      final young = await open(
+        tester,
+        Routes.cutDownKind(CutDownKind.sweets),
+        cutDown: allKinds,
+        store: storeFor(profile: minor),
+      );
+      expect(young.read(cutDownAccessProvider(CutDownKind.sweets)).form, CutDownForm.addAndSwap);
+      await toEnvironment(tester);
+      expect(find.text(sweetsDistanceIdea), findsNothing);
+      expect(find.text('Fruit where you can see it'), findsOneWidget);
+      // With distance allowed the idea is there (the engine decides when).
+      expect(environmentIdeas(CutDownKind.sweets, energyDrinks: false, distance: true), contains(sweetsDistanceIdea));
+    });
+
+    for (final energy in [false, true]) {
+      testWidgets('caffeine: the energy-drink idea ${energy ? 'with' : 'without'} an energy drink in the usual day', (
+        tester,
+      ) async {
+        await open(tester, Routes.cutDownKind(CutDownKind.caffeine), store: storeFor(profile: knownMedicines()));
+        await next(tester);
+        await next(tester);
+        if (energy) await tap(tester, find.text(drinkName(CaffeineDrink.energyDrink)));
+        await tap(tester, find.text(addDrinkLabel));
+        await toEnvironment(tester);
+        expect(find.text('No energy drinks in the fridge'), energy ? findsOneWidget : findsNothing);
+      });
+    }
 
     testWidgets('insulin words open the check-in with the eating questions', (tester) async {
       await open(tester, Routes.cutDownKind(CutDownKind.sweetDrinks), cutDown: allKinds);
@@ -846,6 +926,49 @@ void main() {
       expect(app.read(cutDownAccessProvider(CutDownKind.sweets)).form, CutDownForm.paused);
       expect(find.text(lostControlPauseLine, skipOffstage: false), findsOneWidget);
       expect(find.bySemanticsLabel(addOneLabel), findsNothing);
+    });
+
+    testWidgets('a celebration is marked in advance only: before the first tap of the day (H "Lapses")', (
+      tester,
+    ) async {
+      final app = await open(
+        tester,
+        Routes.today,
+        cutDown: allKinds,
+        store: storeFor(record: sweetsGoal()),
+      );
+      // No tap yet today: the chip is there and marks the day.
+      expect(find.text(celebrationLabel, skipOffstage: false), findsOneWidget);
+      await tap(tester, find.text(celebrationLabel, skipOffstage: false));
+      expect(app.read(cutDownProvider).celebrations, contains(today));
+      // Marked before the tap, it stays after it, and can still be taken off.
+      await tap(tester, find.bySemanticsLabel(addOneLabel));
+      expect(find.text(celebrationLabel, skipOffstage: false), findsOneWidget);
+      await tap(tester, find.text(celebrationLabel, skipOffstage: false));
+      expect(app.read(cutDownProvider).celebrations, isNot(contains(today)));
+      // After a tap it cannot be marked again for today: the chip goes.
+      expect(find.text(celebrationLabel, skipOffstage: false), findsNothing);
+      final controller = app.read(cutDownProvider.notifier);
+      controller.toggleCelebration();
+      expect(app.read(cutDownProvider).celebrations, isNot(contains(today)));
+      // A past day never; a later day always.
+      controller.toggleCelebration(addDays(today, -2));
+      expect(app.read(cutDownProvider).celebrations, isNot(contains(addDays(today, -2))));
+      controller.toggleCelebration(addDays(today, 3));
+      expect(app.read(cutDownProvider).celebrations, contains(addDays(today, 3)));
+    });
+
+    testWidgets('a tap taken back still counts as the first tap: no celebration after it', (tester) async {
+      final app = await open(
+        tester,
+        Routes.today,
+        cutDown: allKinds,
+        store: storeFor(record: sweetsGoal()),
+      );
+      await tap(tester, find.bySemanticsLabel(addOneLabel));
+      await tap(tester, find.bySemanticsLabel(takeOneBackLabel));
+      expect(app.read(cutDownProvider).events.where((e) => e.date == today), isEmpty);
+      expect(find.text(celebrationLabel, skipOffstage: false), findsNothing);
     });
 
     testWidgets('two lost-control reports on one day are two tags: counting pauses', (tester) async {

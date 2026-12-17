@@ -100,6 +100,18 @@ bool tellTeamBeforeCut({required int usualPerWeek, required int toWeekly}) => us
 /// judged (H "Lapses"; C).
 const specialWeekDays = 3;
 
+/// Whether [date] can be marked a celebration day now ([today]): only in
+/// advance. H "Lapses" (04 S4, planned flexibility) has the person mark a
+/// day "in advance", and the lapse sheet never offers a celebration after
+/// the fact, so a day is markable while it is still to come, or today
+/// before its first tap ([tappedOn] says whether [date] has any tap,
+/// counted, taken back or a caffeine drink). Unmarking is always allowed:
+/// it only puts a day back in the count (design; C).
+bool celebrationMarkable({required DateTime date, required DateTime today, required bool tappedOn}) {
+  final days = daysBetween(today, date);
+  return days > 0 || (days == 0 && !tappedOn);
+}
+
 /// One week's count against its goal.
 class WeekResult {
   const WeekResult({required this.start, required this.count, required this.goal, required this.celebrationDays});

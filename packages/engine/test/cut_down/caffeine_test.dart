@@ -92,6 +92,39 @@ void main() {
       expect(cupsWithin(400, 80), 5);
     });
 
+    test('the cup a limit is worded in: name and mg from one drink; never a can or a tablet under 18', () {
+      final morning = DrinkAt.atSlot(CaffeineDrink.energyDrink, DaySlot.morning);
+      final midday = DrinkAt.atSlot(CaffeineDrink.blackTea, DaySlot.midday);
+      final evening = DrinkAt.atSlot(CaffeineDrink.blackTea, DaySlot.evening);
+      // The first drink is an energy drink; the usual cup is the tea.
+      expect(limitUnitCup([morning, midday, evening], minor: false)?.drink, CaffeineDrink.blackTea);
+      expect(limitUnitCup([morning, midday, evening], minor: false)?.mg, 50);
+      // Under 18 an energy drink or cola is never the unit, even as the only one.
+      expect(limitUnitCup([morning], minor: true), isNull);
+      expect(limitUnitCup([DrinkAt.atSlot(CaffeineDrink.cola, DaySlot.midday)], minor: true), isNull);
+      expect(
+        limitUnitCup([morning, DrinkAt.atSlot(CaffeineDrink.cola, DaySlot.midday), midday], minor: true)?.drink,
+        CaffeineDrink.blackTea,
+      );
+      expect(limitUnitCup([morning], minor: false)?.drink, CaffeineDrink.energyDrink);
+      // No mg (instant coffee, a tablet without a label), half-caf and decaf never name the unit.
+      expect(limitUnitCup([DrinkAt.atSlot(CaffeineDrink.instantCoffee, DaySlot.morning)], minor: false), isNull);
+      expect(
+        limitUnitCup([const DrinkAt(CaffeineDrink.caffeineTablet, minute: 480, labelMg: 100)], minor: false),
+        isNull,
+      );
+      expect(
+        limitUnitCup([const DrinkAt(CaffeineDrink.filterCoffee, minute: 480, brew: Brew.decaf)], minor: false),
+        isNull,
+      );
+      // Ties go to the stronger drink.
+      expect(
+        limitUnitCup([DrinkAt.atSlot(CaffeineDrink.espresso, DaySlot.morning), midday], minor: false)?.drink,
+        CaffeineDrink.espresso,
+      );
+      expect(limitUnitCup(const [], minor: true), isNull);
+    });
+
     test('the "less caffeine overall" target stays at or under the limit', () {
       expect(endTargetWithin(500, 400), 400);
       expect(endTargetWithin(150, 400), 150);

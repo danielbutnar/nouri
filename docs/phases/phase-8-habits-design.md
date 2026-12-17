@@ -63,7 +63,7 @@ A separate research workflow in this phase looks at the choice of instrument (ga
     - A monthly review, so H S9's monthly question waits for one.
     - SRBAI, so the cue step-down offer waits for it (see Reminders).
     - Auto-counting from meal logs (H S1, "Cross-counting") waits for the 0006 `sweet` and caffeine tags. The engine already ships the dedupe rule.
-    - (Added 2026-12-17, final review.) The 0003 part 5 hydration watch has no app signal yet, so `hydrationWatch` is never passed. The energy-drink-with-alcohol line (`energyAlcoholLineDue`) waits for alcohol logging. `noEnergyCut`, `noMoney` and `noDistance` are set by the engine and read by no screen, because no energy, money or distance step exists yet; a screen that adds one must read them. The stimulant palpitations or poor-sleep flag is not built.
+    - (Added 2026-12-17, final review.) The 0003 part 5 hydration watch has no app signal yet, so `hydrationWatch` is never passed. The energy-drink-with-alcohol line (`energyAlcoholLineDue`) waits for alcohol logging. `noEnergyCut` and `noMoney` are set by the engine and read by no screen, because no energy or money step exists yet; a screen that adds one must read them. ~~`noDistance` is read by no screen, because no distance step exists yet~~ *(corrected 2026-12-17, phase 8 review: a food-distance idea does exist, the sweets environment idea "Sweets in a box you cannot see into, on a high shelf" (H S5 [83]). The environment page and the card now leave it out under `noDistance` and in the add-and-swap form, so in this build, where every sweets goal is swap-first, it never shows.)* The stimulant palpitations or poor-sleep flag is not built.
 
 ## Engine (`packages/engine/lib/src/cut_down/`, barrel `cut_down.dart`, exported from `engine.dart`)
 
@@ -244,7 +244,7 @@ Inputs are `Map<DateTime,int>` counts and a set of celebration days, using `addD
   - Target: one fewer a week. From a usual of 1, "better order" instead.
   - Ladder (H "Less fast food" 4): one fewer (≥ 3 weeks) → plan the replacement night → better order → own ceiling.
   - Review at week 4. If "one fewer" was not met, offer "better order".
-- **Celebration days** are removed from counts and the weekly goal is not prorated. A week with ≥ 3 of them shows "a special week" and is not judged (H "Lapses").
+- **Celebration days** are removed from counts and the weekly goal is not prorated. A week with ≥ 3 of them shows "a special week" and is not judged (H "Lapses"). *(Added 2026-12-17, phase 8 review.)* A day is marked in advance only (H "Lapses": "in advance"; the lapse sheet never offers it after the fact): `celebrationMarkable` allows a later day, or today before its first tap; unmarking is always allowed.
 - **"Days at or under your goal this month"** never resets mid-month.
 - **2-week insight:** one insight from the cue map (H "Progress feedback").
 - **Over-precision (C):** ≥ 3 edits of the same day's count on 2 days within 14 days gives a soft check-in and the SCOFF re-screen offer (H "More fixed rules").
@@ -300,7 +300,7 @@ All are matched as phrases on folded text, in EN and RO. Fixed copy is checked h
 - **Screens.**
   - `/cut-down` picker: only visible kinds; the current goal first; gated forms explained kindly, with no reason asked.
   - `/cut-down/:kind` setup:
-    - in your words → reflection
+    - in your words → reflection (H's per-kind line only when the words carry its theme, `reflectionFits`; otherwise the person's words quoted back; added 2026-12-17)
     - the medicine question if needed
     - baseline
     - goal and end goal

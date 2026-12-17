@@ -85,6 +85,15 @@ void main() {
   });
 
   group('weeks, celebrations and offers (H S2, "Lapses")', () {
+    test('a celebration day is marked in advance only: a later day, or today before its first tap', () {
+      expect(celebrationMarkable(date: _day(3), today: _day(0), tappedOn: false), isTrue);
+      expect(celebrationMarkable(date: _day(3), today: _day(0), tappedOn: true), isTrue);
+      expect(celebrationMarkable(date: _day(0), today: _day(0), tappedOn: false), isTrue);
+      expect(celebrationMarkable(date: _day(0), today: _day(0), tappedOn: true), isFalse);
+      expect(celebrationMarkable(date: _day(0), today: _day(1), tappedOn: false), isFalse);
+      expect(celebrationMarkable(date: _day(0), today: _day(1), tappedOn: true), isFalse);
+    });
+
     test('celebration days are left out and the goal is not prorated', () {
       final w = weekResult(
         start: _start,

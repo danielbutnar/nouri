@@ -308,6 +308,7 @@ class _HeadacheCheckInState extends ConsumerState<HeadacheCheckIn> {
       _ when answer == HeadacheAnswer.fine => [Text(fineLine, style: NouriText.body), done],
       _ => [
         Text(commonLine, style: NouriText.body),
+        Text(holdOfferLine, style: NouriText.bodyStrong),
         Wrap(
           spacing: NouriSpace.x8,
           runSpacing: NouriSpace.x8,

@@ -15,6 +15,7 @@
 import '../conditions/dimensions.dart' show ToneDimension;
 import '../conditions/safety/medicine_classes.dart' show insulinNames;
 import '../text.dart';
+import 'kinds.dart';
 
 /// Banned in Nouri's voice (H "Wording rules", EN, and RO with the same
 /// rules), plus goal-name phrases (H "Sweets": never "sugar detox", "quit
@@ -24,7 +25,10 @@ import '../text.dart';
 /// same meanings: "addicted" and "addictive" (asserting addiction), "streak"
 /// (H S1: no streaks) and "slip" (H: a low is never called a slip).
 /// Quoting the person's own word is allowed ("You called it a coffee
-/// addiction"), so "addiction" alone is not here.
+/// addiction"), so the bare nouns are not here: "addiction", and in
+/// Romanian "dependență" and "adicție" ("ești dependent(ă)" stays banned).
+/// Nouri's own copy uses them only to quote the person ([quotableWordIn];
+/// the app's copy test checks that).
 const cutDownBannedWords = [
   // English (H "Wording rules").
   'you are addicted',
@@ -113,6 +117,15 @@ const cutDownBannedWords = [
   'dependent',
   'dependenti',
   'dependente',
+  'dependent de dulce',
+  'dependenta de dulce',
+  // "addictive" (added 2026-12-17: the RO equivalents of H's EN rules).
+  'adictiv',
+  'adictiva',
+  'adictive',
+  'adictivi',
+  'creeaza dependenta',
+  'provoaca dependenta',
   'drogat',
   'detoxifiere',
   'detoxifica',
@@ -169,6 +182,15 @@ const cutDownBannedWords = [
   'seria de zile',
   'ai pierdut seria',
   'ai rupt seria',
+  // "slip" and "streak" (H S1; a low is never called a slip).
+  'scapare',
+  'scaparea',
+  'scapari',
+  'abatere',
+  'abaterea',
+  'abateri',
+  'serie de zile',
+  'seria ta',
   'compensezi',
   'sa compensezi',
   'sa arzi',
@@ -291,6 +313,135 @@ const lostControlPhrases = [
 
 /// The loss-of-control phrases in [text].
 List<String> lostControlIn(String text) => phrasesIn(text, lostControlPhrases);
+
+/// The nouns the person may use for their habit that Nouri only ever
+/// quotes back, never asserts (H "Wording rules": "quoting the person's
+/// word is allowed; asserting it is not"), folded: EN and RO.
+const quotableWords = ['addiction', 'dependenta', 'adictie'];
+
+/// The person's own word from [quotableWords] in [text], as they typed it
+/// (lower case), for the app to quote; null when there is none.
+String? quotableWordIn(String text) {
+  for (final raw in text.toLowerCase().split(RegExp(r'[^\p{L}]+', unicode: true))) {
+    if (quotableWords.contains(foldText(raw))) return raw;
+  }
+  return null;
+}
+
+/// The themes behind H's per-kind reflections (H "Wording rules": "Reflect,
+/// don't confirm"). A reflection states an experience, so it is shown only
+/// when the person's words carry it; otherwise the app reflects neutrally,
+/// quoting them (MI simple reflection, 03 S7). Folded, EN and RO; the lists
+/// are design (C).
+const reflectionThemePhrases = <CutDownKind, List<String>>{
+  // "It sounds like sweet things are hard to stop once you start": the
+  // loss-of-control words ([lostControlPhrases]) plus these.
+  CutDownKind.sweets: [
+    'hard to stop',
+    'once i start',
+    'once i open',
+    'one leads to another',
+    'greu sa ma opresc',
+    'odata ce incep',
+    'daca incep',
+    'cand incep',
+  ],
+  // "It sounds like sweet drinks have become a habit".
+  CutDownKind.sweetDrinks: [
+    'habit',
+    'a habit',
+    'every day',
+    'everyday',
+    'every meal',
+    'with every meal',
+    'all day',
+    'all the time',
+    'always',
+    'automatic',
+    'automatically',
+    'without thinking',
+    'obicei',
+    'obiceiul',
+    'un obicei',
+    'zilnic',
+    'in fiecare zi',
+    'la fiecare masa',
+    'toata ziua',
+    'tot timpul',
+    'mereu',
+    'intotdeauna',
+    'automat',
+    'fara sa ma gandesc',
+  ],
+  // "It sounds like coffee is hard to go without".
+  CutDownKind.caffeine: [
+    "can't go without",
+    'cant go without',
+    'cannot go without',
+    "can't do without",
+    'cant do without',
+    "can't stop",
+    'cant stop',
+    'cannot stop',
+    "can't function",
+    'cant function',
+    'cannot function',
+    "can't wake up",
+    'cant wake up',
+    'need my coffee',
+    'need coffee',
+    'need a coffee',
+    'need caffeine',
+    'rely on',
+    'depend on',
+    'dependent',
+    'hooked',
+    'addicted',
+    'addiction',
+    'hard to stop',
+    'hard to cut',
+    'hard to quit',
+    'hard to go without',
+    'without coffee',
+    'without caffeine',
+    'nu pot fara',
+    'nu pot functiona',
+    'nu ma pot trezi',
+    'am nevoie de cafea',
+    'am nevoie de cofeina',
+    'fara cafea',
+    'fara cofeina',
+    'dependenta',
+    'greu sa renunt',
+    'greu fara',
+  ],
+  // "It sounds like ordering in is hard to cut back".
+  CutDownKind.fastFood: [
+    'hard to',
+    'difficult to',
+    "can't stop",
+    'cant stop',
+    'cannot stop',
+    "can't cut",
+    'cant cut',
+    "can't resist",
+    'cant resist',
+    'keep ordering',
+    'keep going back',
+    'greu sa',
+    'greu de',
+    'dificil',
+    'nu ma pot opri',
+    'nu reusesc',
+    'nu ma pot abtine',
+  ],
+};
+
+/// Whether [text] carries the theme of [kind]'s reflection
+/// ([reflectionThemePhrases]; for sweets the loss-of-control words too).
+bool reflectionFits(CutDownKind kind, String text) =>
+    phrasesIn(text, reflectionThemePhrases[kind]!).isNotEmpty ||
+    (kind == CutDownKind.sweets && lostControlIn(text).isNotEmpty);
 
 /// Insulin, as the person may write it: the insulin names and brands
 /// (conditions/safety/medicine_classes.dart), plus the injection words ("shot" is left out: an

@@ -345,6 +345,41 @@ double? usualCupMg(List<DrinkAt> baseline) {
   return counts.entries.reduce((a, b) => b.value > a.value || (b.value == a.value && b.key > a.key) ? b : a).key;
 }
 
+/// The drink a daily limit is worded in when mg are hidden ("about 2 filter
+/// coffees a day"): the most frequent regular drink in [baseline] with a
+/// known mg (ties: the stronger one), so the name and the mg come from the
+/// same drink. Never a caffeine tablet (it has no cup), a half-caf or a
+/// decaf (their name would read as the full cup). With [minor] (under 18)
+/// never an energy drink or cola either: energy drinks are not recommended
+/// for under-18s (H "Energy drinks"; EFSA [9]) and a cola or can count is
+/// not a unit to aim for (design, C). Null when no drink fits: the limit is
+/// then worded without a number (H "Progress feedback").
+DrinkAt? limitUnitCup(List<DrinkAt> baseline, {required bool minor}) {
+  bool fits(DrinkAt d) =>
+      d.brew == Brew.regular &&
+      d.drink != CaffeineDrink.caffeineTablet &&
+      !d.drink.isChocolate &&
+      !(minor && (d.drink == CaffeineDrink.energyDrink || d.drink == CaffeineDrink.cola)) &&
+      (d.mg ?? 0) > 0;
+  final counts = <DrinkAt, int>{};
+  for (final d in baseline.where(fits)) {
+    // One key per drink as made, whatever the time of day.
+    final key = DrinkAt(
+      d.drink,
+      minute: 0,
+      size: d.size,
+      volumeMl: d.volumeMl,
+      labelMgPer100Ml: d.labelMgPer100Ml,
+      labelMg: d.labelMg,
+    );
+    counts[key] = (counts[key] ?? 0) + 1;
+  }
+  if (counts.isEmpty) return null;
+  return counts.entries
+      .reduce((a, b) => b.value > a.value || (b.value == a.value && b.key.mg! > a.key.mg!) ? b : a)
+      .key;
+}
+
 /// The step in mg for [startMg] and [cupMg] (H "Goal structure" step 4):
 /// `min(cup, 0.25 × start)`; under 200, `min(cup / 2, 0.25 × start)`; with
 /// [quarterSteps] (only above 400), `0.25 × start`.
