@@ -11,8 +11,9 @@ import 'widgets/viewfinder.dart';
 /// (mockup A, Camera). The demo "photo" is the ciorbă illustration.
 ///
 /// Behaviour evidence: propose, confirm, learn (0011 #6); a photo as a first
-/// draft the person corrects (research/behaviour/02 S4, grade B−); one of the
-/// capture ladder's low-effort rungs (02 S2, C–B). Recognition itself is not
+/// draft the person corrects (research/behaviour/02 S4: accuracy B− with
+/// customised prompts, adherence C); rung 4 of the capture ladder, free
+/// capture with one confirmation (02 S2, C). Recognition itself is not
 /// built: the photo and the guess are labelled examples.
 class CameraScreen extends ConsumerWidget {
   const CameraScreen({super.key});

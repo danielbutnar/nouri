@@ -206,7 +206,7 @@ void main() {
       expect(find.text('What made Thursday easier?'), findsOneWidget);
       final reminders = container.read(settingsProvider).reminders;
       await tapText(tester, 'Lighter');
-      expect(find.text('Lighter: one reminder fewer, never below one a day.'), findsOneWidget);
+      expect(find.text('Lighter: one reminder fewer from now on, never below one a day.'), findsOneWidget);
       await tapText(tester, 'Done');
       expect(container.read(settingsProvider).reminders, reminders - 1);
       expect(_toast('Lighter: one reminder fewer from now on. Change it in Me.'), findsOneWidget);

@@ -727,10 +727,10 @@ void main() {
     testWidgets('choosing Română says plainly what is still English', (tester) async {
       // Audit pre-pass FSD-5 / BPS-5: the language step said so only inside "Why".
       await open(tester);
-      expect(find.textContaining('Only a few parts are in Romanian so far'), findsNothing);
+      expect(find.textContaining('Only the tab bar is in Romanian so far'), findsNothing);
       await tapText(tester, 'Română');
-      expect(find.textContaining('Only a few parts are in Romanian so far'), findsOneWidget);
-      expect(find.textContaining('tu or dumneavoastră applies as it arrives'), findsOneWidget);
+      expect(find.textContaining('Only the tab bar is in Romanian so far'), findsOneWidget);
+      expect(find.textContaining('tu or dumneavoastră will apply to those screens as they arrive'), findsOneWidget);
     });
 
     testWidgets('under 16 when editing the date: the answers can be deleted from there', (tester) async {

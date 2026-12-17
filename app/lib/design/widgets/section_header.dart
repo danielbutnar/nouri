@@ -44,8 +44,8 @@ class ScreenHeader extends StatelessWidget {
     final titleText = Text(title, style: NouriText.display);
     // The heading is the eyebrow and the title only. The trailing control
     // stays outside it: a button inside the header node turned the heading
-    // into a plain group on the web, so Today, Plan and Cook had no heading
-    // (audit pre-pass A11Y-7).
+    // into a plain group on the web, so Today and Plan had no heading (audit
+    // pre-pass A11Y-7).
     Widget heading(Widget child) => Semantics(container: true, header: true, child: child);
     final eyebrowAndTitle = Column(
       crossAxisAlignment: CrossAxisAlignment.start,

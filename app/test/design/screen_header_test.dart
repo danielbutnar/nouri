@@ -1,7 +1,7 @@
 // The screen title is a heading for screen readers, and the control beside
 // it stays a separate button (audit pre-pass A11Y-7: with the control inside
-// the header node, the web exposed a plain group and Today, Plan and Cook
-// had no heading).
+// the header node, the web exposed a plain group and Today and Plan had no
+// heading).
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nouri/design/design.dart';
 import 'package:material_ui/material_ui.dart';

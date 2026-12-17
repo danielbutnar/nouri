@@ -12,8 +12,9 @@ import 'widgets/confidence.dart';
 /// tray, and how sure it is (mockup A, Nouri's guess).
 ///
 /// Behaviour evidence: propose, confirm, learn (0011 #6); a photo as a first
-/// draft the person corrects (research/behaviour/02 S4, grade B−); one of the
-/// capture ladder's low-effort rungs (02 S2, C–B). Recognition itself is not
+/// draft the person corrects (research/behaviour/02 S4: accuracy B− with
+/// customised prompts, adherence C); rung 4 of the capture ladder, free
+/// capture with one confirmation (02 S2, C). Recognition itself is not
 /// built: the photo and the guess are labelled examples.
 /// Saying how sure Nouri is, and offering alternatives, is the "here's what
 /// I understood" check before anything is saved (02 S5, C).
@@ -138,14 +139,14 @@ class GuessScreen extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const SizedBox(
+                SizedBox(
                   height: NouriSpace.x24,
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
-                        colors: [Color.fromRGBO(245, 239, 228, 0), NouriColors.paper],
+                        colors: [NouriColors.paper.withValues(alpha: 0), NouriColors.paper],
                       ),
                     ),
                   ),

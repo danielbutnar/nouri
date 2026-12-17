@@ -235,8 +235,9 @@ class _WeeklyReviewCardState extends ConsumerState<WeeklyReviewCard> {
     final toast = ref.read(toastProvider.notifier);
     switch (next) {
       // Lighter never goes below one a day: contact gets lighter, never
-      // stops (research/behaviour/README §0 point 10; 05 [30], grade A for
-      // human-delivered extended care, C for an app). The change stays
+      // stops (research/behaviour/README "big picture" point 10: extended
+      // care, 05 [30], A for human-delivered, C for an app; gradual
+      // reduction, 05 [25]). The change stays
       // until the person changes it, and the toast says so (audit
       // pre-pass BC-5: it said "a lighter week" but never came back).
       case NextWeek.lighter:
@@ -307,7 +308,7 @@ class _WeeklyReviewCardState extends ConsumerState<WeeklyReviewCard> {
             ],
           ),
           Text(switch (_next) {
-            NextWeek.lighter => 'Lighter: one reminder fewer, never below one a day.',
+            NextWeek.lighter => 'Lighter: one reminder fewer from now on, never below one a day.',
             NextWeek.stretch => 'Stretch: one small step more, in your plan.',
             _ => 'Same: nothing changes.',
           }, style: NouriText.caption.copyWith(color: NouriColors.textMuted)),

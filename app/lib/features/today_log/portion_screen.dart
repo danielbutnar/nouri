@@ -13,8 +13,9 @@ import 'widgets/bowl_choice.dart';
 /// the photo showed (mockup A, Portion).
 ///
 /// Behaviour evidence: propose, confirm, learn (0011 #6); a photo as a first
-/// draft the person corrects (research/behaviour/02 S4, grade B−); one of the
-/// capture ladder's low-effort rungs (02 S2, C–B). Recognition itself is not
+/// draft the person corrects (research/behaviour/02 S4: accuracy B− with
+/// customised prompts, adherence C); rung 4 of the capture ladder, free
+/// capture with one confirmation (02 S2, C). Recognition itself is not
 /// built: the photo and the guess are labelled examples.
 /// The bowl is remembered so the next photo of it is one tap (v2 audit P1;
 /// 02 S2: default to the lowest rung).

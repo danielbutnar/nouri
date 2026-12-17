@@ -15,7 +15,7 @@ import 'widgets/add_parts.dart';
 /// usual with one tap (mockup A, Add sheet).
 ///
 /// Behaviour evidence: the capture ladder, many low-effort ways to log
-/// (research/behaviour/02 S2, grade C–B; 0012 "Logging"); "here's what I
+/// (research/behaviour/02 S2, grade C–B; README Problem 3); "here's what I
 /// understood", editable before saving (02 S5, C; v2 audit A1); propose,
 /// confirm, learn (0011 #6). Saying, scanning and reading text are not built:
 /// in the family build these modes say so and add nothing (audit pre-pass

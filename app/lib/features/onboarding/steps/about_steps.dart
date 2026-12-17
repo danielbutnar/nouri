@@ -49,9 +49,9 @@ class LanguageStep extends ConsumerWidget {
         if (settings.language == Language.romanian)
           const NouriNote(
             text:
-                'Only a few parts are in Romanian so far, such as the tab bar, and the emergency screen after a '
-                'message written in Romanian. Setup and the rest are still in English while the Romanian text is '
-                'written and reviewed. Your choice of tu or dumneavoastră applies as it arrives.',
+                'Only the tab bar is in Romanian so far. Setup and the rest are still in English while the Romanian '
+                'text is written and reviewed. Your choice of tu or dumneavoastră will apply to those screens as '
+                'they arrive.',
           ),
         const StepLabel('How should Nouri address you?'),
         NouriSegmented(
@@ -298,6 +298,12 @@ class TooYoungScreen extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: NouriSpace.x12,
               children: [
+                NouriButton(
+                  label: 'Change the date',
+                  variant: NouriButtonVariant.secondary,
+                  expand: true,
+                  onPressed: back,
+                ),
                 if (editing)
                   NouriButton(
                     label: 'Delete my data',
@@ -305,12 +311,6 @@ class TooYoungScreen extends ConsumerWidget {
                     expand: true,
                     onPressed: () => showNouriSheet(context, const DeleteSheet()),
                   ),
-                NouriButton(
-                  label: 'Change the date',
-                  variant: NouriButtonVariant.secondary,
-                  expand: true,
-                  onPressed: back,
-                ),
               ],
             ),
           ),
