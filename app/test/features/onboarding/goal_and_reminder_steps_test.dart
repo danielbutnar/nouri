@@ -89,8 +89,8 @@ Future<ProviderContainer> openAt(
 }
 
 const bingeReason =
-    'Weight-loss goals are off for now: Nouri will ask a few more questions about eating first, and those are '
-    'not ready yet. Nouri helps with everything else.';
+    'Weight-loss goals are off until the last questions about eating are answered (you can answer them in Me, '
+    'Your answers). Nouri helps with everything else.';
 
 void main() {
   group('BC-1: no weight-loss goal without the binge-eating screen (0003 part 4.1)', () {
@@ -180,8 +180,8 @@ void main() {
       expect(find.textContaining('Lose body fat'), findsNothing);
       expect(
         find.text(
-          'Everyday health · weight-loss goal off for now: Nouri will ask a few more questions about eating first, '
-          'and those are not ready yet',
+          'Everyday health · weight-loss goal off until the last questions about eating are answered (you can answer '
+          'them in Me, Your answers)',
         ),
         findsOneWidget,
       );
