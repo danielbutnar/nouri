@@ -128,12 +128,9 @@ class ApproachesController extends Notifier<ApproachState> with PersistedNotifie
 /// What the person's active approaches add up to today, for this build.
 /// The gates come first: this only ever adds protection (0003 part 7).
 ///
-/// Consumed today by [numbersShownProvider], [reminderOfferCapProvider]
-/// and [reminderExtraQuietProvider] (profile_state.dart: the sleep window
-/// reaches reminders only as plain time windows) and by the "How Nouri
-/// adapts to you" screen. The
-/// rest (planning, reminder style, feedback, reward, lapse, tone, body
-/// signals, food range, model tags) waits for the screens that use it.
+/// What reaches the person today is listed once, in [appliedEffectConsumers];
+/// the rest waits for the screens that use it, and the "How Nouri adapts to
+/// you" screen says so (audit B4 / BPS-1).
 final adaptationProvider = Provider<Adaptation>(
   (ref) => resolveAdaptation(
     profile: ref.watch(profileProvider),
@@ -192,11 +189,44 @@ final zeroAlcoholProvider = Provider<ZeroAlcohol?>(
   (ref) => zeroAlcoholFor(ref.watch(profileProvider), ref.watch(gatesProvider)),
 );
 
+/// The approach effects this app applies today, each with the provider
+/// that carries it to a screen or to the reminders (profile_state.dart).
+/// The one list: a change shows "In use now" only when everything it sets
+/// is here, and a test fails when an effect is listed but nothing outside
+/// the conditions screens reads its provider (audit B4 / BPS-1; 0015
+/// decision 2 and criterion 3: say what is really in force; design choice,
+/// grade C).
+///
+/// Checked against the code, not the docs: the "up to 3" reminder offer
+/// (reminderOfferCapProvider) has no reader yet, so it is not here.
+const appliedEffectConsumers = <AppliedEffect, String>{
+  // Today, Plan recipes, setup goals, Me and the AI helper hide kcal and
+  // protein ranges.
+  AppliedEffect.wordsOnlyFeedback: 'numbersShownProvider',
+  // The reminder step-up stays within the low-period offer
+  // (ReminderContext.offerCap).
+  AppliedEffect.lowPeriodReminderCap: 'reminderStepUpCapProvider',
+  // No reminder inside the person's sleep window (ReminderContext.extraQuiet).
+  AppliedEffect.sleepQuietWindows: 'reminderExtraQuietProvider',
+};
+
+/// The effects in [appliedEffectConsumers].
+Set<AppliedEffect> get appliedEffects => appliedEffectConsumers.keys.toSet();
+
 /// Where one change stands for the person, for the preview and the "How
 /// Nouri adapts to you" screen (README §7.2 and §7.4).
 enum ChangeStatus {
-  /// On, and its answers fit today: Nouri uses it now.
+  /// On, and its answers fit today, and the app applies all it sets: Nouri
+  /// uses it now.
   inUse,
+
+  /// On, and its answers fit today, but the app applies only part of what
+  /// it sets ([appliedEffects]); the rest waits for its screen.
+  partlyInUse,
+
+  /// On, but nothing in the app applies it yet: Nouri will use it when the
+  /// screen that needs it is built (audit B4 / BPS-1). Never "In use now".
+  notBuilt,
 
   /// On, but used only when the answers fit (a low period, medicine times).
   onWhenFits,
@@ -221,6 +251,10 @@ enum ChangeStatus {
   /// alcohol: 0003 part 5 or area 01 rule 12; [SafetySettles.keptOn]).
   safetyOn,
 
+  /// Held on by a safety rule like [safetyOn], but nothing in the app
+  /// applies it yet (audit B4 / BPS-1).
+  safetyOnNotBuilt,
+
   /// Kept off by a 0003 rule, whatever the switch or answers say: the rule
   /// makes it impossible or untrue ([SafetySettles.keptOff]).
   safetyOff,
@@ -236,9 +270,17 @@ enum ChangeStatus {
 /// change whose goal pace or feedback form the merged result makes
 /// stricter is held back too: "no new goals" in a low period outranks an
 /// if-then goal, and words only outrank ranges. So is a change whose lapse
-/// script is not the one the merged result uses (only one is in force). [settled] ([safetySettledProvider]) comes after the
-/// eating-disorder gate and before the person's switch, as in the
-/// resolver.
+/// script is not the one the merged result uses (only one is in force).
+/// [settled] ([safetySettledProvider]) comes after the eating-disorder gate
+/// and before the person's switch, as in the resolver.
+///
+/// "In use now" also needs the app to apply what the change sets: with
+/// [applied] (default [appliedEffects]), a change that applies today but
+/// that nothing in the app applies is [ChangeStatus.notBuilt], and one
+/// applied in part is [ChangeStatus.partlyInUse] (audit B4 / BPS-1). A
+/// change that does not fit the answers or is held back says so first:
+/// neither claims "in use". Labels only: what the
+/// resolver and the safety rules do is unchanged (0003 part 7).
 ChangeStatus changeStatus(
   ApproachChange change,
   ApproachChoice choice, {
@@ -247,8 +289,11 @@ ChangeStatus changeStatus(
   int? reminderOfferUpTo,
   Dimensions? merged,
   Map<String, SafetySettles> settled = const {},
+  Set<AppliedEffect>? applied,
 }) {
   final effect = change.effectFor(choice.answers);
+  final appliedNow = applied ?? appliedEffects;
+  final wiring = wiringOf(effect, appliedNow);
   // Trigger-food distance and food widening both go under the gate (0003
   // part 4; spec "New dimension values" D10).
   if (eatingDisorderGate && (effect.foodRange.triggerFoodDistance || effect.foodRange.widening)) {
@@ -256,7 +301,9 @@ ChangeStatus changeStatus(
   }
   switch (settled[change.id]) {
     case SafetySettles.keptOn:
-      return ChangeStatus.safetyOn;
+      return wiring == EffectWiring.all || (wiring == EffectWiring.setsNothing && change.displayOnly)
+          ? ChangeStatus.safetyOn
+          : ChangeStatus.safetyOnNotBuilt;
     case SafetySettles.keptOff:
       return ChangeStatus.safetyOff;
     case null:
@@ -274,5 +321,33 @@ ChangeStatus changeStatus(
     final script = effect.lapse.script;
     if (script != LapseScript.standard && merged.lapse.script != script) return ChangeStatus.heldBack;
   }
-  return ChangeStatus.inUse;
+  // It applies now. Whether Nouri uses it depends on what the app applies
+  // ([appliedEffects]). A change whose answers set nothing yet (no sleep
+  // window given) counts by its dimensions: it can be used once answered
+  // only if the app applies a value of one of them.
+  return switch (wiring) {
+    EffectWiring.all => ChangeStatus.inUse,
+    EffectWiring.partly => ChangeStatus.partlyInUse,
+    EffectWiring.none => ChangeStatus.notBuilt,
+    EffectWiring.setsNothing when change.displayOnly => ChangeStatus.inUse,
+    EffectWiring.setsNothing =>
+      change.dimensions.any({for (final e in appliedNow) e.dimension}.contains)
+          ? ChangeStatus.onWhenFits
+          : ChangeStatus.notBuilt,
+  };
 }
+
+/// The change is on (its switch shows on): in use, in part or later.
+bool changeIsOn(ChangeStatus status) => switch (status) {
+  ChangeStatus.inUse ||
+  ChangeStatus.partlyInUse ||
+  ChangeStatus.notBuilt ||
+  ChangeStatus.onWhenFits ||
+  ChangeStatus.heldBack => true,
+  ChangeStatus.off ||
+  ChangeStatus.offByDefault ||
+  ChangeStatus.edGate ||
+  ChangeStatus.safetyOn ||
+  ChangeStatus.safetyOnNotBuilt ||
+  ChangeStatus.safetyOff => false,
+};

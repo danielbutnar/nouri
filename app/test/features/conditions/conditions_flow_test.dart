@@ -163,7 +163,12 @@ void main() {
       expect(app.read(reminderOfferCapProvider), 3);
 
       expect(anyText('ADJUSTING NOW'), findsOneWidget);
-      expect(anyText('Because you told Nouri about ADHD · In use now'), findsWidgets);
+      // Nothing in the app applies ADHD's changes yet (audit B4 / BPS-1).
+      expect(
+        anyText('Because you told Nouri about ADHD · On. Nouri will use this when the screen that needs it is built'),
+        findsWidgets,
+      );
+      expect(anyText('In use now'), findsNothing);
       expect(anyText('Because you told Nouri about ADHD · Off'), findsOneWidget);
 
       // A new page load on the same phone: the choice is still there.
@@ -276,7 +281,9 @@ void main() {
       expect(anyText('"Drink less" is not offered in pregnancy'), findsOneWidget);
       expect(find.text('Drink less', skipOffstage: false), findsNothing);
       expect(anyText('Kept off: a safety rule comes first'), findsNWidgets(2));
-      expect(anyText('In use now: a safety rule asks for it'), findsOneWidget);
+      // Held on by 0003 part 5, but no recipe, plan or chat code reads it
+      // yet (audit B4 / BPS-1).
+      expect(anyText('On: a safety rule asks for it. Nouri will use this when the screen'), findsOneWidget);
       final adaptation = app.read(adaptationProvider);
       expect(adaptation.dimensions.foodRange.alcoholAbsent, isTrue);
       expect(adaptation.dimensions.planning.foodBeforeDrinks, isFalse);
@@ -321,7 +328,11 @@ void main() {
         );
         expect(anyText(words), findsOneWidget, reason: words);
         expect(find.text('Drink less', skipOffstage: false), findsNothing, reason: words);
-        expect(anyText('In use now: a safety rule asks for it'), findsOneWidget, reason: words);
+        expect(
+          anyText('On: a safety rule asks for it. Nouri will use this when the screen'),
+          findsOneWidget,
+          reason: words,
+        );
         final adaptation = app.read(adaptationProvider);
         expect(adaptation.dimensions.foodRange.alcoholAbsent, isTrue, reason: words);
         expect(adaptation.dimensions.planning.foodBeforeDrinks, isFalse, reason: words);
@@ -369,7 +380,14 @@ void main() {
       );
       expect(find.descendant(of: row, matching: anyText('Not used with your answers above')), findsOneWidget);
       await tapOn(tester, find.bySemanticsLabel('Starts working: Later'));
-      expect(find.descendant(of: row, matching: anyText('In use now')), findsOneWidget);
+      // The answers fit now, but no meal or reminder code reads dose anchors
+      // yet (audit B4 / BPS-1).
+      expect(find.descendant(of: row, matching: anyText('Not used with your answers above')), findsNothing);
+      expect(
+        find.descendant(of: row, matching: anyText('On. Nouri will use this when the screen that needs it is built')),
+        findsOneWidget,
+      );
+      expect(find.descendant(of: row, matching: anyText('In use now')), findsNothing);
     });
 
     testWidgets('the eating-disorder gate keeps trigger-food distance off, with no switch', (tester) async {
@@ -811,7 +829,8 @@ void main() {
           eatingDisorderGate: false,
           reminderOfferUpTo: 3,
         ),
-        ChangeStatus.inUse,
+        // Nothing offers 3 reminders yet (no reader of reminderOfferCapProvider).
+        ChangeStatus.notBuilt,
       );
     });
 
@@ -843,7 +862,8 @@ void main() {
       await expectHeldBack(Routes.adapts);
       await expectHeldBack(Routes.adaptsPreview(Condition.adhd));
 
-      // Control: ADHD alone, both rows are in use.
+      // Control: ADHD alone, neither row is held back; nothing in the app
+      // applies them yet, so they say so (audit B4 / BPS-1).
       final adhdOnly = ApproachState({Condition.adhd: lowPeriod.choices[Condition.adhd]!});
       await openApp(
         tester,
@@ -856,7 +876,14 @@ void main() {
           of: find.text(adhdApproach.change(id)!.summary, skipOffstage: false),
           matching: find.byType(SettingsSwitchRow),
         );
-        expect(find.descendant(of: row, matching: anyText('In use now'), skipOffstage: false), findsOneWidget);
+        expect(
+          find.descendant(
+            of: row,
+            matching: anyText('On. Nouri will use this when the screen that needs it is built'),
+            skipOffstage: false,
+          ),
+          findsOneWidget,
+        );
       }
     });
 
@@ -876,7 +903,8 @@ void main() {
       expect(find.descendant(of: lapseRow(), matching: anyText('held back'), skipOffstage: false), findsOneWidget);
       expect(find.descendant(of: lapseRow(), matching: anyText('In use now'), skipOffstage: false), findsNothing);
 
-      // Control: ADHD alone, its lapse script is the one in force.
+      // Control: ADHD alone, its lapse script is the one in force, though
+      // no screen uses it yet (audit B4 / BPS-1).
       final adhdOnly = ApproachState({Condition.adhd: lowPeriod.choices[Condition.adhd]!});
       await openApp(
         tester,
@@ -884,7 +912,14 @@ void main() {
         store: storeFor(reporting({Condition.adhd}), approaches: adhdOnly),
         enabled: allWave1,
       );
-      expect(find.descendant(of: lapseRow(), matching: anyText('In use now'), skipOffstage: false), findsOneWidget);
+      expect(
+        find.descendant(
+          of: lapseRow(),
+          matching: anyText('On. Nouri will use this when the screen that needs it is built'),
+          skipOffstage: false,
+        ),
+        findsOneWidget,
+      );
 
       // Alcohol's "a lapse, not a relapse" under binge eating's "next
       // regular meal".
@@ -897,7 +932,7 @@ void main() {
         merged: Dimensions(lapse: LapseDimension(script: script)),
       );
       expect(under(LapseScript.nextRegularMeal), ChangeStatus.heldBack);
-      expect(under(LapseScript.lapseNotRelapse), ChangeStatus.inUse);
+      expect(under(LapseScript.lapseNotRelapse), ChangeStatus.notBuilt);
     });
 
     testWidgets('the ADHD preview shows "up to 3" held back too (verify round 2)', (tester) async {
@@ -917,7 +952,9 @@ void main() {
 
       final adhdOnly = ApproachState({Condition.adhd: lowPeriod.choices[Condition.adhd]!});
       // Control: nothing holds the offer down.
-      await expectUpToThree(adhdOnly, {Condition.adhd}, 'In use now');
+      await expectUpToThree(adhdOnly, {
+        Condition.adhd,
+      }, 'On. Nouri will use this when the screen that needs it is built');
       // A depression low period holds the offer to 1.
       await expectUpToThree(lowPeriod, lowPeriod.choices.keys.toSet(), 'held back');
       // Reported binge eating: the eating-disorder gate holds it to 1.

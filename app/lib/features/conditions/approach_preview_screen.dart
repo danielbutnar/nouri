@@ -229,7 +229,7 @@ class _PreviewChangeRow extends StatelessWidget {
         ),
       );
     }
-    final on = status == ChangeStatus.inUse || status == ChangeStatus.onWhenFits || status == ChangeStatus.heldBack;
+    final on = changeIsOn(status);
     return SettingsSwitchRow(title: summary, subtitle: words.of(language), value: on, onTap: () => onChanged(!on));
   }
 }

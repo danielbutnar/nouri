@@ -58,6 +58,17 @@ abstract final class ConditionsCopy {
 
   // Where a change stands.
   static const inUse = (en: 'In use now', ro: 'Folosit acum');
+  // On, but nothing in the app applies it yet, or only part of it (audit
+  // B4 / BPS-1; 0015 decision 2 and criterion 3: say what is really in
+  // force; design choice, grade C).
+  static const notBuilt = (
+    en: 'On. Nouri will use this when the screen that needs it is built',
+    ro: 'Pornit. Nouri o va folosi când e gata ecranul de care are nevoie',
+  );
+  static const partlyInUse = (
+    en: 'On. Part of this is in use now; the rest when the screen that needs it is built',
+    ro: 'Pornit. O parte e folosită acum; restul, când e gata ecranul de care are nevoie',
+  );
   static const onWhenFits = (
     en: 'On. Used when your answers fit',
     ro: 'Pornit. Folosit când se potrivește cu răspunsurile tale',
@@ -84,6 +95,10 @@ abstract final class ConditionsCopy {
   static const safetyOn = (
     en: 'In use now: a safety rule asks for it',
     ro: 'Folosit acum: o regulă de siguranță o cere',
+  );
+  static const safetyOnNotBuilt = (
+    en: 'On: a safety rule asks for it. Nouri will use this when the screen that needs it is built',
+    ro: 'Pornit: o regulă de siguranță o cere. Nouri o va folosi când e gata ecranul de care are nevoie',
   );
   static const safetyOff = (
     en: 'Kept off: a safety rule comes first',

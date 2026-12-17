@@ -253,7 +253,7 @@ class _ChangeRow extends ConsumerWidget {
         ),
       );
     }
-    final on = status == ChangeStatus.inUse || status == ChangeStatus.onWhenFits || status == ChangeStatus.heldBack;
+    final on = changeIsOn(status);
     return SettingsSwitchRow(
       title: summary,
       subtitle: subtitle,
@@ -274,12 +274,15 @@ class _ChangeRow extends ConsumerWidget {
 Words statusWords(ChangeStatus status, {required bool fixed, bool preview = false}) {
   final words = switch (status) {
     ChangeStatus.inUse => ConditionsCopy.inUse,
+    ChangeStatus.partlyInUse => ConditionsCopy.partlyInUse,
+    ChangeStatus.notBuilt => ConditionsCopy.notBuilt,
     ChangeStatus.onWhenFits => preview ? ConditionsCopy.notWithAnswers : ConditionsCopy.onWhenFits,
     ChangeStatus.heldBack => ConditionsCopy.heldBack,
     ChangeStatus.off => ConditionsCopy.off,
     ChangeStatus.offByDefault => ConditionsCopy.offByDefault,
     ChangeStatus.edGate => ConditionsCopy.edGate,
     ChangeStatus.safetyOn => ConditionsCopy.safetyOn,
+    ChangeStatus.safetyOnNotBuilt => ConditionsCopy.safetyOnNotBuilt,
     ChangeStatus.safetyOff => ConditionsCopy.safetyOff,
   };
   if (!fixed || ruledBySafety(status)) return words;
@@ -289,7 +292,10 @@ Words statusWords(ChangeStatus status, {required bool fixed, bool preview = fals
 /// The eating-disorder gate or another 0003 rule decides this change: no
 /// switch, and its own words.
 bool ruledBySafety(ChangeStatus status) =>
-    status == ChangeStatus.edGate || status == ChangeStatus.safetyOn || status == ChangeStatus.safetyOff;
+    status == ChangeStatus.edGate ||
+    status == ChangeStatus.safetyOn ||
+    status == ChangeStatus.safetyOnNotBuilt ||
+    status == ChangeStatus.safetyOff;
 
 /// A condition the person reported but has not chosen an approach for.
 class _AvailableCard extends ConsumerWidget {
