@@ -98,6 +98,63 @@ void main() {
     expect(tree.stderr, contains('must not be a git working tree'));
   });
 
+  test('the public repository under any letter case, and with a trailing slash, is refused before gh is asked', () {
+    for (final url in [
+      'https://github.com/DanielButnar/Nouri.git',
+      'https://github.com/danielbutnar/NOURI',
+      'https://github.com/danielbutnar/nouri.git/',
+      'git@github.com:danielbutnar/nouri.git',
+    ]) {
+      final r = store('a', ['init', url]);
+      expect(r.exitCode, isNot(0), reason: url);
+      expect(r.stderr, contains('public Nouri repository'), reason: url);
+    }
+  });
+
+  test('a local remote must be a bare repository without remotes (never a clone of Nouri)', () {
+    // A working copy (for example a local clone of the public repository):
+    // a push would land in a branch there, and its next push could publish it.
+    final clone = '${tmp.path}/clone';
+    Process.runSync('git', ['init', '-q', clone]);
+    final working = store('a', ['init', clone]);
+    expect(working.exitCode, isNot(0));
+    expect(working.stderr, contains('must be a bare repository'));
+    final mirror = '${tmp.path}/mirror.git';
+    Process.runSync('git', ['init', '-q', '--bare', mirror]);
+    Process.runSync('git', [
+      '--git-dir=$mirror',
+      'remote',
+      'add',
+      'origin',
+      'https://github.com/danielbutnar/nouri.git',
+    ]);
+    final onward = store('b', ['init', 'file://$mirror']);
+    expect(onward.exitCode, isNot(0));
+    expect(onward.stderr, contains('no remotes of its own'));
+    expect(Directory('${tmp.path}/b/private/prices').existsSync(), isFalse, reason: 'refused before anything');
+  });
+
+  test('a second machine cannot take the collector role silently', () {
+    expect(store('daniel', ['init', remote, '--collector']).exitCode, 0);
+    final danielId = File('${tmp.path}/daniel/collector-id').readAsStringSync();
+    final session = store('session', ['init', remote, '--collector']);
+    expect(session.exitCode, isNot(0));
+    expect(session.stderr, contains('already has another collector machine'));
+    expect(File('${tmp.path}/session/collector-id').existsSync(), isFalse);
+    expect(store('daniel', ['pull']).exitCode, 0);
+    expect(store('daniel', ['status']).stdout, contains('collector: this machine'));
+    // The collector itself may run init again.
+    expect(store('daniel', ['init', remote, '--collector']).exitCode, 0);
+    expect(File('${tmp.path}/daniel/collector-id').readAsStringSync(), danielId);
+    // Only an explicit take-over moves the role (the old machine is gone).
+    final moved = store('newmac', ['init', remote, '--collector', '--take-over']);
+    expect(moved.exitCode, 0, reason: '${moved.stdout}${moved.stderr}');
+    expect(moved.stdout, contains('collector: this machine'));
+    expect(store('daniel', ['pull']).exitCode, 0);
+    expect(store('daniel', ['status']).stdout, contains('collector: not this machine'));
+    expect(store('x', ['init', remote, '--take-over']).exitCode, isNot(0), reason: '--take-over needs --collector');
+  });
+
   test('weekly on a machine that is not the collector: the collector refuses before any request', () {
     expect(store('a', ['init', remote]).exitCode, 0);
     final r = store('a', ['weekly', 'TESTOPOLIS']);

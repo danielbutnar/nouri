@@ -9,13 +9,16 @@
 # Usage (from anywhere; the repository is found from this script's path):
 #   tool/private_store.sh init <private-remote-url> [--collector]   set up (or join) the store on this machine;
 #                                                                     --collector: this machine runs the collection
+#                                                                     (add --take-over only if the old collector
+#                                                                     machine is gone for good)
 #   tool/private_store.sh status                                      what is stored, and whether this is the collector
 #   tool/private_store.sh pull                                        bring this machine up to date
 #   tool/private_store.sh save [message]                              commit and push everything in the store
 #   tool/private_store.sh weekly <town> [collector options]           pull, run the price collector, save (cron)
 #
 # Every push first checks that the remote is private (gh repo view; a local folder or file:// remote counts as
-# private) and never the public nouri repository. Environment: NOURI_HOME (default ~/.nouri).
+# private only if it is a bare repository without remotes of its own) and never the public nouri repository.
+# Environment: NOURI_HOME (default ~/.nouri).
 set -euo pipefail
 
 home="${NOURI_HOME:-$HOME/.nouri}"
@@ -33,10 +36,11 @@ check_private() {
   local url slug visibility
   url="$1"
   case "$url" in
-    file://* | /*) return 0 ;;
+    file://* | /*) check_local_private "${url#file://}"; return 0 ;;
   esac
-  slug="$(printf '%s' "$url" | sed -E 's#^(https://github\.com/|git@github\.com:|ssh://git@github\.com/)##; s#\.git$##; s#/$##')"
-  case "$slug" in
+  slug="$(printf '%s' "$url" | sed -E 's#^(https://github\.com/|git@github\.com:|ssh://git@github\.com/)##; s#/$##; s#\.git$##')"
+  # GitHub names are case-insensitive: Nouri.git is the same public repository.
+  case "$(printf '%s' "$slug" | tr '[:upper:]' '[:lower:]')" in
     */nouri) die "refusing $url: that is the public Nouri repository" ;;
     */*) ;;
     *) die "cannot read a GitHub owner/name from $url" ;;
@@ -44,6 +48,16 @@ check_private() {
   command -v gh >/dev/null || die "gh (GitHub CLI) is needed to check that $slug is private"
   visibility="$(gh repo view "$slug" --json visibility -q .visibility)" || die "gh could not read $slug"
   [ "$visibility" = "PRIVATE" ] || die "refusing to push: $slug is $visibility, not PRIVATE"
+}
+
+# A local remote (tests, a USB disk) counts as private only if it is a bare repository with no remotes of its own:
+# never a clone of Nouri, whose next push could publish the store (reviewer).
+check_local_private() {
+  local path="$1"
+  [ "$(git --git-dir="$path" rev-parse --is-bare-repository 2>/dev/null)" = "true" ] ||
+    die "refusing $path: a local remote must be a bare repository (git init --bare), never a working copy"
+  [ -z "$(git --git-dir="$path" remote 2>/dev/null)" ] ||
+    die "refusing $path: a local remote must have no remotes of its own (it could push the store on)"
 }
 
 write_marker() { # remote collectorId
@@ -57,9 +71,11 @@ marker_field() { # name
 }
 
 cmd_init() {
-  local url="${1:-}" collector="${2:-}"
-  [ -n "$url" ] || die "usage: init <private-remote-url> [--collector]"
+  local url="${1:-}" collector="${2:-}" takeover="${3:-}"
+  [ -n "$url" ] || die "usage: init <private-remote-url> [--collector [--take-over]]"
   [ -z "$collector" ] || [ "$collector" = "--collector" ] || die "unknown option $collector"
+  [ -z "$takeover" ] || { [ "$collector" = "--collector" ] && [ "$takeover" = "--take-over" ]; } ||
+    die "unknown option $takeover"
   check_private "$url"
   mkdir -p "$store"
   [ ! -e "$store/.git" ] || die "$store/.git exists: the store folder must not be a git working tree"
@@ -92,6 +108,12 @@ cmd_init() {
   local id
   id="$( [ -f "$store/$marker" ] && marker_field collectorId || true)"
   if [ "$collector" = "--collector" ]; then
+    # One collector machine: never take the role silently from another one (a session must never become the
+    # collector). --take-over only when the old collector machine is gone for good.
+    if [ -n "$id" ] && [ "$id" != "null" ] && { [ ! -s "$idfile" ] || [ "$(cat "$idfile")" != "$id" ]; } &&
+      [ "$takeover" != "--take-over" ]; then
+      die "this store already has another collector machine; only one may collect. If that machine is gone for good, run init again with --collector --take-over (docs/data/private-store.md)"
+    fi
     if [ ! -s "$idfile" ]; then
       od -An -N16 -tx1 /dev/urandom | tr -d ' \n' >"$idfile"
       chmod 600 "$idfile"
@@ -164,5 +186,5 @@ case "${1:-}" in
   pull) cmd_pull ;;
   save) shift; cmd_save "${1:-save}" ;;
   weekly) shift; cmd_weekly "$@" ;;
-  *) sed -n '2,20p' "$0"; exit 2 ;;
+  *) sed -n '2,22p' "$0"; exit 2 ;;
 esac

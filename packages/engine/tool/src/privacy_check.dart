@@ -38,8 +38,8 @@ final _kaggleNames = RegExp(
   r'(^|/)(RAW_recipes|RAW_interactions|PP_recipes|PP_users|interactions_(train|test|validation))\.csv$',
 );
 final _monitorXml = RegExp(r'pmonsvc\.Models\.Protos');
-final _collectorGet = RegExp(r'^\s*(\S+\s+)?GET\s+https?://(www\.)?monitorulpreturilor\.info/', multiLine: true);
-final _collectorSummary = RegExp(r'prices from \d+ requests\.');
+final _collectorGet = RegExp(r'(^|[\s\]|"])GET\s+https?://(www\.)?monitorulpreturilor\.info/', multiLine: true);
+final _collectorSummary = RegExp(r'prices from \d+ requests\.|\(diagnosis, \d+ requests\)');
 final _collectorUserAgent = RegExp(r'NouriPriceCollector/\d+(\.\d+)*\s*\(');
 final _priceAnswerFields = RegExp(r'\b(Pricedate|Catprod|Retailcategid|Retailcategname|Retailnetwork|Networkid)\b');
 final _fencedYaml = RegExp(r'^```\s*(yaml|yml)\s*\n(.*?)^```', multiLine: true, dotAll: true);

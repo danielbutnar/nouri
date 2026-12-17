@@ -655,6 +655,28 @@ Crawl-delay: 3
       expect(t2.seen, isEmpty);
     });
 
+    test('at most one diagnosis a day, even when the first one failed; the next day allows one', () async {
+      // Reviewer: a diagnosis does not take the week's run, so without a cap
+      // diagnoses could send up to the daily cap every day of the week.
+      final failed = _Transport(fail: {'GetUATByName'});
+      expect((await stopOf(options(diagnose: 'GetUATByName'), transport: failed)).exitCode, CollectExit.blocked);
+      final again = _Transport();
+      final stop = await stopOf(options(diagnose: 'GetRetailNetworks'), transport: again);
+      expect(stop.exitCode, CollectExit.dailyCap);
+      expect(stop.message, contains('at most one a day'));
+      expect(again.seen, isEmpty);
+      final nextDay = _Transport();
+      final (_, result) = await run(
+        options(diagnose: 'GetRetailNetworks', today: DateTime.utc(2026, 12, 17)),
+        transport: nextDay,
+      );
+      expect(nextDay.seen.map((u) => u.path), ['/robots.txt', '/pmonsvc/Retail/GetRetailNetworks']);
+      expect(File(result.outPath).existsSync(), isTrue);
+      // Dry runs are not limited.
+      await run(options(diagnose: 'GetRetailNetworks', fixtures: true));
+      await run(options(diagnose: 'GetRetailNetworks', fixtures: true));
+    });
+
     test('a full day refuses a diagnosis before any request', () async {
       final transport = _Transport();
       await stopOf(options(cap: 4), transport: transport);

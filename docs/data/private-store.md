@@ -18,8 +18,8 @@ The first live price run was made from that container, not from Daniel's machine
 Chosen from the evidence: the repository and Pages are public, so the public build can never fetch a private pack; 0013 Q8 puts the price pipeline on Daniel's machine or CI; the weekly guard and the daily ledger protect the monitor only if they outlive the machine (review finding 3).
 
 - **Where it is saved.** A private GitHub repository, `danielbutnar/nouri-private` (free; no paid service). Its git data sits beside the folder, in `~/.nouri/private.git`, never inside it. So `~/.nouri/private/` is not a git working tree, and the tools that refuse to write private data into one keep working.
-- **One script.** `tool/private_store.sh` sets the store up on a machine (`init`), brings it up to date (`pull`), commits and pushes (`save`), and runs the weekly price collection (`weekly`: pull, collect, save whatever the outcome). Before every push it checks with `gh` that the remote is PRIVATE, and it refuses the public `nouri` repository by name.
-- **One collector machine.** `init --collector` writes a random id to `~/.nouri/collector-id` (outside the store, never committed) and the same id into the store's marker, `nouri-private-store.json`. The price collector refuses a live run unless the marker is there and this machine's id matches it (exit 10, before any request; `durableStoreProblem` in `packages/engine/tool/prices/src/collector.dart`). A development container never has the id, so **no live price run happens from a development container**. Dry runs against our fixtures need no store.
+- **One script.** `tool/private_store.sh` sets the store up on a machine (`init`), brings it up to date (`pull`), commits and pushes (`save`), and runs the weekly price collection (`weekly`: pull, collect, save whatever the outcome). Before every push it checks with `gh` that the remote is PRIVATE, and it refuses the public `nouri` repository by name, in any letter case. A local remote (a folder or `file://`, used by the tests) is accepted only if it is a bare repository with no remotes of its own, so a local clone of Nouri can never receive the store.
+- **One collector machine.** `init --collector` writes a random id to `~/.nouri/collector-id` (outside the store, never committed) and the same id into the store's marker, `nouri-private-store.json`. The price collector refuses a live run unless the marker is there and this machine's id matches it (exit 10, before any request; `durableStoreProblem` in `packages/engine/tool/prices/src/collector.dart`). A development container never has the id, so **no live price run happens from a development container**. `init --collector` refuses to take the role from another machine named in the store; only `--collector --take-over`, for a collector machine that is gone for good, moves it. The id is not a secret (it is in the marker): it prevents mistakes, not a deliberate bypass, so a session never runs `--collector` or writes `~/.nouri/collector-id`. Dry runs against our fixtures need no store.
 - **Sessions.** A cloud session that should work on the store (for example to recreate the share-alike recipes) attaches the private repository and runs `tool/private_store.sh init <url>` without `--collector`. Its work is pushed to the private repository and survives the container. It can never run the collector live.
 - **The phone.** Unchanged: Daniel loads a pack file in Me › Data › Private data ([prices.md](prices.md#loading-it-on-the-iphone)). The app keeps it on the device under the local-only key `privateData`: never uploaded, and "Export my data" writes only a reference to it.
 
@@ -36,7 +36,7 @@ What the store holds, by folder:
 
 ## Steps for Daniel
 
-Each needs Daniel's own GitHub account or his own machine. Run them in a terminal on the Mac that will run the weekly collection. `<TOWN>` is a placeholder for the area as the monitor names it (prices.md, `--uat`).
+Each needs Daniel's own GitHub account or his own machine. Run them in a terminal on the computer that will run the weekly collection. Daniel has no Mac (0010), so that is a Linux or Windows desktop: on Linux, a normal terminal; on Windows, a WSL terminal (Ubuntu), because the script is bash and the schedule is cron, and every command below then runs inside WSL (Flutter, `git` and `gh` installed there too). macOS works the same way. `<TOWN>` is a placeholder for the area as the monitor names it (prices.md, `--uat`).
 
 1. **Create the private repository.** This makes an empty private repository in your account and lets `git` push to it with your `gh` login.
    ```sh
@@ -54,7 +54,7 @@ Each needs Daniel's own GitHub account or his own machine. Run them in a termina
    ```
    Verify: `dart --version` prints a Dart SDK (it comes with Flutter 3.50.3), and `ls ~/nouri/tool/private_store.sh` finds the script.
 
-3. **Set up the store here, as the collector machine.** This creates `~/.nouri/private/` (or keeps what is there), saves it to the private repository, records the lost 2026-12-17 run for the weekly guard, and makes this Mac the one machine allowed to run the collector live.
+3. **Set up the store here, as the collector machine.** This creates `~/.nouri/private/` (or keeps what is there), saves it to the private repository, records the lost 2026-12-17 run for the weekly guard, and makes this computer the one machine allowed to run the collector live.
    ```sh
    ~/nouri/tool/private_store.sh init https://github.com/danielbutnar/nouri-private.git --collector
    ~/nouri/tool/private_store.sh status
@@ -77,7 +77,7 @@ Each needs Daniel's own GitHub account or his own machine. Run them in a termina
    ```
    Verify: `crontab -l` shows the line; after the next Monday, `tail ~/.nouri/collect.log` ends with "Wrote …" or an exit explained in prices.md, and `status` shows the new date.
 
-7. **Load a pack on the iPhone.** As in [prices.md](prices.md#loading-it-on-the-iphone): AirDrop or iCloud Drive `~/.nouri/private/prices/YYYY-MM-DD.json` to the iPhone, then Me › Data › Private data › Load private data file.
+7. **Load a pack on the iPhone.** As in [prices.md](prices.md#loading-it-on-the-iphone): move `~/.nouri/private/prices/YYYY-MM-DD.json` to the iPhone's Files app (iCloud Drive, also on Windows through iCloud for Windows; under WSL the file is at `\\wsl$\Ubuntu\home\<user>\.nouri\private\prices\`), then Me › Data › Private data › Load private data file.
    Verify: the Private data row shows "Prices · Monitorul Prețurilor · <date>".
 
 8. **Let a cloud session rebuild the share-alike recipes (optional).** The 134 CC BY-SA recipes of 2026-12-16 are lost with their container. A session can import and adapt them again, into the private repository, once the Claude GitHub App may read and push it: install the app on `danielbutnar/nouri-private` from https://claude.ai/connect-github, then start a session with that repository selected and ask for the private recipes to be rebuilt.
@@ -98,5 +98,5 @@ Each needs Daniel's own GitHub account or his own machine. Run them in a termina
 
 ## Checks and blind spots
 
-- `packages/engine/test/private_store_test.dart` runs the script against a local bare repository: setup, a second machine joining, the collector id staying out of the store, dry runs not saved, the public repository and a store that is a working tree refused, and `weekly` on a machine that is not the collector stopping with exit 10 before any request (every request in that test is pointed at a closed local port). `test/price_collector_test.dart` covers the collector's check.
-- **Not checked:** the script against GitHub itself (the `gh` visibility check and a push over HTTPS), cron on macOS (cron may lack access to the keychain that holds the `gh` login; then run step 5's command by hand each week, or use a launchd agent), and anything on Daniel's machine.
+- `packages/engine/test/private_store_test.dart` runs the script against a local bare repository: setup, a second machine joining, the collector id staying out of the store, dry runs not saved, the public repository and a store that is a working tree refused, a second machine refused the collector role unless it takes over explicitly, the public repository refused in any letter case, a local remote that is a working copy or has remotes refused, and `weekly` on a machine that is not the collector stopping with exit 10 before any request (every request in that test is pointed at a closed local port). `test/price_collector_test.dart` covers the collector's check.
+- **Not checked:** the script against GitHub itself (the `gh` visibility check and a push over HTTPS), cron on Linux, under WSL (cron runs only while WSL is running; Windows Task Scheduler can start `wsl -e` with the same command instead) or on macOS (cron may lack access to the keychain that holds the `gh` login; then use a launchd agent), and anything on Daniel's computer, whose operating system is not recorded here. If the schedule does not fire, step 5's command by hand each week does the same.

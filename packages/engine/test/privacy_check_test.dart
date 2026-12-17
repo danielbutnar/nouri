@@ -91,6 +91,13 @@ void main() {
       expect(_why('notes/run.log', get), isNotEmpty);
       expect(_why('docs/run.md', 'Output:\n\n```\n$get\n```\n'), isNotEmpty);
       expect(_why('notes/run.txt', '2026-12-17T06:37 $get'), isNotEmpty);
+      // Reviewer: a log prefix of more than one token, and the diagnosis summary.
+      expect(_why('notes/collect.log', '2026-12-17 06:37:02 [INFO] $get'), isNotEmpty);
+      expect(_why('notes/collect.log', '[2026-12-17 06:37:02] $get'), isNotEmpty);
+      expect(
+        _why('notes/collect.log', 'Wrote /x/log/diagnose-2026-12-17-GetUATByName.xml (diagnosis, 2 requests).'),
+        isNotEmpty,
+      );
       expect(
         _why('notes/run.txt', 'Wrote /x/2026-12-17.json: 0 prices from 11 requests. Private: never commit'),
         isNotEmpty,

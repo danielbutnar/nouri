@@ -333,6 +333,10 @@ DateTime? newestPackDate(String pricesDir) {
 /// answer (robots.txt unreadable, a TLS or network error) is not counted.
 String lastRunPath(String pricesDir) => '$pricesDir/log/last-run.json';
 
+/// The record that a diagnosis request was sent on [dayIso]: at most one a
+/// day (`--diagnose`; written before the request, so a failed one counts).
+String diagnosisMarkerPath(String pricesDir, String dayIso) => '$pricesDir/log/diagnosis-$dayIso.json';
+
 /// The date in [lastRunPath], or null when there is none. An unreadable
 /// record counts as today (fail closed).
 DateTime? lastRunDate(String pricesDir, {required DateTime today}) {
@@ -789,7 +793,9 @@ class Collector {
   /// through every guard (stop switch, durable store, robots.txt, interval,
   /// daily cap, host, technical blocks). The answer is saved in the private
   /// log folder, whatever its status; no pack is written, and the request
-  /// does not take the week's run unless it meets a technical block.
+  /// does not take the week's run unless it meets a technical block. At most
+  /// one diagnosis a day ([diagnosisMarkerPath]), so diagnoses can never add
+  /// up to more than one request a day beside the weekly run.
   Future<CollectResult> _diagnose() async {
     final endpoint = options.diagnose!;
     if (!neededPaths.contains('$retailPath/$endpoint')) {
@@ -798,9 +804,23 @@ class Collector {
         'Diagnose only an endpoint the collector uses: ${neededPaths.map((p) => p.split('/').last).join(', ')}',
       );
     }
+    // At most one diagnosis a day (a diagnosis does not take the week's run,
+    // so without this cap it would allow up to the daily cap every day).
+    final marker = File(diagnosisMarkerPath(options.pricesDir, options.todayIso));
+    if (!options.fixtures && marker.existsSync()) {
+      throw CollectStop(
+        CollectExit.dailyCap,
+        'A diagnosis was already sent today (${marker.path}); at most one a day. Nothing sent.',
+      );
+    }
     _interval = Duration(seconds: options.intervalSeconds);
     final notes = <String>[];
     await _readRobots(notes);
+    if (!options.fixtures) {
+      marker
+        ..parent.createSync(recursive: true)
+        ..writeAsStringSync(jsonEncode({'date': options.todayIso, 'endpoint': endpoint}));
+    }
     final answer = await _fetch(monitorUri(endpoint, options.diagnoseQuery), countsAsRun: false);
     final out =
         '${options.pricesDir}${options.fixtures ? '/dry-run' : ''}/log/diagnose-${options.todayIso}-$endpoint.xml';
