@@ -228,7 +228,7 @@ describe('delete a household', () => {
 describe('member docs', () => {
   test('member updates own name, initials, labels', async () => {
     await assertSucceeds(
-      updateDoc(doc(as(env, 'bob'), 'households/h1/members/bob'), { name: 'Bob', initials: 'BB', labels: ['personal rule'] }),
+      updateDoc(doc(as(env, 'bob'), 'households/h1/members/bob'), { name: 'Bob', initials: 'BB', labels: ['Personal rule'] }),
     );
   });
   test('member re-confirms consent (server time)', async () => {

@@ -120,11 +120,11 @@ export class MemoryStore {
     return [...this.people.values()].filter((p) => withSubs.has(p.pid)).map((p) => structuredClone(p));
   }
 
-  async deletePerson(pid) {
+  async deletePerson(pid, { keepSent = false } = {}) {
     this.people.delete(pid);
     for (const [k, s] of this.subs) if (s.pid === pid) this.subs.delete(k);
     for (const [k, s] of this.skips) if (s.pid === pid) this.skips.delete(k);
-    for (const [k, s] of this.sent) if (s.pid === pid) this.sent.delete(k);
+    if (!keepSent) for (const [k, s] of this.sent) if (s.pid === pid) this.sent.delete(k);
   }
 
   async prune({ beforeDate, staleBeforeMs }) {
@@ -278,10 +278,9 @@ export class D1Store {
     return results.map((r) => ({ pid: r.pid, settings: JSON.parse(r.settings), since: r.since, seenAt: r.seen_at }));
   }
 
-  async deletePerson(pid) {
-    await this.db.batch(
-      ['subscriptions', 'skips', 'sent', 'people'].map((t) => this.db.prepare(`DELETE FROM ${t} WHERE pid = ?`).bind(pid)),
-    );
+  async deletePerson(pid, { keepSent = false } = {}) {
+    const tables = keepSent ? ['subscriptions', 'skips', 'people'] : ['subscriptions', 'skips', 'sent', 'people'];
+    await this.db.batch(tables.map((t) => this.db.prepare(`DELETE FROM ${t} WHERE pid = ?`).bind(pid)));
   }
 
   async prune({ beforeDate, staleBeforeMs }) {

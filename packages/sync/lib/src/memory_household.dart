@@ -66,6 +66,18 @@ class MemoryHouseholdServer {
   /// Test helper: the members of [hid] (as an admin would read them).
   Set<String> membersOf(String hid) => Set.unmodifiable(_households[hid]?.members.keys ?? const <String>[]);
 
+  /// Test helper: sets [uid]'s labels in [hid] as stored before review round 2 (any wording, e.g. "Fasting days").
+  void putLegacyLabels(String hid, String uid, List<String> labels) {
+    final m = _households[hid]!.members[uid]!;
+    _households[hid]!.members[uid] = HouseholdMember(
+      uid: m.uid,
+      name: m.name,
+      initials: m.initials,
+      role: m.role,
+      labels: [...labels],
+    );
+  }
+
   /// Test helper: puts a shared plan entry eaten by [eaters] (the client has no plan screen yet).
   void putPlanEntry(String hid, String id, List<String> eaters) => _households[hid]!.planEaters[id] = [...eaters];
 
@@ -113,7 +125,7 @@ class _MemoryHousehold implements HouseholdService {
       name: me.name,
       initials: me.initials,
       role: HouseholdRole.owner,
-      labels: me.labels,
+      labels: me.sharedLabels,
     );
     server._households[hid] = h;
     server.userHousehold[uid] = hid;
@@ -159,6 +171,10 @@ class _MemoryHousehold implements HouseholdService {
     final normal = normalizeInviteCode(code);
     final invite = normal == null ? null : server._invites[normal];
     if (invite == null || !invite.expiresAt.isAfter(server.now().toUtc())) return null;
+    // The removed person reads their own marker (rules, review round 2).
+    if (server._households[invite.householdId]?.removed.contains(uid) ?? false) {
+      throw const HouseholdException(HouseholdErrorKind.removed);
+    }
     return invite;
   }
 
@@ -184,14 +200,13 @@ class _MemoryHousehold implements HouseholdService {
     }
     if (h.members.containsKey(uid)) throw const HouseholdException(HouseholdErrorKind.alreadyMember);
     if (await currentHouseholdId() != null) throw const HouseholdException(HouseholdErrorKind.inOtherHousehold);
-    // Removed by the owner: refused like a bad invite (the rules answer alike).
-    if (h.removed.contains(uid)) throw const HouseholdException(HouseholdErrorKind.inviteInvalid);
+    if (h.removed.contains(uid)) throw const HouseholdException(HouseholdErrorKind.removed);
     h.members[uid] = HouseholdMember(
       uid: uid,
       name: me.name,
       initials: me.initials,
       role: HouseholdRole.adult,
-      labels: me.labels,
+      labels: me.sharedLabels,
     );
     h.memberInvite[uid] = invite.code;
     server.userHousehold[uid] = invite.householdId;
@@ -275,7 +290,7 @@ class _MemoryHousehold implements HouseholdService {
       name: me.name,
       initials: me.initials,
       role: old.role,
-      labels: me.labels.take(MemberProfile.maxLabels).toList(),
+      labels: me.sharedLabels,
     );
   }
 
@@ -291,7 +306,16 @@ class _MemoryHousehold implements HouseholdService {
   @override
   Future<void> shareEater(String hid, EaterCardData card) async {
     final h = _member(hid);
-    h.eaters[card.id] = card;
+    // As the server stores it (household.dart shareEater and the rules): items cleaned, a known age band.
+    if (!eaterAgeBands.contains(card.ageBand)) throw const HouseholdException(HouseholdErrorKind.refused);
+    h.eaters[card.id] = EaterCardData(
+      id: card.id,
+      nickname: card.nickname,
+      ageBand: card.ageBand,
+      allergies: eaterItems(card.allergies),
+      avoid: eaterItems(card.avoid),
+      fasting: card.fasting,
+    );
     h.eaterConsentBy[card.id] = uid;
   }
 

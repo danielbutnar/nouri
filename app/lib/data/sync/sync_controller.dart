@@ -26,6 +26,7 @@ import 'package:nouri_sync/nouri_sync.dart';
 
 import '../../features/account/account_state.dart';
 import '../../features/account/firebase_auth_repository.dart';
+import '../../features/household/household_sync.dart';
 import '../../design/design.dart';
 import '../../platform/push/push_api.dart';
 import '../../platform/push/push_controller.dart';
@@ -301,6 +302,7 @@ class SyncController extends Notifier<SyncState> {
     }
     if (storage.readAccount('syncUid') != uid) {
       await storage.writeAccount('sync', null);
+      await storage.writeAccount('syncEpoch', null);
       state = SyncState(configured: true, notice: state.notice);
     }
     await storage.writeAccount('syncUid', uid);
@@ -317,7 +319,10 @@ class SyncController extends Notifier<SyncState> {
           )
           // Every persisted slice reloads from the device store as soon as the engine changes a record there, before the
           // run's push, so a save made meanwhile starts from the merged record (review round 1).
-          ..onLocalChange = (_) => ref.invalidate(userRecordsProvider);
+          ..onLocalChange = ((_) => ref.invalidate(userRecordsProvider))
+          // A run still under way when the account is being deleted sends no further commit (review round 2; the
+          // rules also refuse record writes once deleteEverything has switched the account's sync off).
+          ..stopped = () => _deleting;
     final timing = ref.read(syncTimingProvider);
     _scheduler = SyncScheduler(
       run: _trackedTick,
@@ -448,6 +453,16 @@ class SyncController extends Notifier<SyncState> {
       return const SyncReport(SyncOutcome.ok);
     }
     engine.consent = consent;
+    // Switched off and on again elsewhere since this phone's bases were made (a new consent time): the server copy
+    // they describe was deleted, so they are detached and the run writes back what only this phone still holds
+    // (review round 2: a phone that slept through the off/on never re-uploaded its unchanged records).
+    final epoch = account.consentEpoch;
+    final storage = _storage!;
+    final knownEpoch = storage.readAccount('syncEpoch');
+    if (epoch != null && epoch != knownEpoch) {
+      if (knownEpoch != null && !engine.neverSynced) await engine.detachBases();
+      await storage.writeAccount('syncEpoch', epoch);
+    }
     _set(next.copyWith(phase: SyncPhase.syncing));
     // "Use my account's data" (F2) holds until a first sync gets through: a run after an offline turnOn keeps it.
     final fromAccount = _startFromAccount && engine.neverSynced;
@@ -600,9 +615,12 @@ class SyncController extends Notifier<SyncState> {
     final keepOthers = state.foreignData && !recordsGone;
     if (!keepOthers) await clearStore(storage.meta);
     _startFromAccount = false;
+    // Nothing of the account is left here: not even the name of its household (review round 2).
+    if (!keepOthers) await ref.read(lastHouseholdProvider.notifier).set(null);
     for (final name in [
       'sync',
       'syncUid',
+      'syncEpoch',
       if (!keepOthers) 'metaUid',
       if (!keepOthers && (recordsGone || releaseOwner)) 'dataOwner',
     ]) {
@@ -806,8 +824,10 @@ class SyncController extends Notifier<SyncState> {
     _deleting = true;
     try {
       _scheduler?.stop();
-      // A run under way pushes nothing more (_deleting) and is over before the server copy is deleted, so it cannot
-      // write records back under an account that is about to disappear.
+      // A run under way pushes nothing more (_deleting, checked by the engine before every commit) and is normally
+      // over before the server copy is deleted. A run slower than the wait cannot write records back either:
+      // deleteEverything switches the account's sync off first, and the rules then refuse record writes (review
+      // round 2).
       await _afterRun();
       try {
         // The push Worker's copy first (F4: docs/design/push-worker.md section 5), while the id token still works.

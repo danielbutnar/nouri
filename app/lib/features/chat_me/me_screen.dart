@@ -16,6 +16,7 @@ import '../plan_recipe/plan_length_sheet.dart';
 import '../plan_recipe/plan_state.dart';
 import '../food_prefs/food_copy.dart';
 import '../food_prefs/food_prefs_state.dart';
+import '../household/household_sync.dart';
 import '../household/pending_invite.dart';
 import '../onboarding/profile_state.dart';
 import '../onboarding/setup_copy.dart';
@@ -80,7 +81,14 @@ class _ProfileCard extends ConsumerWidget {
     final members = ref.watch(householdProvider);
     final owner = members.firstWhere((m) => m.role == MemberRole.owner);
     final shared = sharedWith(members);
-    final where = ref.watch(syncingHereProvider) ? 'synced to your account' : 'only on this phone';
+    final syncing = ref.watch(syncingHereProvider);
+    // Signed out but still in a household (review round 2): not "only on this phone".
+    final household = syncing ? null : ref.watch(lastHouseholdProvider);
+    final where = syncing
+        ? 'synced to your account'
+        : household != null && !ref.watch(householdSyncProvider.select((v) => v.available))
+        ? 'still a member of $household'
+        : 'only on this phone';
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: NouriSpace.gutter),
       child: NouriCard(

@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:nouri/app.dart';
 import 'package:nouri/data/sync/sync_controller.dart';
 import 'package:nouri/features/account/account_state.dart';
@@ -19,6 +20,7 @@ import 'package:nouri/platform/push/push_client.dart';
 import 'package:nouri/platform/push/push_config.dart';
 import 'package:nouri/platform/push/push_controller.dart';
 import 'package:nouri/router.dart';
+import 'package:nouri_sync/nouri_sync.dart' show AuthErrorKind, AuthException;
 
 import '../../support/pump.dart';
 import '../../support/push_fakes.dart';
@@ -80,6 +82,8 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
   await tester.tap(finder.first);
   await tester.pumpAndSettle();
 }
+
+GoRouter _router(WidgetTester tester) => GoRouter.of(tester.element(find.byType(Navigator).first));
 
 final _get = find.widgetWithText(GestureDetector, 'Get reminders on this phone');
 
@@ -249,24 +253,48 @@ void main() {
     expect(p.browser.subscription, isNull);
   });
 
-  testWidgets('"Delete all my data" asks the Worker first and stops when it cannot be reached', (tester) async {
+  testWidgets('"Delete all my data on this phone" tells the Worker about this phone only, and never waits for it '
+      '(review round 2)', (tester) async {
     final p = _Phone();
     await p.device.auth.createAccount(email: 'ana@example.org', password: 'secret12');
     await _open(tester, p, at: Routes.me);
-    final before = p.device.store.documents.length;
-    expect(before, greaterThan(0));
+    expect(p.device.store.documents.length, greaterThan(0));
 
+    // Push never turned on, Worker unreachable: the phone's data is deleted all the same, nothing else is asked.
     p.worker.offline = true;
     await _tap(tester, find.text('Delete all my data on this phone'));
     await _tap(tester, find.widgetWithText(GestureDetector, 'Delete'));
-    expect(find.textContaining("Couldn't reach Nouri's reminder server"), findsOneWidget);
-    expect(p.device.store.documents.length, before);
+    expect(find.textContaining("Couldn't reach Nouri's reminder server"), findsNothing);
+    expect(p.device.store.documents.keys.where((k) => !k.startsWith('nouri-sync.')), isEmpty);
+    expect(p.worker.on('/push/unsubscribe'), isEmpty);
+  });
 
-    p.worker.offline = false;
-    await tester.pump(const Duration(seconds: 5));
+  testWidgets('with reminders on here: only this endpoint is unsubscribed, never {everything: true}', (tester) async {
+    final p = _Phone();
+    await p.device.auth.createAccount(email: 'ana@example.org', password: 'secret12');
+    await _open(tester, p);
+    await _tap(tester, _get);
+    expect(p.worker.subscribed, isTrue);
+    _router(tester).go(Routes.me);
     await tester.pumpAndSettle();
     await _tap(tester, find.text('Delete all my data on this phone'));
     await _tap(tester, find.widgetWithText(GestureDetector, 'Delete'));
-    expect(p.worker.on('/push/unsubscribe').last.body, {'everything': true});
+    expect(p.worker.on('/push/unsubscribe').single.body, {'endpoint': FakePushBrowser.endpoint});
+    expect(p.browser.subscription, isNull);
+  });
+
+  testWidgets('offline with an expired ID token, "Get reminders" never stays on "Turning on…" (review round 2)', (
+    tester,
+  ) async {
+    final p = _Phone();
+    await p.device.auth.createAccount(email: 'ana@example.org', password: 'secret12');
+    final app = await _open(tester, p);
+    p.worker.idToken = () => throw const AuthException(AuthErrorKind.network, 'network');
+    await _tap(tester, _get);
+    expect(app.read(pushControllerProvider).busy, isFalse);
+    expect(find.textContaining('Turning on'), findsNothing);
+    p.worker.idToken = null;
+    await _tap(tester, _get);
+    expect(app.read(pushControllerProvider).on, isTrue);
   });
 }

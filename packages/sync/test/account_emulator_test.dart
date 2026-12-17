@@ -81,9 +81,13 @@ void main() {
     expect(doc.fields['healthSyncConsent'], false);
     final created = doc.fields['createdAt'];
     expect(await account.readConsent(), const SyncConsent(everyday: true));
+    final epoch = account.consentEpoch;
+    expect(epoch, isNotNull);
 
+    // Review round 2: the consent time is the epoch other devices compare; the health switch alone keeps it.
     await account.writeConsent(const SyncConsent(everyday: true, health: true));
     expect(await account.readConsent(), const SyncConsent(everyday: true, health: true));
+    expect(account.consentEpoch, epoch);
 
     await account.writeConsent(SyncConsent.off);
     doc = await server('users/$uid');
@@ -91,6 +95,11 @@ void main() {
     expect(doc.fields['healthSyncConsent'], false);
     expect(doc.fields['createdAt'], created);
     expect(await account.readConsent(), SyncConsent.off);
+    expect(account.consentEpoch, isNull);
+    // Off then on again: a new epoch.
+    await account.writeConsent(const SyncConsent(everyday: true));
+    await account.readConsent();
+    expect(account.consentEpoch, allOf(isNotNull, isNot(epoch)));
   });
 
   test('health is never stored on without everyday', () async {

@@ -71,6 +71,17 @@ const mutants = [
   ['owner always counted as gone', 'return isMember(hid) && !exists(memberPath(hid, get(householdPath(hid)).data.createdBy));', 'return isMember(hid);'],
   ['anyone lists anyone\'s invites by maker', 'resource.data.createdBy == request.auth.uid || isMember', 'resource.data.createdBy is string || isMember'],
   ['live invites deletable by any member', '&& !exists(memberPath(resource.data.householdId, resource.data.createdBy))));', '));'],
+  // Added by review round 2 (allow-lists inside list fields).
+  ['labels free text', '&& isShortList(d.labels, 12) && d.labels.hasOnly(householdLabels())', '&& isShortList(d.labels, 12)'],
+  ['age band free text', '&& d.ageBand in eaterAgeBands()', "&& isText(d.ageBand, 1, 16)"],
+  ['open lists take bools and null', "&& (v.size() == 0 || (!v.hasAny([true, false, null])", '&& (v.size() == 0 || (true'],
+  ['open list items unbounded', "&& v.join(',').matches('^' + sized + '(,' + sized + ')*$')", ''],
+  ['food items may be numbers', "'([^,0-9+-][^,]*|[^,]*[^,0-9.E+-][^,]*)'", "'[^,]+'"],
+  ['plan ids may be numbers', "'[A-Za-z0-9_-]*[A-Za-z_][A-Za-z0-9_-]*'", "'[A-Za-z0-9_.-]+'"],
+  ['allergies any list', '&& isFoodList(d.allergies, 30)', '&& isShortList(d.allergies, 30)'],
+  ['plan eaters any list', '&& isIdList(d.eaters, 20)', '&& isShortList(d.eaters, 20)'],
+  ['markers readable by any signed-in user', 'allow get: if isSelf(uid);', 'allow get: if signedIn();'],
+  ['records written with sync off', "&& get(userPath(uid)).data.get('syncConsentAt', null) != null;", ';'],
   ['catch-all open', "    // ---------- invites ----------", "    match /{p=**} { allow read, write: if signedIn(); }\n    // ---------- invites ----------"],
 ];
 

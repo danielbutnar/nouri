@@ -166,8 +166,15 @@ void main() {
     final again = await a.household.invite(hid);
     await expectLater(b.household.join(again.code, me: bogdan), throwsA(refusedWith(HouseholdErrorKind.alreadyMember)));
     // A member changes their own labels; the role stays.
-    await b.household.updateMe(hid, const MemberProfile(name: 'Bogdan', initials: 'B', labels: ['Fasting days']));
-    expect((await a.household.members(hid)).last.labels, ['Fasting days']);
+    await b.household.updateMe(hid, const MemberProfile(name: 'Bogdan', initials: 'B', labels: ['Meat-free days']));
+    expect((await a.household.members(hid)).last.labels, ['Meat-free days']);
+    // A label no longer offered (the pre-round-1 "Fasting days") is dropped at the save, and the rules accept the
+    // rest (review round 2: the rules refuse any label outside the app's options).
+    await b.household.updateMe(
+      hid,
+      const MemberProfile(name: 'Bogdan', initials: 'B', labels: ['Fasting days', 'No fish', 'No fish']),
+    );
+    expect((await a.household.members(hid)).last.labels, ['No fish']);
     expect((await server('households/$hid/members/${b.uid}'))!.fields['role'], 'adult');
   });
 
@@ -309,6 +316,29 @@ void main() {
     expect(await b.household.eaters(hid), isEmpty);
   });
 
+  test('eater card items are cleaned to what the rules accept (review round 2)', () async {
+    if (!await fresh()) return;
+    final (a, b, hid) = await twoPeople();
+    await b.household.shareEater(
+      hid,
+      EaterCardData(
+        id: 'ion',
+        nickname: 'Ion',
+        ageBand: '10-15',
+        allergies: [' peanuts ', 'egg, milk', '', 'E220', 'x' * 80, '1800'],
+        avoid: const ['ceapă\ncrudă'],
+      ),
+    );
+    final card = (await a.household.eaters(hid)).single;
+    expect(card.allergies, ['peanuts', 'egg  milk', 'E220', 'x' * 60]);
+    expect(card.avoid, ['ceapă crudă']);
+    // An exact age is refused by the rules.
+    await expectLater(
+      b.household.shareEater(hid, const EaterCardData(id: 'mia', nickname: 'Mia', ageBand: '7y3m')),
+      throwsA(isA<HouseholdException>()),
+    );
+  });
+
   test('leaving: no reason, access ends at once, the account forgets the household', () async {
     if (!await fresh()) return;
     final (a, b, hid) = await twoPeople();
@@ -355,15 +385,14 @@ void main() {
       // C's own invite went; B's stays open for whoever B meant it for, yet does not let C back in.
       expect(await server('invites/${fromC.code}'), isNull);
       expect(await server('invites/${spare.code}'), isNotNull);
-      await expectLater(
-        c.household.join(spare.code, me: bogdan),
-        throwsA(refusedWith(HouseholdErrorKind.inviteInvalid)),
-      );
+      // Told apart from a bad invite (review round 2): "ask for a new one" could never work for C.
+      await expectLater(c.household.join(spare.code, me: bogdan), throwsA(refusedWith(HouseholdErrorKind.removed)));
+      await expectLater(c.household.lookupInvite(spare.code), throwsA(refusedWith(HouseholdErrorKind.removed)));
       final fresh2 = await a.household.invite(hid);
-      await expectLater(
-        c.household.join(fresh2.code, me: bogdan),
-        throwsA(refusedWith(HouseholdErrorKind.inviteInvalid)),
-      );
+      await expectLater(c.household.join(fresh2.code, me: bogdan), throwsA(refusedWith(HouseholdErrorKind.removed)));
+      // Someone never removed still gets the invite.
+      final d = await person('dora@example.org');
+      expect((await d.household.lookupInvite(fresh2.code))?.householdId, hid);
       expect(await serverList('households/$hid/members'), hasLength(2));
       // B cannot lift it; the owner can, and then C may join again.
       await expectLater(b.household.liftRemoval(hid, c.uid), refused);
@@ -513,6 +542,7 @@ void main() {
     final fromB = await b.household.invite(hid);
 
     var hookSawRecords = false;
+    await FirestoreSyncAccount(b.client, uid: b.uid, device: 'b').writeConsent(const SyncConsent(everyday: true));
     await b.client.commit([
       FirestoreWrite.set(
         'users/${b.uid}/records/water',

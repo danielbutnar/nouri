@@ -137,6 +137,17 @@ describe('users/{uid}/records/{key}', () => {
     await assertFails(deleteDoc(doc(as(env, 'bob'), 'users/alice/records/nouri.today')));
     await assertSucceeds(deleteDoc(doc(as(env, 'alice'), 'users/alice/records/nouri.today')));
   });
+  test('records are written only while the account\'s sync is on (review round 2)', async () => {
+    // Switched off (syncConsentAt null): another phone mid-run cannot put back what the person just withdrew, and a
+    // run that outlasts "Delete account" cannot re-create records under the deleted uid.
+    await assertSucceeds(updateDoc(doc(as(env, 'alice'), 'users/alice'), { syncConsentAt: null }));
+    await assertFails(setDoc(doc(as(env, 'alice'), path), record()));
+    await assertFails(setDoc(doc(as(env, 'alice'), 'users/alice/records/nouri.today'), record({ data: '{"water":4}' })));
+    // Deleting what is there stays possible.
+    await assertSucceeds(deleteDoc(doc(as(env, 'alice'), 'users/alice/records/nouri.today')));
+    // No account document at all (deleted, or never consented): no record either.
+    await assertFails(setDoc(doc(as(env, 'carol'), 'users/carol/records/nouri.plan'), record()));
+  });
   test('serverTimestamp helper is what clients must use', async () => {
     // Documents the contract: the REQUEST_TIME transform satisfies `== request.time`.
     await assertSucceeds(setDoc(doc(as(env, 'alice'), path), record({ serverUpdatedAt: serverTimestamp() })));

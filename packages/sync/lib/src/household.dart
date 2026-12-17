@@ -47,6 +47,10 @@ enum HouseholdErrorKind {
   /// The person is not (or no longer) a member: removed by the owner, or the household was deleted.
   notMember,
 
+  /// The owner of this household removed the person: no invite lets them back in until the owner lifts it (F1). Told
+  /// apart from [inviteInvalid] so the app never says "ask for a new invite", which could not work (review round 2).
+  removed,
+
   /// The rules refused (e.g. a non-owner removing someone).
   refused,
 
@@ -113,7 +117,8 @@ class HouseholdMember {
     name: '${f['name'] ?? ''}',
     initials: '${f['initials'] ?? ''}',
     role: f['role'] == 'owner' ? HouseholdRole.owner : HouseholdRole.adult,
-    labels: [for (final l in (f['labels'] as List? ?? const [])) '$l'],
+    // Strings only: anything else (a map or a number written by a modified client) is never shown as text.
+    labels: [...(f['labels'] as List? ?? const []).whereType<String>()],
   );
 
   @override
@@ -133,6 +138,49 @@ class HouseholdMember {
 }
 
 /// How the person presents themself to the household when creating or joining.
+/// The rule labels a member may share (research/household §3.5, R7): neutral options first, so a label never has to
+/// say why. The member chooses; nothing is shared until they do. firestore.rules holds the same list
+/// (`householdLabels()`, checked by firebase/test/elements.test.js) and refuses any other label (review round 2).
+const neutralHouseholdLabels = ['Personal rule', "Can't eat some foods", 'Some dishes don\'t work for me'];
+
+const specificHouseholdLabels = [
+  'No peanuts',
+  'No nuts',
+  'No gluten',
+  'No lactose',
+  'No pork',
+  'No fish',
+  'No raw fish',
+  'Vegetarian',
+  // Neutral wording (research/household 3.4: "fasting" can reveal religious belief; review round 1).
+  'Meat-free days',
+  'Less salt',
+  'Not spicy',
+];
+
+/// Every label the household accepts, in the order the app offers them.
+const householdLabels = [...neutralHouseholdLabels, ...specificHouseholdLabels];
+
+/// Age bands for eater cards (0014 decision 2: no exact ages needed). firestore.rules refuses any other value.
+const eaterAgeBands = ['0-4', '5-9', '10-15', '16+'];
+
+/// One allergy or skipped food on an eater card: one comma-free item of 1..[maxEaterItemLength] characters (rules).
+const maxEaterItemLength = 60;
+
+/// [items] as the rules accept them on an eater card: commas and line breaks made spaces, trimmed, each cut to
+/// [maxEaterItemLength], at most 30; empty items and items that read as a bare number (the rules refuse those, so no
+/// intake figure can ride in a food list) are dropped.
+List<String> eaterItems(Iterable<String> items) => [
+  for (final i in items)
+    if (_clip(i.replaceAll(RegExp(r'[,\r\n]'), ' ').trim(), maxEaterItemLength).trim() case final t
+        when t.isNotEmpty && !_numberText.hasMatch(t))
+      t,
+].take(30).toList();
+
+/// The text of a finite number as the rules see it: starts with a digit, '+' or '-' and holds only digits, '.', 'E',
+/// '+' and '-' (firestore.rules isFoodList).
+final _numberText = RegExp(r'^[0-9+-][0-9.E+-]*$');
+
 class MemberProfile {
   /// 1..40 characters.
   final String name;
@@ -150,8 +198,15 @@ class MemberProfile {
   Map<String, Object?> fields() => {
     'name': _clip(name.trim(), 40),
     'initials': _clip(initials.trim(), 3),
-    'labels': [for (final l in labels.take(maxLabels)) l],
+    'labels': sharedLabels,
   };
+
+  /// The labels as the household stores them: today's options only, each once, at most [maxLabels]. A label that is
+  /// no longer offered (e.g. the pre-round-1 "Fasting days") is dropped at the next save, so the member can always
+  /// take it back, and the rules would refuse it anyway (review round 2).
+  List<String> get sharedLabels => [
+    ...{...labels}.where(householdLabels.contains).take(maxLabels),
+  ];
 }
 
 /// An invite: the code is the secret (128-bit random), valid until [expiresAt] (7 days).
@@ -203,8 +258,8 @@ class EaterCardData {
     id: id,
     nickname: '${f['nickname'] ?? ''}',
     ageBand: '${f['ageBand'] ?? ''}',
-    allergies: [for (final a in (f['allergies'] as List? ?? const [])) '$a'],
-    avoid: [for (final a in (f['avoid'] as List? ?? const [])) '$a'],
+    allergies: [...(f['allergies'] as List? ?? const []).whereType<String>()],
+    avoid: [...(f['avoid'] as List? ?? const []).whereType<String>()],
     fasting: f['fasting'] == true,
   );
 
@@ -627,15 +682,30 @@ class HouseholdClient implements HouseholdService {
   Future<HouseholdInvite?> lookupInvite(String code) => _guard(() async {
     final normal = normalizeInviteCode(code);
     if (normal == null) return null;
+    final HouseholdInvite invite;
     try {
       final doc = await client.get('invites/$normal');
-      return doc == null ? null : _inviteOf(doc);
+      if (doc == null) return null;
+      invite = _inviteOf(doc);
     } on FirestoreException catch (e) {
       // An expired invite reads as refused to non-members, like a wrong code (no oracle).
       if (e.kind == FirestoreErrorKind.permissionDenied) return null;
       rethrow;
     }
+    if (await _removedFrom(invite.householdId)) throw const HouseholdException(HouseholdErrorKind.removed);
+    return invite;
   });
+
+  /// Whether the owner of [hid] removed this person (the rules let them read their own marker, review round 2). A
+  /// refused read (rules before round 2) counts as no.
+  Future<bool> _removedFrom(String hid) async {
+    try {
+      return await client.get('${_hh(hid)}/removed/$uid') != null;
+    } on FirestoreException catch (e) {
+      if (e.kind == FirestoreErrorKind.permissionDenied) return false;
+      rethrow;
+    }
+  }
 
   @override
   Future<void> revokeInvite(String code) => _guard(() async {
@@ -663,9 +733,12 @@ class HouseholdClient implements HouseholdService {
       ]);
     } on FirestoreException catch (e) {
       if (e.kind == FirestoreErrorKind.conflict) throw HouseholdException(HouseholdErrorKind.alreadyMember, e);
-      // Expired between the read and the write, revoked, its maker left, or the owner removed this person (the rules
-      // answer all of these alike, so nobody learns which).
-      if (e.kind == FirestoreErrorKind.permissionDenied) throw HouseholdException(HouseholdErrorKind.inviteInvalid, e);
+      // Expired between the read and the write, revoked, its maker left, or the owner removed this person in the
+      // meantime (the rules answer all of these alike; the person may read their own removal marker).
+      if (e.kind == FirestoreErrorKind.permissionDenied) {
+        if (await _removedFrom(hid)) throw HouseholdException(HouseholdErrorKind.removed, e);
+        throw HouseholdException(HouseholdErrorKind.inviteInvalid, e);
+      }
       rethrow;
     }
     return hid;
@@ -808,9 +881,9 @@ class HouseholdClient implements HouseholdService {
         '${_hh(hid)}/eaters/${card.id}',
         {
           'nickname': _clip(card.nickname.trim(), 40),
-          'ageBand': _clip(card.ageBand, 16),
-          'allergies': [for (final a in card.allergies.take(30)) a],
-          'avoid': [for (final a in card.avoid.take(30)) a],
+          'ageBand': card.ageBand,
+          'allergies': eaterItems(card.allergies),
+          'avoid': eaterItems(card.avoid),
           'fasting': card.fasting,
           'consentBy': uid,
         },

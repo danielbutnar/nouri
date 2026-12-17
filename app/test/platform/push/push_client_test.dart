@@ -1,6 +1,7 @@
 // The device side of the push path (platform/push/push_client.dart) against a
 // fake browser and a fake Worker (test/support/push_fakes.dart).
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nouri_sync/nouri_sync.dart' show AuthErrorKind, AuthException;
 import 'package:nouri/platform/push/push_api.dart';
 import 'package:nouri/platform/push/push_browser.dart';
 import 'package:nouri/platform/push/push_client.dart';
@@ -28,6 +29,51 @@ void main() {
   setUp(fresh);
 
   Future<PushEnableResult> enable() => client.enable(uid: 'u1', settings: settings, today: day);
+
+  group('the ID token cannot be had (review round 2)', () {
+    test('offline with an expired token: every call answers as offline, never with an AuthException', () async {
+      worker.idToken = () => throw const AuthException(AuthErrorKind.network, 'network');
+      expect(await enable(), PushEnableResult.offline);
+      worker.idToken = null;
+      expect(await enable(), PushEnableResult.on);
+      worker.idToken = () => throw const AuthException(AuthErrorKind.network, 'network');
+      expect(await client.disable(uid: 'u1'), isFalse);
+      await expectLater(
+        client.deleteEverything(),
+        throwsA(isA<PushException>().having((e) => e.kind, 'kind', PushErrorKind.network)),
+      );
+      expect(await client.refresh(uid: 'u1', settings: changed, skips: const {}, today: nextDay), isTrue);
+    });
+    test('signed out meanwhile or the session refused: unauthenticated', () async {
+      worker.idToken = () => throw StateError('Not signed in.');
+      await expectLater(
+        client.deleteEverything(),
+        throwsA(isA<PushException>().having((e) => e.kind, 'kind', PushErrorKind.unauthenticated)),
+      );
+      worker.idToken = () => throw const AuthException(AuthErrorKind.accountGone, 'USER_NOT_FOUND');
+      await expectLater(
+        client.deleteEverything(),
+        throwsA(isA<PushException>().having((e) => e.kind, 'kind', PushErrorKind.unauthenticated)),
+      );
+    });
+  });
+
+  test(
+    'forgetThisDevice: only this endpoint leaves the Worker; offline, the browser subscription goes anyway',
+    () async {
+      expect(await enable(), PushEnableResult.on);
+      expect(await client.forgetThisDevice(uid: 'u1'), isTrue);
+      expect(worker.on('/push/unsubscribe').single.body, {'endpoint': FakePushBrowser.endpoint});
+      expect(browser.subscription, isNull);
+      expect(store.value, isNull);
+      fresh();
+      expect(await enable(), PushEnableResult.on);
+      worker.offline = true;
+      expect(await client.forgetThisDevice(uid: 'u1'), isFalse);
+      expect(browser.subscription, isNull);
+      expect(store.value, isNull);
+    },
+  );
 
   test('enable asks for the permission, subscribes the browser, and sends subscription and settings', () async {
     expect(await enable(), PushEnableResult.on);

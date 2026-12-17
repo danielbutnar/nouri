@@ -295,6 +295,26 @@ test('unsubscribe one device keeps the other; the last device deletes everything
   assert.deepEqual(await store.dump(pid), { person: null, subs: [], skips: [], sent: [] });
 });
 
+test('review round 2: off and on again the same day (or a hold and its end) sends nothing more that day', async () => {
+  const sub = await subscribe('uid-a', 'https://fcm.googleapis.com/fcm/send/one');
+  assert.equal((await tick(DINNER)).sent, 1);
+  const pid = await pseudonym('uid-a', SALT);
+  const res = await call('/push/unsubscribe', { endpoint: sub.json.endpoint });
+  assert.deepEqual(res.body, { ok: true, deleted: 'everything' });
+  // Nothing about the person is kept but the log of what was already sent (pid, date, key), until it ages out
+  // with everyone's (KEEP_DAYS): without it a budget of 1 sent the same dinner prompt twice.
+  const left = await store.dump(pid);
+  assert.equal(left.person, null);
+  assert.deepEqual(left.subs, []);
+  assert.deepEqual(left.skips, []);
+  assert.equal(left.sent.length, 1);
+  await subscribe('uid-a', 'https://fcm.googleapis.com/fcm/send/one');
+  for (let m = 10; m <= 60; m += 10) assert.equal((await tick(DINNER + m * 60_000)).sent, 0);
+  // Account deletion still removes every row, the log too.
+  await call('/push/unsubscribe', { everything: true });
+  assert.deepEqual(await store.dump(pid), { person: null, subs: [], skips: [], sent: [] });
+});
+
 test('account deletion: unsubscribe everything removes all rows; another person is untouched', async () => {
   await subscribe('uid-a', 'https://fcm.googleapis.com/fcm/send/a1');
   await subscribe('uid-a', 'https://fcm.googleapis.com/fcm/send/a2');

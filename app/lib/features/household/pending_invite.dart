@@ -7,6 +7,13 @@
 //
 // Device-only in the sync policy: an invite code is a secret for one
 // household (phase 5 spec, "invites"), meant for this person on this phone.
+//
+// Behaviour evidence (the note on Me: "A household invite you opened is
+// waiting", "Open the invite", "Not now"): research/behaviour/05 S1
+// (autonomy: the invite is offered with a plain "Not now", never pushed or
+// repeated after it) and S4 (support from people the person chooses). No
+// study covers keeping an invite across setup or sign-in; that part rests on
+// no behaviour evidence (review round 2).
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';

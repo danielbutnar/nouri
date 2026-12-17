@@ -26,6 +26,7 @@ import 'package:nouri/data/storage/user_data_repository.dart';
 import 'package:nouri/features/shop/shared_list.dart';
 import 'package:nouri/features/shop/shop_state.dart';
 import 'package:nouri/data/sync/sync_controller.dart';
+import 'package:nouri/features/account/account_state.dart';
 import 'package:nouri/router.dart';
 import 'package:nouri_sync/nouri_sync.dart';
 
@@ -147,6 +148,9 @@ void main() {
   testWidgets('start a household: consent first (never pre-ticked), then the person is its owner', (tester) async {
     await _open(tester, _phone(firebase, households, 'a'), Routes.household);
     expect(find.text('Start a household'), findsWidgets);
+    // No shared plan screen exists, so none is promised (review round 2).
+    expect(find.textContaining('Share a shopping list with the people you eat with'), findsOneWidget);
+    expect(find.textContaining('list and plan'), findsNothing);
     await _type(tester, 'Household name', 'Acasă');
     await _tap(tester, find.widgetWithText(NouriButton, 'Start a household'));
     expect(find.text('Start "Acasă"'), findsOneWidget);
@@ -218,6 +222,36 @@ void main() {
     expect(find.text('Join the household'), findsNothing);
   });
 
+  testWidgets('a second invite link opened in the same tab joins the household of that link (review round 2)', (
+    tester,
+  ) async {
+    final hidA = await anaHousehold();
+    final hidC = await households
+        .as('c')
+        .create(
+          name: 'Casa C',
+          me: const MemberProfile(name: 'Cara', initials: 'C'),
+        );
+    final codeA = (await households.as('a').invite(hidA)).code;
+    final codeC = (await households.as('c').invite(hidC)).code;
+    await _open(tester, _phone(firebase, households, 'b'), Routes.join('B' * 26));
+    expect(find.textContaining('This invite does not work'), findsOneWidget);
+    // A good link after a bad one is checked again, not left saying "does not work".
+    _router(tester).go(Routes.join(codeA));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('This invite does not work'), findsNothing);
+    await _tap(tester, find.text('I agree to share this with the household'));
+    // Then the person opens another link in the same tab: the agreement and the invite are for the new link only.
+    _router(tester).go(Routes.join(codeC));
+    await tester.pumpAndSettle();
+    expect(_enabled(tester, 'Join the household'), isFalse);
+    await _type(tester, 'Your name in the household', 'Bogdan');
+    await _tap(tester, find.text('I agree to share this with the household'));
+    await _tap(tester, find.text('Join the household'));
+    expect(await households.as('b').currentHouseholdId(), hidC);
+    expect((await households.as('a').members(hidA)).map((m) => m.name), ['Ana']);
+  });
+
   testWidgets('labels: neutral options first, chosen by the member, seen by the others', (tester) async {
     final hid = await anaHousehold();
     await bJoins(hid);
@@ -234,6 +268,45 @@ void main() {
     expect(find.text('Personal rule'), findsOneWidget);
   });
 
+  testWidgets('a label no longer offered ("Fasting days") is shown and taken off at the next save (review round 2)', (
+    tester,
+  ) async {
+    final hid = await anaHousehold();
+    await bJoins(hid);
+    households.putLegacyLabels(hid, 'b', ['Fasting days', 'No fish']);
+    await _open(tester, _phone(firebase, households, 'b'), Routes.household);
+    await _tap(tester, find.widgetWithText(NouriButton, 'Labels'));
+    expect(find.textContaining('Fasting days: no longer offered'), findsOneWidget);
+    await _tap(tester, find.text('Save'));
+    expect((await households.as('a').members(hid)).last.labels, ['No fish']);
+  });
+
+  testWidgets('signed out while in a household: the sheet says so, and Me and Household never say nothing is shared '
+      '(review round 2)', (tester) async {
+    await anaHousehold();
+    // A phone really signed in (the household service follows the sign-in, as in the app).
+    final device = FakeDevice(firebase, demo: false, store: setUpStore());
+    await device.auth.createAccount(email: 'ana@example.org', password: 'secret12');
+    final first = await _open(tester, [
+      ...device.overrides(),
+      householdServiceProvider.overrideWith(
+        (ref) => ref.watch(accountStatusProvider) is SignedIn ? households.as('a') : null,
+      ),
+      householdPollInterval.overrideWithValue(null),
+    ], Routes.me);
+    await _tap(tester, find.text('Sign out'));
+    expect(find.textContaining('You stay a member of Acasă'), findsOneWidget);
+    expect(find.text('Leave the household first'), findsOneWidget);
+    await _tap(tester, find.text('Sign out, keep my data here'));
+    expect(find.textContaining('still a member of Acasă'), findsOneWidget);
+    expect(find.textContaining('only on this phone'), findsNothing);
+    _router(tester).go(Routes.household);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('You are still a member of Acasă'), findsOneWidget);
+    expect(find.textContaining('nothing is shared with anyone'), findsNothing);
+    await _close(tester, first);
+  });
+
   testWidgets('leave: no reason asked; access ends; the household carries on for the others', (tester) async {
     final hid = await anaHousehold();
     await bJoins(hid);
@@ -241,6 +314,9 @@ void main() {
     await _tap(tester, find.text('Leave the household'));
     expect(find.text('Leave the household?'), findsOneWidget);
     expect(find.textContaining('Nobody is told why'), findsOneWidget);
+    // Review round 2: the sheet says the shared eater cards go too, and names no shared plan (there is no screen).
+    expect(find.textContaining('Any eater cards you shared leave the household too'), findsOneWidget);
+    expect(find.textContaining('plan'), findsNothing);
     expect(find.byType(EditableText), findsNothing); // no reason field
     await _tap(tester, find.widgetWithText(NouriButton, 'Leave'));
     expect(find.text('Start a household'), findsWidgets);
@@ -253,13 +329,15 @@ void main() {
     await bJoins(hid);
     final open = await households.as('a').invite(hid);
     await households.as('b').invite(hid);
-    await _open(tester, _phone(firebase, households, 'a'), Routes.household);
+    final ana = await _open(tester, _phone(firebase, households, 'a'), Routes.household);
     // The row's button says whom it removes (review round 1).
     final semantics = tester.ensureSemantics();
     expect(find.bySemanticsLabel('Remove Bogdan from the household'), findsOneWidget);
     semantics.dispose();
     await _tap(tester, find.widgetWithText(NouriButton, 'Remove'));
     expect(find.text('Remove Bogdan?'), findsOneWidget);
+    expect(find.textContaining('Any eater cards Bogdan shared leave the household too'), findsOneWidget);
+    expect(find.textContaining('shared list and plan'), findsNothing);
     await _tap(tester, find.widgetWithText(NouriButton, 'Remove').last);
     expect(find.text('Bogdan'), findsNothing);
     // Bogdan's own invite went; Ana's stay open for others but do not let Bogdan back in.
@@ -267,6 +345,14 @@ void main() {
     expect(households.invites.values.map((i) => i.createdBy), everyElement('a'));
     expect(households.removedFrom(hid), {'b'});
     expect(await households.as('b').currentHouseholdId(), isNull);
+    await _close(tester, ana);
+    // Bogdan opens a working invite: he is told honestly that he cannot join this household again, never "it expired,
+    // ask for a new one", and is offered no join (review round 2).
+    final bogdan = await _open(tester, _phone(firebase, households, 'b'), Routes.join(open.code));
+    expect(find.textContaining("You can't join this household again"), findsOneWidget);
+    expect(find.textContaining('Ask for a new one'), findsNothing);
+    expect(find.text('Join the household'), findsNothing);
+    await _close(tester, bogdan);
     await expectLater(
       households
           .as('b')

@@ -53,6 +53,24 @@ class _JoinScreenState extends ConsumerState<JoinScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(_check()));
   }
 
+  /// Which link the screen is checking: a second link opened in the same tab (a hash change) keeps this State, so
+  /// everything about the first link is reset and a check still running for it is ignored (review round 2).
+  int _generation = 0;
+
+  @override
+  void didUpdateWidget(JoinScreen old) {
+    super.didUpdateWidget(old);
+    if (old.code == widget.code) return;
+    _generation++;
+    setState(() {
+      _stage = _Stage.checking;
+      _invite = null;
+      _agreed = false;
+      _error = null;
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(_check()));
+  }
+
   @override
   void dispose() {
     _name.dispose();
@@ -61,6 +79,7 @@ class _JoinScreenState extends ConsumerState<JoinScreen> {
 
   Future<void> _check() async {
     if (!mounted) return;
+    final generation = _generation;
     final code = _code;
     final pending = ref.read(pendingInviteProvider.notifier);
     if (code == null) {
@@ -80,21 +99,24 @@ class _JoinScreenState extends ConsumerState<JoinScreen> {
     }
     // Wait for the first read of the household (is the person already in one?).
     await ref.read(householdSyncProvider.notifier).refresh();
-    if (!mounted) return;
+    if (!mounted || generation != _generation) return;
     if (ref.read(householdSyncProvider).inHousehold) {
       pending.forget(code);
       return;
     }
     HouseholdInvite? invite;
     String? problem;
+    var removed = false;
     try {
       invite = await ref.read(householdSyncProvider.notifier).lookupInvite(code);
     } on Object catch (e) {
       problem = householdProblem(e);
+      removed = e is HouseholdException && e.kind == HouseholdErrorKind.removed;
     }
-    if (!mounted) return;
-    // A code that does not work is not offered again; one that failed to load (offline) is.
-    if (invite == null && problem == null) pending.forget(code);
+    if (!mounted || generation != _generation) return;
+    // A code that does not work (or a household that removed this person) is not offered again; one that failed to
+    // load (offline) is.
+    if ((invite == null && problem == null) || removed) pending.forget(code);
     setState(() {
       _invite = invite;
       _error = problem;
@@ -108,6 +130,12 @@ class _JoinScreenState extends ConsumerState<JoinScreen> {
       setState(() => _error = 'Type the name the household will see.');
       return;
     }
+    // Join only the invite of the link on screen now (review round 2: a replaced link must never be joined).
+    final invite = _invite;
+    if (invite == null || invite.code != _code) {
+      setState(() => _error = 'This invite is still being checked. Try again in a moment.');
+      return;
+    }
     setState(() {
       _stage = _Stage.joining;
       _error = null;
@@ -115,7 +143,7 @@ class _JoinScreenState extends ConsumerState<JoinScreen> {
     final problem = await ref
         .read(householdSyncProvider.notifier)
         .join(
-          _invite!.code,
+          invite.code,
           me: MemberProfile(name: name, initials: initialsOf(name)),
         );
     if (!mounted) return;

@@ -351,7 +351,13 @@ class ShownPrompt {
 
   ShownPrompt withOutcome(PromptOutcome outcome) => ShownPrompt(reminder: reminder, shownAt: shownAt, outcome: outcome);
 
+  /// Stable across devices: one reminder (date and kind, [Reminder.sameAs]) is shown at most once per person, so a
+  /// synced history merges entry by entry (packages/sync merge: lists of maps with ids; review round 2: the history
+  /// of one phone was dropped when two phones showed prompts the same day, and the 0012 back-off counted half).
+  String get id => '${isoDate(reminder.date)}/${reminder.kind}';
+
   Map<String, Object?> toJson() => {
+    'id': id,
     'reminder': reminder.toJson(),
     'shownAt': shownAt.toIso8601String(),
     'outcome': outcome.name,

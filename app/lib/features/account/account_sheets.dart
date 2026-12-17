@@ -11,13 +11,16 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nouri_sync/nouri_sync.dart';
 
 import '../../data/sync/sync_controller.dart';
 import '../../design/design.dart';
+import '../../router.dart';
 import '../chat_me/widgets/settings_rows.dart';
 import '../chat_me/widgets/sheets.dart';
+import '../household/household_sync.dart';
 import '../onboarding/widgets/setup_page.dart';
 import 'account_state.dart';
 import 'google_sign_in.dart';
@@ -726,6 +729,8 @@ class _SignOutSheetState extends ConsumerState<SignOutSheet> {
   @override
   Widget build(BuildContext context) {
     final syncing = ref.watch(syncControllerProvider).active;
+    // Signing out does not leave the household (review round 2): the sheet says so and offers leaving first.
+    final household = ref.watch(householdSyncProvider.select((v) => v.inHousehold ? (v.info?.name ?? '') : null));
     return NouriSheet(
       title: 'Sign out?',
       children: [
@@ -735,6 +740,23 @@ class _SignOutSheetState extends ConsumerState<SignOutSheet> {
                     'if it can.'
               : 'Your account and your other devices are not changed.',
         ),
+        if (household != null) ...[
+          _Paragraph(
+            'You stay a member of ${household.isEmpty ? 'your household' : household}: the others still see your '
+            'name and the labels you chose. To leave it, leave the household first; signed out, you can\'t.',
+          ),
+          NouriButton(
+            label: 'Leave the household first',
+            variant: NouriButtonVariant.secondary,
+            expand: true,
+            onPressed: _busy
+                ? null
+                : () {
+                    Navigator.of(context).pop();
+                    GoRouter.of(context).go(Routes.household);
+                  },
+          ),
+        ],
         _Paragraph(
           syncing
               ? 'Removing deletes everything Nouri keeps on this phone. What was synced stays in your account; what '

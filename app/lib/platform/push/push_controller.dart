@@ -234,7 +234,13 @@ class PushController extends Notifier<PushState> {
     final uid = _uid;
     if (client == null || uid == null) return PushEnableResult.failed;
     state = state.copyWith(busy: true, clearProblem: true);
-    final result = await client.enable(uid: uid, settings: _settings(), today: isoDate(_today));
+    PushEnableResult result;
+    try {
+      result = await client.enable(uid: uid, settings: _settings(), today: isoDate(_today));
+    } on Object {
+      // Never left "Turning on…" (review round 2).
+      result = PushEnableResult.failed;
+    }
     if (!ref.mounted) return result;
     state = state.copyWith(
       busy: false,
@@ -251,7 +257,12 @@ class PushController extends Notifier<PushState> {
     final uid = _uid;
     if (client == null || uid == null) return true;
     state = state.copyWith(busy: true, clearProblem: true);
-    final done = await client.disable(uid: uid);
+    bool done;
+    try {
+      done = await client.disable(uid: uid);
+    } on Object {
+      done = false;
+    }
     if (!ref.mounted) return done;
     state = state.copyWith(busy: false, on: !done && state.on);
     return done;
@@ -265,14 +276,31 @@ class PushController extends Notifier<PushState> {
     if (ref.mounted) state = state.copyWith(on: false);
   }
 
-  /// "Delete all my data": true when it may go ahead (nothing on the Worker, or it was deleted there first).
+  /// "Delete all my data" while syncing (everywhere): true when it may go ahead (nothing on the Worker, or it was
+  /// deleted there first, on every device).
   Future<bool> beforeDeleteAll() async {
     try {
       await deleteEverything();
       return true;
-    } on PushException {
+    } on Object {
       return false;
     }
+  }
+
+  /// "Delete all my data" on this phone only: this device leaves the Worker (best effort), never the person's other
+  /// devices. False when the Worker could not be told; the delete goes ahead anyway (review round 2).
+  Future<bool> beforeDeleteHere() async {
+    final client = _client;
+    final uid = _uid;
+    if (client == null || uid == null) return true;
+    bool told;
+    try {
+      told = await client.forgetThisDevice(uid: uid);
+    } on Object {
+      told = false;
+    }
+    if (ref.mounted) state = state.copyWith(on: false);
+    return told;
   }
 
   void _onTap(PushTap tap) {

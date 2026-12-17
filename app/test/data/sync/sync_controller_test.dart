@@ -15,6 +15,7 @@ import 'package:nouri/data/sync/sync_controller.dart';
 import 'package:nouri/data/sync/sync_storage.dart';
 import 'package:nouri/features/account/account_state.dart';
 import 'package:nouri/features/chat_me/me_state.dart';
+import 'package:nouri/features/habits/habit_state.dart';
 import 'package:nouri/features/today_log/water_state.dart';
 import 'package:nouri/features/voice/dictation.dart';
 import 'package:nouri/data/sync/record_versions.dart';
@@ -58,8 +59,17 @@ class _GatedAccount implements SyncAccount {
   Future<void> writeConsent(SyncConsent consent) => inner.writeConsent(consent);
 
   @override
-  Future<void> deleteEverything({Future<void> Function()? beforeDelete}) =>
-      inner.deleteEverything(beforeDelete: beforeDelete);
+  String? get consentEpoch => inner.consentEpoch;
+
+  /// Called after the records are deleted and before deleteEverything returns (the household, invites and user doc
+  /// requests, then the auth delete, are still to come in the real client).
+  Future<void> Function()? midDelete;
+
+  @override
+  Future<void> deleteEverything({Future<void> Function()? beforeDelete}) async {
+    await inner.deleteEverything(beforeDelete: beforeDelete);
+    await midDelete?.call();
+  }
 }
 
 class _GatedRemote implements SyncRemote {
@@ -335,6 +345,39 @@ void main() {
     await settle();
     expect(c.data('water'), b.data('water'));
   });
+
+  test(
+    'switched off and on again elsewhere while a third phone slept: its records go back too (review round 2)',
+    () async {
+      final a = _Phone(FakeDevice(server));
+      await a.signUp();
+      await a.sync.turnOn(_everyday);
+      final b = _Phone(FakeDevice(server, store: MemoryUserDataRepository()));
+      await b.signIn();
+      await b.sync.turnOn(_everyday);
+      final c = _Phone(FakeDevice(server, store: MemoryUserDataRepository()));
+      await c.signIn();
+      await c.sync.turnOn(_everyday);
+      await settle();
+      // Only C holds the habit; B does not open Nouri before the off/on.
+      c.app.read(habitProvider.notifier).save(cue: 'after coffee', action: 'a glass of water');
+      await c.syncNow();
+      expect(server.records(uid()).keys, contains('habit'));
+      expect(await a.sync.turnOff(), SyncActionResult.done);
+      await b.syncNow();
+      expect(await b.sync.turnOn(_everyday), SyncActionResult.done);
+      await settle();
+      expect(server.records(uid()).keys, isNot(contains('habit')));
+      // C wakes up: the account's sync is on (again), its habit equals its old base.
+      await c.syncNow();
+      expect(server.records(uid()).keys, contains('habit'), reason: "C's record is back in the account");
+      final d = _Phone(FakeDevice(server, store: MemoryUserDataRepository()));
+      await d.signIn();
+      await d.sync.turnOn(_everyday);
+      await settle();
+      expect(d.data('habit'), c.data('habit'));
+    },
+  );
 
   test(
     '"Delete all my data" while syncing: deleted here, tombstones in the account, wiped on the other device',
@@ -854,6 +897,34 @@ void main() {
       gated.gate = null;
       gate.complete();
     }
+
+    test(
+      'a run slower than the 20 s wait still writes nothing back under the deleted account (review round 2)',
+      () async {
+        await a.sync.turnOn(_everyday);
+        await settle();
+        a.app.read(waterLogProvider.notifier).addMl(250);
+        await settle();
+        // The run's pull is held past deleteAccount's wait.
+        gated.holdPull = true;
+        final gate = gated.gate = Completer<void>();
+        unawaited(a.sync.syncNow());
+        await settle();
+        expect(gated.waiting, isTrue);
+        final id = uid();
+        expect(await a.device.auth.reauthenticate(password: 'secret12'), SignInResult.done);
+        gated.midDelete = () async {
+          // The slow pull answers while the deletion's later requests are still in flight (signed in still).
+          gated.gate = null;
+          gate.complete();
+          await Future<void>.delayed(const Duration(milliseconds: 200));
+        };
+        expect(await a.sync.deleteAccount(removeLocal: false), SignInResult.done);
+        await settle();
+        expect(server.records(id), isEmpty, reason: 'nothing written back under the deleted account');
+      },
+      timeout: const Timeout(Duration(seconds: 90)),
+    );
 
     test('deleting the account waits for it, so it cannot write records back under the deleted account', () async {
       await a.sync.turnOn(_everyday);

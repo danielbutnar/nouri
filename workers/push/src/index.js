@@ -154,9 +154,12 @@ export function createWorker(deps = {}) {
         for (const k of Object.keys(body)) if (k !== 'endpoint') throw new InputError(`${k} is not allowed`);
         if (typeof body.endpoint !== 'string') throw new InputError('endpoint or everything: true is needed');
         await store.removeSubscription(pid, body.endpoint);
-        // Without a device nothing can be sent, so nothing is kept.
+        // Without a device nothing can be sent, so nothing is kept, except the log of what was already sent
+        // (pseudonym, date, prompt key), which ages out with everyone's after KEEP_DAYS: off and on again the same
+        // day (the app does it itself for a safety hold) must not reset the 0012 daily budget and weekly ceiling
+        // (review round 2). `{everything: true}` (account deletion, "Delete all my data") removes the log too.
         if ((await store.countSubscriptions(pid)) === 0) {
-          await store.deletePerson(pid);
+          await store.deletePerson(pid, { keepSent: true });
           return { ok: true, deleted: 'everything' };
         }
         return { ok: true, deleted: 'subscription' };

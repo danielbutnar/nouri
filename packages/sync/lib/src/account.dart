@@ -21,6 +21,12 @@ abstract interface class SyncAccount {
   /// switched off (`syncConsentAt == null`).
   Future<SyncConsent> readConsent();
 
+  /// When the account's sync was last switched on (`syncConsentAt`), as text, from the last [readConsent]; null when
+  /// it is off or not read yet. It changes only when sync goes from off to on, so a device that sees a value other
+  /// than the one its bases were made under knows the server copy was deleted and remade meanwhile
+  /// ([SyncEngine.detachBases], review round 2).
+  String? get consentEpoch;
+
   /// Stores [consent] for the account (creating the account document on first use). [SyncConsent.off] clears
   /// `syncConsentAt`; the caller removes the server copy of the records ([SyncEngine.withdrawConsent]).
   Future<void> writeConsent(SyncConsent consent);
@@ -51,7 +57,15 @@ class FirestoreSyncAccount implements SyncAccount {
   String get _user => 'users/$uid';
 
   @override
-  Future<SyncConsent> readConsent() async => consentOf(await client.get(_user));
+  String? consentEpoch;
+
+  @override
+  Future<SyncConsent> readConsent() async {
+    final doc = await client.get(_user);
+    final at = doc?.fields['syncConsentAt'];
+    consentEpoch = at is DateTime ? at.toUtc().toIso8601String() : at?.toString();
+    return consentOf(doc);
+  }
 
   /// The consent an account document says (exposed for tests).
   static SyncConsent consentOf(FirestoreDocument? doc) {
@@ -64,12 +78,15 @@ class FirestoreSyncAccount implements SyncAccount {
     final existing = await client.get(_user);
     final on = consent.everyday;
     final fields = <String, Object?>{'healthSyncConsent': on && consent.health, if (!on) 'syncConsentAt': null};
-    // The consent time is the server's (REQUEST_TIME), never the device clock (0009); createdAt only on creation.
+    // The consent time is the server's (REQUEST_TIME), never the device clock (0009); createdAt only on creation. It
+    // is stamped only when sync goes from off to on (it is the epoch other devices compare, [consentEpoch]): changing
+    // the health switch while sync stays on keeps it.
+    final wasOn = existing?.fields['syncConsentAt'] != null;
     await client.commit([
       FirestoreWrite.merge(
         _user,
         fields,
-        serverTimestamps: [if (on) 'syncConsentAt', if (existing == null) 'createdAt'],
+        serverTimestamps: [if (on && !wasOn) 'syncConsentAt', if (existing == null) 'createdAt'],
         precondition: Precondition.exists(existing != null),
       ),
     ]);
@@ -79,6 +96,16 @@ class FirestoreSyncAccount implements SyncAccount {
   Future<void> deleteEverything({Future<void> Function()? beforeDelete}) async {
     if (beforeDelete != null) await beforeDelete();
     final user = await client.get(_user);
+    // Sync off for the account first: from here the rules refuse every record write, so a run still under way on
+    // this phone or another cannot write records back after they are deleted (review round 2).
+    if (user != null && user.fields['syncConsentAt'] != null) {
+      await client.commit([
+        FirestoreWrite.merge(_user, const {
+          'syncConsentAt': null,
+          'healthSyncConsent': false,
+        }, precondition: const Precondition.exists(true)),
+      ]);
+    }
     final docs = await client.listDocuments('$_user/records');
     final deletes = [for (final d in docs) FirestoreWrite.delete(d.path)];
     for (var i = 0; i < deletes.length; i += 500) {
@@ -133,21 +160,32 @@ class MemorySyncAccount implements SyncAccount {
   /// When set, every call throws it (e.g. offline).
   Object? failWith;
 
-  MemorySyncAccount([MemorySyncRemote? records]) : records = records ?? MemorySyncRemote();
+  MemorySyncAccount([MemorySyncRemote? records]) : records = records ?? MemorySyncRemote() {
+    // As the rules: records are written only while the account's sync is on (review round 2).
+    this.records.writesAllowed ??= () => stored?.everyday ?? false;
+  }
 
   void _check() {
     if (failWith != null) throw failWith!;
   }
 
+  /// How many times sync went from off to on (the stand-in for `syncConsentAt`).
+  int _epoch = 0;
+
+  @override
+  String? consentEpoch;
+
   @override
   Future<SyncConsent> readConsent() async {
     _check();
+    consentEpoch = (stored?.everyday ?? false) ? 'epoch-$_epoch' : null;
     return stored ?? SyncConsent.off;
   }
 
   @override
   Future<void> writeConsent(SyncConsent consent) async {
     _check();
+    if (consent.everyday && !(stored?.everyday ?? false)) _epoch++;
     stored = SyncConsent(everyday: consent.everyday, health: consent.everyday && consent.health);
   }
 

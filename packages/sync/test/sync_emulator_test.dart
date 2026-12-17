@@ -141,6 +141,10 @@ void main() {
     final first = AuthClient(_config);
     uid = (await first.signUp(email: 'ana@example.org', password: 'secret12')).uid;
     devices = [_Device('a', first, consent: consent)];
+    // The rules write records only while the account's sync is on (review round 2).
+    if (consent.everyday) {
+      await FirestoreSyncAccount(devices.first.firestore, uid: uid, device: 'a').writeConsent(consent);
+    }
     for (var i = 1; i < count; i++) {
       final auth = AuthClient(_config);
       await auth.signInWithPassword(email: 'ana@example.org', password: 'secret12');
@@ -423,6 +427,41 @@ void main() {
     expect(a.data('plan'), {'days': 7});
     await b.sync();
     expect(b.data('plan'), {'days': 7});
+  });
+
+  test('review round 2: switched off on A while B is between pull and push: the server copy stays deleted', () async {
+    if (!await fresh()) return;
+    final [a, b] = devices;
+    await a.save('water', {'size': 'glass', 'ml': 250});
+    await a.sync();
+    await b.sync();
+    await b.save('water', {'size': 'glass', 'ml': 500});
+    await b.save('plan', {'days': 7});
+    // A's "turn off": the account's consent first, then the server copy (SyncController.turnOff).
+    b.remote.beforeCommit = () async {
+      await FirestoreSyncAccount(a.firestore, uid: uid, device: 'a').writeConsent(SyncConsent.off);
+      expect((await a.engine.withdrawConsent()).outcome, SyncOutcome.ok);
+    };
+    final r = await b.engine.sync();
+    expect(r.outcome, SyncOutcome.failed, reason: 'the rules refuse record writes with sync off');
+    final owner = FirestoreClient(_config, idToken: () async => 'owner');
+    addTearDown(owner.close);
+    expect(await owner.listDocuments('users/$uid/records'), isEmpty);
+    expect(b.data('plan'), {'days': 7}, reason: 'B keeps its own copy');
+  });
+
+  test('review round 2: account deletion switches sync off first, so a late push is refused', () async {
+    if (!await fresh()) return;
+    final [a, b] = devices;
+    await b.save('plan', {'days': 7});
+    // B's run (or a run on A that outlasted the wait) reaches its push while the account's data is being deleted.
+    b.remote.beforeCommit = () => FirestoreSyncAccount(a.firestore, uid: uid, device: 'a').deleteEverything();
+    final r = await b.engine.sync();
+    expect(r.outcome, SyncOutcome.failed);
+    final owner = FirestoreClient(_config, idToken: () async => 'owner');
+    addTearDown(owner.close);
+    expect(await owner.listDocuments('users/$uid/records'), isEmpty);
+    expect(await owner.get('users/$uid'), isNull);
   });
 
   test('account deleted on one device: the other is signed out and forgets the synced data', () async {

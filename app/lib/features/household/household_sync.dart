@@ -29,6 +29,7 @@ import 'package:nouri_sync/nouri_sync.dart';
 import '../../data/demo_mode.dart';
 import '../../data/storage/records.dart';
 import '../../data/sync/sync_config.dart';
+import '../../data/sync/sync_storage.dart';
 import '../account/account_state.dart';
 import '../account/firebase_auth_repository.dart';
 
@@ -152,6 +153,9 @@ String householdProblem(Object error) {
     HouseholdErrorKind.inOtherHousehold =>
       'You are already in a household. Nouri keeps one household per person: leave it first.',
     HouseholdErrorKind.notMember || HouseholdErrorKind.refused => 'You are no longer in this household.',
+    // No "ask for a new invite": no invite to this household works for them (review round 2).
+    HouseholdErrorKind.removed =>
+      "You can't join this household again: you were removed from it. Other households are open to you.",
     HouseholdErrorKind.failed => "Couldn't reach the household. Try again.",
   };
 }
@@ -253,6 +257,37 @@ final householdOutboxRecord = RecordType<HouseholdOutbox>(
 );
 
 final householdSyncProvider = NotifierProvider<HouseholdSync, HouseholdView>(HouseholdSync.new);
+
+/// The name of the household this phone's account was last read to be in, kept on the phone (under the account's
+/// device keys, never synced) so that while signed out Me, Household and the sign-out sheet do not claim that nothing
+/// is shared: the membership goes on on the server until the person leaves (review round 2). Null when not in one,
+/// in a build without accounts, or after "Sign out and remove my data" or account deletion.
+final lastHouseholdProvider = NotifierProvider<LastHousehold, String?>(LastHousehold.new);
+
+class LastHousehold extends Notifier<String?> {
+  static const _key = 'household';
+
+  SyncStorage? get _storage => ref.read(firebaseConfigProvider).enabled ? ref.read(syncStorageProvider) : null;
+
+  @override
+  String? build() {
+    try {
+      return _storage?.readAccount(_key);
+    } on StateError {
+      return null;
+    }
+  }
+
+  Future<void> set(String? name) async {
+    if (name == state) return;
+    state = name;
+    try {
+      await _storage?.writeAccount(_key, name);
+    } on StateError {
+      // No sync storage in this build.
+    }
+  }
+}
 
 class HouseholdSync extends Notifier<HouseholdView> {
   HouseholdService? _service;
@@ -367,6 +402,7 @@ class HouseholdSync extends Notifier<HouseholdView> {
       if (_service != service) return;
       if (hid == null) {
         _clearWaiting();
+        unawaited(ref.read(lastHouseholdProvider.notifier).set(null));
         state = state.copyWith(loaded: true, clearId: true, clearProblem: true);
         _lastRead = DateTime.now();
         return;
@@ -385,6 +421,7 @@ class HouseholdSync extends Notifier<HouseholdView> {
       final eaters = results[2] as List<EaterCardData>;
       final list = results[3] as List<SharedListItem>;
       if (_service != service) return;
+      unawaited(ref.read(lastHouseholdProvider.notifier).set(info.name));
       state = state.copyWith(
         loaded: true,
         id: hid,
@@ -442,6 +479,7 @@ class HouseholdSync extends Notifier<HouseholdView> {
     final kind = error is HouseholdException ? error.kind : null;
     if (kind == HouseholdErrorKind.refused || kind == HouseholdErrorKind.notMember) {
       _clearWaiting();
+      unawaited(ref.read(lastHouseholdProvider.notifier).set(null));
       // Removed, or the household is gone: nothing of it stays on screen.
       state = state.copyWith(loaded: true, clearId: true, problem: householdProblem(error));
       return;
@@ -656,24 +694,10 @@ class LocalEaters extends Notifier<List<EaterCardData>> with PersistedNotifier<L
   void remove(String id) => state = [...state.where((c) => c.id != id)];
 }
 
-/// The rule labels a member may share (research/household §3.5, R7): neutral options first, so a label never has to
-/// say why. The member chooses; nothing is shared until they do.
-const neutralLabels = ['Personal rule', "Can't eat some foods", 'Some dishes don\'t work for me'];
+/// The rule labels a member may share (research/household §3.5, R7) and the eater-card age bands (0014 decision 2):
+/// one list each in packages/sync, which the Firestore rules repeat and enforce (review round 2).
+const neutralLabels = neutralHouseholdLabels;
 
-const specificLabels = [
-  'No peanuts',
-  'No nuts',
-  'No gluten',
-  'No lactose',
-  'No pork',
-  'No fish',
-  'No raw fish',
-  'Vegetarian',
-  // Neutral wording (research/household 3.4: "fasting" can reveal religious belief; review round 1).
-  'Meat-free days',
-  'Less salt',
-  'Not spicy',
-];
+const specificLabels = specificHouseholdLabels;
 
-/// Age bands for eater cards (0014 decision 2: no exact ages needed).
-const ageBands = ['0-4', '5-9', '10-15', '16+'];
+const ageBands = eaterAgeBands;

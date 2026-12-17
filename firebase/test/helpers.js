@@ -41,7 +41,7 @@ export function member(role, extra = {}) {
     name: role === 'owner' ? 'Ana' : 'Bogdan',
     initials: role === 'owner' ? 'A' : 'B',
     role,
-    labels: ['no peanuts'],
+    labels: ['No peanuts'],
     joinedAt: serverTimestamp(),
     consentAt: serverTimestamp(),
     ...extra,

@@ -159,15 +159,21 @@ describe('removed means removed (F1)', () => {
       joinBatch(as(env, 'bob'), 'h1', 'bob', joinDoc(CODE_H1, { name: 'Bob', initials: 'B' }), { user: 'merge' }),
     );
   });
-  test('only the owner reads, writes or lifts markers; the removed person neither sees nor lifts theirs', async () => {
+  test('only the owner reads, writes or lifts markers; the removed person may only read their own', async () => {
     await put(env, 'households/h1/members/erin', { ...member('adult'), joinedAt: Timestamp.now(), consentAt: Timestamp.now() });
     await assertSucceeds(removeBatch(as(env, 'alice'), 'h1', 'erin'));
     for (const uid of ['bob', 'erin', 'carol', 'dave']) {
       const db = as(env, uid);
-      await assertFails(getDoc(doc(db, 'households/h1/removed/erin')));
+      if (uid !== 'erin') await assertFails(getDoc(doc(db, 'households/h1/removed/erin')));
       await assertFails(getDocs(collection(db, 'households/h1/removed')));
       await assertFails(deleteDoc(doc(db, 'households/h1/removed/erin')));
     }
+    // Review round 2: the removed person may read their own marker, so the app can say honestly that they cannot
+    // join again (instead of "the invite expired, ask for a new one"). Never anyone else's, never the list.
+    await assertSucceeds(getDoc(doc(as(env, 'erin'), 'households/h1/removed/erin')));
+    await assertFails(getDoc(doc(as(env, 'erin'), 'households/h1/removed/bob')));
+    // A person who was never removed reads that no marker exists (an absent doc), which tells them nothing new.
+    await assertSucceeds(getDoc(doc(as(env, 'carol'), 'households/h1/removed/carol')));
     // A plain member cannot block someone either.
     await assertFails(setDoc(doc(as(env, 'bob'), 'households/h1/removed/alice'), { removedAt: serverTimestamp() }));
   });

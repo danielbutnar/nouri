@@ -42,6 +42,10 @@ class SyncMeta {
   bool get hasBase => baseUpdateTime != null;
   bool get hasLiveBase => hasBase && !baseDeleted;
 
+  /// The data last synced is known but the server copy it matched is gone ([SyncEngine.detachBases]): the next push
+  /// writes the record again, and a merge with a copy another device put back still uses it as the common base.
+  bool get hasDetachedBase => baseUpdateTime == null && baseData != null && !baseDeleted;
+
   SyncMeta copyWith({bool? dirty, int? remoteNewer, bool clearRemoteNewer = false}) => SyncMeta(
     baseData: baseData,
     baseUpdateTime: baseUpdateTime,

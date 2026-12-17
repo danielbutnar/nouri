@@ -753,6 +753,206 @@ void main() {
     });
   });
 
+  group('consent ends while another run is under way (review round 2)', () {
+    test('switched off on phone A between B\'s pull and B\'s push: nothing comes back to the server', () async {
+      // The account's consent lives on the account document; the rules (and MemorySyncAccount) refuse record writes
+      // once it is off.
+      final account = MemorySyncAccount(server);
+      await account.writeConsent(everyday);
+      final a = Device('a', server), b = Device('b', server);
+      await a.save('water', {
+        'size': 'glass',
+        'days': {'2026-12-17': 250},
+      });
+      await a.sync();
+      await b.sync();
+      await b.save('water', {
+        'size': 'glass',
+        'days': {'2026-12-17': 500},
+      });
+      await b.save('plan', {'start': '2026-12-17', 'length': 7});
+      var withdrew = false;
+      server.beforeCommit = (writes) async {
+        if (withdrew) return;
+        withdrew = true;
+        // A's "turn off": the consent first, then the server copy.
+        await account.writeConsent(SyncConsent.off);
+        expect((await a.engine.withdrawConsent()).outcome, SyncOutcome.ok);
+      };
+      final report = await b.sync();
+      expect(report.outcome, SyncOutcome.failed);
+      expect(server.docs, isEmpty, reason: 'the person switched sync off: the server copy stays deleted');
+      // B keeps its own copy.
+      expect(b.data('plan'), isNotNull);
+    });
+
+    test('a run told to stop (account deletion) commits nothing more', () async {
+      final a = Device('a', server);
+      await a.save('water', {'size': 'glass'});
+      var stop = false;
+      a.engine.stopped = () => stop;
+      server.beforeCommit = (_) async => fail('no commit once stopped');
+      stop = true;
+      final report = await a.sync();
+      expect(report.outcome, SyncOutcome.disabled);
+      expect(server.docs, isEmpty);
+    });
+
+    test('stopped after the first round\'s conflict: the second round is not sent', () async {
+      final a = Device('a', server), b = Device('b', server);
+      await a.save('water', {'size': 'glass'});
+      await a.sync();
+      await b.sync();
+      await b.save('water', {'size': 'mug'});
+      var stop = false;
+      b.engine.stopped = () => stop;
+      var commits = 0;
+      server.beforeCommit = (writes) async {
+        commits++;
+        if (commits == 1) {
+          // The doc goes (account deletion under way) and the run is told to stop.
+          server.docs.clear();
+          stop = true;
+        }
+      };
+      await b.sync();
+      expect(commits, 1);
+      expect(server.docs, isEmpty);
+    });
+  });
+
+  group('two phones adding to the same record the same day (review round 2)', () {
+    const v = {...versions, 'shop': 1, 'reminders': 1};
+    Future<(Device, Device)> twoSynced(String key, Map<String, Object?> start) async {
+      final a = Device('a', server, versions: v), b = Device('b', server, versions: v);
+      await a.save(key, start);
+      await a.sync();
+      await b.sync();
+      return (a, b);
+    }
+
+    Future<void> converge(Device a, Device b) async {
+      await a.sync();
+      await b.sync();
+      await a.sync();
+    }
+
+    test('snacks logged on each phone: both stay', () async {
+      Map<String, Object?> item(String n) => {'name': n, 'picture': n, 'time': '10:00'};
+      Map<String, Object?> day(List<Object?> extras) => {'date': '2026-12-17', 'paused': false, 'extras': extras};
+      final (a, b) = await twoSynced('today', day([]));
+      await a.save('today', day([item('iaurt')]));
+      await b.save('today', day([item('mar')]));
+      await converge(a, b);
+      expect(a.data('today')!['extras'], [item('mar'), item('iaurt')]);
+      expect(b.data('today'), a.data('today'));
+    });
+
+    test('shopping ticks on each phone: both stay; an untick on one phone stays unticked', () async {
+      final (a, b) = await twoSynced('shop', {
+        'inBasket': ['oua'],
+        'ranOut': <Object?>[],
+      });
+      await a.save('shop', {
+        'inBasket': ['oua', 'rosii'],
+        'ranOut': <Object?>[],
+      });
+      await b.save('shop', {
+        'inBasket': ['lapte'],
+        'ranOut': <Object?>[],
+      });
+      await converge(a, b);
+      expect(a.data('shop')!['inBasket'], unorderedEquals(['rosii', 'lapte']));
+      expect(b.data('shop'), a.data('shop'));
+      expect(serverData(server, 'shop'), a.data('shop'));
+    });
+
+    test('a glass of water on each phone: two glasses', () async {
+      final (a, b) = await twoSynced('water', {
+        'size': 'glass',
+        'days': {'2026-12-17': 250},
+      });
+      await a.save('water', {
+        'size': 'glass',
+        'days': {'2026-12-17': 500},
+      });
+      await b.save('water', {
+        'size': 'glass',
+        'days': {'2026-12-17': 500},
+      });
+      await converge(a, b);
+      expect(a.data('water')!['days'], {'2026-12-17': 750});
+      expect(b.data('water'), a.data('water'));
+      // Synced again with nothing new: the total stays (no counting twice).
+      await converge(a, b);
+      expect(serverData(server, 'water')!['days'], {'2026-12-17': 750});
+    });
+
+    test('prompts shown on each phone: the history keeps both', () async {
+      Map<String, Object?> shown(String kind, int minute) => {
+        'id': '2026-12-17/$kind',
+        'reminder': {'date': '2026-12-17', 'minute': minute, 'kind': kind},
+        'shownAt': '2026-12-17T12:00:00.000',
+        'outcome': 'pending',
+      };
+      Map<String, Object?> rec(List<Object?> s) => {
+        'state': {'shown': s},
+      };
+      final (a, b) = await twoSynced('reminders', rec([]));
+      await a.save('reminders', rec([shown('lunch', 720)]));
+      await b.save('reminders', rec([shown('dinner', 1140)]));
+      await converge(a, b);
+      expect((a.data('reminders')!['state'] as Map)['shown'], hasLength(2));
+      expect(b.data('reminders'), a.data('reminders'));
+    });
+  });
+
+  group('sync switched off and on elsewhere while this phone slept (review round 2)', () {
+    test('the sleeping phone puts back what only it holds, and takes the newer edits made since', () async {
+      final a = Device('a', server), b = Device('b', server), c = Device('c', server);
+      await a.save('water', {'size': 'glass', 'ml': 250});
+      await a.sync();
+      await b.sync();
+      await c.sync();
+      await c.save('plan', {'habit': 'after coffee'});
+      await c.sync();
+      expect(server.docs.keys, containsAll(['water', 'plan']));
+      // A switches sync off (the server copy goes); B sees it, forgets its bases, and is switched on again.
+      await a.engine.withdrawConsent();
+      await b.engine.forgetBases();
+      b.engine.consent = everyday;
+      await b.sync();
+      await b.save('water', {'size': 'mug', 'ml': 250});
+      await b.sync();
+      // C slept through it. Its next run learns that the account's sync was switched on again since its bases were
+      // made (the app compares the consent's time) and detaches them: nothing it holds is on the server any more.
+      await c.engine.detachBases();
+      final r = await c.sync();
+      expect(r.outcome, SyncOutcome.ok);
+      expect(serverData(server, 'plan'), {'habit': 'after coffee'}, reason: "C's record is back in the account");
+      // The old base still guides the merge: C had not changed water, so B's newer edit wins, not C's stale copy.
+      expect(serverData(server, 'water'), {'size': 'mug', 'ml': 250});
+      expect(c.data('water'), {'size': 'mug', 'ml': 250});
+      final d = Device('d', server);
+      await d.sync();
+      expect(d.store.recordKeys, containsAll(['water', 'plan']));
+    });
+
+    test('a change C made while asleep still wins over the stale server field it changed', () async {
+      final a = Device('a', server), c = Device('c', server);
+      await a.save('water', {'size': 'glass', 'ml': 250});
+      await a.sync();
+      await c.sync();
+      await a.engine.withdrawConsent();
+      a.engine.consent = everyday;
+      await a.sync(); // A switched on again: pushes its own copy.
+      await c.save('water', {'size': 'glass', 'ml': 500});
+      await c.engine.detachBases();
+      await c.sync();
+      expect(serverData(server, 'water'), {'size': 'glass', 'ml': 500});
+    });
+  });
+
   group('first sync with data on both sides (F2)', () {
     test('neverSynced until the first sync, and again after consent is withdrawn', () async {
       final a = Device('a', server);

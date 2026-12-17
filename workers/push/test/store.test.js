@@ -117,6 +117,21 @@ for (const [name, make] of [
       assert.ok(other.person && other.subs.length === 1 && other.skips.length === 1 && other.sent.length === 1);
     });
 
+    test('deletePerson with keepSent keeps only the sent log (review round 2)', async () => {
+      const s = make();
+      await s.putPerson({ pid: 'p1', settings, since: '2026-12-01', nowMs: 1 });
+      await s.addSubscription('p1', sub('p1'), 1);
+      await s.addSkip('p1', '2026-12-16', 'capture');
+      await s.claim('p1', '2026-12-16', 'capture:dinner', 1);
+      await s.deletePerson('p1', { keepSent: true });
+      const left = await s.dump('p1');
+      assert.equal(left.person, null);
+      assert.deepEqual(left.subs, []);
+      assert.deepEqual(left.skips, []);
+      assert.equal(left.sent.length, 1);
+      assert.deepEqual(await s.history('2026-12-16'), [{ pid: 'p1', date: '2026-12-16', key: 'capture:dinner' }]);
+    });
+
     test('prune drops old rows and people not seen for long', async () => {
       const s = make();
       await s.putPerson({ pid: 'old', settings, since: '2026-09-01', nowMs: 100 });

@@ -120,7 +120,14 @@ class FakePushWorker {
     }
   }
 
-  PushApi api() => PushApi(baseUrl: 'https://push.example.invalid', idToken: () async => 'id-token', client: client);
+  /// When set, what fetching the ID token does instead of answering `id-token` (e.g. throw offline).
+  Future<String> Function()? idToken;
+
+  PushApi api() => PushApi(
+    baseUrl: 'https://push.example.invalid',
+    idToken: () => idToken?.call() ?? Future.value('id-token'),
+    client: client,
+  );
 }
 
 /// [PushStore] in memory.

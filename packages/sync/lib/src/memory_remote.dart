@@ -2,6 +2,7 @@
 /// devices in tests (packages/sync and the app). Counts reads and writes the way Firestore bills them.
 library;
 
+import 'firestore.dart';
 import 'remote.dart';
 
 class MemorySyncRemote implements SyncRemote {
@@ -16,6 +17,10 @@ class MemorySyncRemote implements SyncRemote {
 
   /// Called before a commit is applied (tests use it to slip in another device's write).
   Future<void> Function(List<RemoteWrite> writes)? beforeCommit;
+
+  /// When set and it answers false, a commit that writes (not only removes) a record is refused as the rules refuse
+  /// it while the account's sync is off (review round 2). [MemorySyncAccount] sets it from its consent.
+  bool Function()? writesAllowed;
 
   int _clock = 0;
 
@@ -60,6 +65,9 @@ class MemorySyncRemote implements SyncRemote {
     _check();
     if (writes.length > maxBatch) throw ArgumentError('At most $maxBatch writes per commit.');
     await beforeCommit?.call(writes);
+    if (writes.any((w) => !w.remove) && !(writesAllowed?.call() ?? true)) {
+      throw const FirestoreException(FirestoreErrorKind.permissionDenied, 'PERMISSION_DENIED', 'sync is off');
+    }
     for (final w in writes) {
       final current = docs[w.key];
       if (w.ifAbsent && current != null) throw SyncConflict('${w.key} exists');

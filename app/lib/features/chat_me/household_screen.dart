@@ -128,11 +128,20 @@ class _JustYou extends ConsumerWidget {
               ],
             ),
           ),
-          const NouriNote(
-            text:
-                'Inviting others comes with sync. Until then Nouri plans, scales recipes and writes the '
-                'shopping list for you alone, and nothing is shared with anyone.',
-          ),
+          // Signed out while still in a household (review round 2): the membership goes on on the server, so the
+          // screen never says that nothing is shared.
+          if (ref.watch(lastHouseholdProvider) case final name?)
+            NouriNote(
+              text:
+                  'You are still a member of $name with your account: the others there see your name and the labels '
+                  'you chose. Sign in (Me › Account) to leave it.',
+            )
+          else
+            const NouriNote(
+              text:
+                  'Inviting others comes with sync. Until then Nouri plans, scales recipes and writes the '
+                  'shopping list for you alone, and nothing is shared with anyone.',
+            ),
         ],
       ),
     );

@@ -263,6 +263,25 @@ class PushClient {
     await _forgetDevice();
   });
 
+  /// "Delete all my data" on this phone only (not syncing): only this device's own subscription leaves the Worker
+  /// (`/push/unsubscribe {endpoint}`), never the person's other devices, and the browser's subscription goes, so no
+  /// reminder reaches this phone either way. Best effort: false when the Worker could not be told (it drops the
+  /// subscription the next time the push service calls it gone); the local delete goes ahead regardless (review
+  /// round 2: it used to send `{everything: true}`, and to stop the local delete when the Worker was unreachable).
+  Future<bool> forgetThisDevice({required String uid}) => _serial(() async {
+    final record = deviceFor(uid);
+    var told = true;
+    if (record != null) {
+      try {
+        await api.unsubscribe(record.endpoint);
+      } on PushException catch (e) {
+        told = e.kind == PushErrorKind.notSubscribed;
+      }
+    }
+    await _forgetDevice();
+    return told;
+  });
+
   /// Signed out on this device: the browser's subscription goes (the Worker can no longer be called without a
   /// sign-in; the push service answers its next send with "gone", and the Worker deletes the device, and the person
   /// when it was their last; design section 5).

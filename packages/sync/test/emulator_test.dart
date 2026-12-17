@@ -224,7 +224,9 @@ void main() {
       expect(next.idToken, isNotEmpty);
       expect(next.refreshToken, isNotEmpty);
       expect(emitted, [next]);
-      await firestoreFor(auth).commit([_putRecord(s.uid, 'today', '{}')]);
+      final fs = firestoreFor(auth);
+      await FirestoreSyncAccount(fs, uid: s.uid, device: 'test').writeConsent(const SyncConsent(everyday: true));
+      await fs.commit([_putRecord(s.uid, 'today', '{}')]);
     });
 
     test('auto-refresh: idToken() refreshes when the token is about to expire', () async {
@@ -323,6 +325,8 @@ void main() {
       auth = newAuth();
       uid = (await auth.signUp(email: 'ana@example.org', password: 'secret12')).uid;
       fs = firestoreFor(auth);
+      // The rules write records only while the account's sync is on (review round 2).
+      await FirestoreSyncAccount(fs, uid: uid, device: 'test').writeConsent(const SyncConsent(everyday: true));
       return true;
     }
 
@@ -485,6 +489,12 @@ void main() {
         otherFs.runQuery(parent: 'users/$uid', collection: 'records'),
         fsKind(FirestoreErrorKind.permissionDenied),
       );
+      // Bob's own tree: open once Bob's sync is on (review round 2: the rules write records only then).
+      await expectLater(
+        otherFs.commit([_putRecord(otherUid, 'today', 'bob')]),
+        fsKind(FirestoreErrorKind.permissionDenied),
+      );
+      await FirestoreSyncAccount(otherFs, uid: otherUid, device: 'b').writeConsent(const SyncConsent(everyday: true));
       await otherFs.commit([_putRecord(otherUid, 'today', 'bob')]);
       final anonymous = FirestoreClient(_config, idToken: () async => null);
       addTearDown(anonymous.close);

@@ -541,6 +541,12 @@ void main() {
       final back = ReminderState.fromJson(state.toJson());
       expect(back.toJson(), state.toJson());
       expect(back.shown.single.reminder, state.shown.single.reminder);
+      // Review round 2: each shown prompt carries a stable id (date and kind), the same on every device and whatever
+      // its outcome, so a synced history merges entry by entry.
+      final shownJson = (state.toJson()['shown'] as List).single as Map;
+      final p = state.shown.single;
+      expect(shownJson['id'], '${isoDate(p.reminder.date)}/${p.reminder.kind}');
+      expect(p.withOutcome(PromptOutcome.ignored).toJson()['id'], shownJson['id']);
       final settings = const ReminderSettings(
         winBack: false,
         quietStart: 23 * 60,

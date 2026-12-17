@@ -57,7 +57,11 @@ void main() {
     });
 
     test('member profiles are clipped to the rules\' limits', () {
-      final f = MemberProfile(name: 'A' * 50, initials: 'ABCD', labels: List.generate(20, (i) => 'l$i')).fields();
+      final f = MemberProfile(
+        name: 'A' * 50,
+        initials: 'ABCD',
+        labels: [...householdLabels, ...householdLabels],
+      ).fields();
       expect((f['name'] as String).length, 40);
       expect(f['initials'], 'ABC');
       expect(f['labels'] as List, hasLength(12));
@@ -94,6 +98,47 @@ void main() {
       FirestoreSyncAccount(fs, uid: 'u', device: 'd').deleteEverything(),
       throwsA(isA<FirestoreException>().having((e) => e.kind, 'kind', FirestoreErrorKind.network)),
     );
+  });
+
+  group('allow-lists inside list fields (review round 2)', () {
+    test('labels: only today\'s options, each once, at most 12', () {
+      const p = MemberProfile(name: 'B', initials: 'B', labels: ['Fasting days', 'No fish', 'No fish', 'weight 72kg']);
+      expect(p.sharedLabels, ['No fish']);
+      expect(p.fields()['labels'], ['No fish']);
+      expect(const MemberProfile(name: 'B', initials: 'B', labels: householdLabels).sharedLabels, hasLength(12));
+    });
+    test('reading a member or a card keeps strings only', () {
+      final m = HouseholdMember.fromFields('b', {
+        'name': 'B',
+        'labels': [
+          {'kcal': 520},
+          1800,
+          'No fish',
+        ],
+      });
+      expect(m.labels, ['No fish']);
+      final c = EaterCardData.fromFields('k', {
+        'nickname': 'Mia',
+        'ageBand': '5-9',
+        'allergies': [
+          {'weightKg': 72.5},
+          'peanuts',
+        ],
+        'avoid': [250, 'onion'],
+      });
+      expect(c.allergies, ['peanuts']);
+      expect(c.avoid, ['onion']);
+    });
+    test('eater items: cleaned, bounded, never a bare number', () {
+      expect(eaterItems([' peanuts ', 'egg, milk', '', 'E220', '2 eggs', '1800', '-3', '72.5', '1.0E21', 'x' * 80]), [
+        'peanuts',
+        'egg  milk',
+        'E220',
+        '2 eggs',
+        'x' * 60,
+      ]);
+      expect(eaterItems(List.generate(40, (i) => 'item $i')), hasLength(30));
+    });
   });
 
   group('MemoryHouseholdServer follows the rules', () {
@@ -149,7 +194,7 @@ void main() {
       expect(server.removedFrom(hid), {'c'});
       await expectLater(
         c.join(open.code, me: me),
-        throwsA(isA<HouseholdException>().having((e) => e.kind, 'kind', HouseholdErrorKind.inviteInvalid)),
+        throwsA(isA<HouseholdException>().having((e) => e.kind, 'kind', HouseholdErrorKind.removed)),
       );
       await expectLater(b.removedMembers(hid), throwsA(isA<HouseholdException>()), reason: 'owner only');
       await expectLater(b.liftRemoval(hid, 'c'), throwsA(isA<HouseholdException>()), reason: 'owner only');

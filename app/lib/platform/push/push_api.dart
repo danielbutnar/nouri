@@ -7,6 +7,7 @@
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
+import 'package:nouri_sync/nouri_sync.dart' show AuthErrorKind, AuthException;
 
 /// Why a call to the Worker failed.
 enum PushErrorKind {
@@ -78,7 +79,20 @@ class PushApi {
   Future<void> unsubscribeEverything() => _post('/push/unsubscribe', {'everything': true});
 
   Future<void> _post(String path, Map<String, Object?> body) async {
-    final token = await idToken();
+    // The ID token is fetched inside the mapping too: offline with an expired token, refreshing it fails with an
+    // AuthException that used to escape as is, leaving "Turning on…" stuck and "Delete all my data" failing with no
+    // word (review round 2).
+    final String token;
+    try {
+      token = await idToken();
+    } on AuthException catch (e) {
+      throw PushException(e.kind == AuthErrorKind.network ? PushErrorKind.network : PushErrorKind.unauthenticated);
+    } on StateError {
+      // Not signed in, or signed out meanwhile.
+      throw const PushException(PushErrorKind.unauthenticated);
+    } on Object {
+      throw const PushException(PushErrorKind.failed);
+    }
     final http.Response response;
     try {
       response = await _http

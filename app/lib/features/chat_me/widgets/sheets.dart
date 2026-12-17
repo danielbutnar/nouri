@@ -98,14 +98,14 @@ class DeleteSheet extends ConsumerWidget {
                 onPressed: () async {
                   final toast = ref.read(toastProvider.notifier);
                   navigator.pop();
-                  // Reminders by web push first (docs/design/push-worker.md section 5): the push Worker's copy
-                  // goes while the sign-in still works; when it can't be reached, nothing is deleted.
-                  if (ref.read(pushBeforeDeleteProvider) != null &&
-                      !await ref.read(pushControllerProvider.notifier).beforeDeleteAll()) {
-                    toast.show("Couldn't reach Nouri's reminder server, so nothing was deleted. Try again.");
-                    return;
-                  }
+                  final push = ref.read(pushBeforeDeleteProvider) != null;
                   if (syncing) {
+                    // Everywhere: reminders by web push first (docs/design/push-worker.md section 5), on every
+                    // device, while the sign-in still works; when the Worker can't be reached, nothing is deleted.
+                    if (push && !await ref.read(pushControllerProvider.notifier).beforeDeleteAll()) {
+                      toast.show("Couldn't reach Nouri's reminder server, so nothing was deleted. Try again.");
+                      return;
+                    }
                     if (!await leaveHouseholdForDelete(ref)) {
                       toast.show("Couldn't leave the household, so nothing was deleted. Try again when you're online.");
                       return;
@@ -120,8 +120,16 @@ class DeleteSheet extends ConsumerWidget {
                     );
                     return;
                   }
+                  // On this phone only: only this phone's reminders leave the Worker, and a Worker that can't be
+                  // reached never stops a local delete (0003 part 6: one-tap deletion on the device; review round 2).
+                  final told = !push || await ref.read(pushControllerProvider.notifier).beforeDeleteHere();
                   await deleteAllUserData(ref);
-                  toast.show('Deleted. Nothing of yours is left on this phone.');
+                  toast.show(
+                    told
+                        ? 'Deleted. Nothing of yours is left on this phone.'
+                        : "Deleted. Nothing of yours is left on this phone. Reminders here are off; Nouri's reminder "
+                              'server forgets this phone the next time it tries to send.',
+                  );
                 },
               ),
             ),

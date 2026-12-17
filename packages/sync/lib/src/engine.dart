@@ -154,6 +154,13 @@ class SyncEngine {
   /// round 1).
   void Function(String key)? onLocalChange;
 
+  /// When it answers true, a sync run sends no further commit and ends as [SyncOutcome.disabled]. The app sets it for
+  /// account deletion, so a run already under way cannot write records back under an account that is being deleted
+  /// (review round 2). The rules refuse such writes too once the account's sync is off.
+  bool Function()? stopped;
+
+  bool get _stopped => stopped?.call() ?? false;
+
   /// Writes [text] as [key]'s record on the device (null removes it), notes it in [run] and tells [onLocalChange].
   Future<void> _writeLocal(_Run run, String key, String? text) {
     run.changed.add(key);
@@ -213,7 +220,7 @@ class SyncEngine {
 
   /// Pull, merge, push. With sync consent off, does nothing.
   Future<SyncReport> sync() => _serial((run) async {
-    if (!consent.everyday) return run.report(SyncOutcome.disabled);
+    if (!consent.everyday || _stopped) return run.report(SyncOutcome.disabled);
     await _pull(run);
     await _retract(run);
     return _push(run);
@@ -358,6 +365,30 @@ class SyncEngine {
     consent = SyncConsent.off;
     for (final key in store.metaKeys.toList()) {
       await store.writeMeta(key, null);
+    }
+    await store.setLastPull(null);
+    return run.report(SyncOutcome.ok);
+  });
+
+  /// The account's sync was switched off and on again on another device since this device's bases were made (the
+  /// app sees a new consent time): the server copy they describe was deleted and others may have put records back.
+  /// Each base keeps its data but loses its server time, and the pull starts over, so the next sync merges what others
+  /// put back against the old base (not "this device wins") and writes back every record only this device still
+  /// holds, changed or not (review round 2: a phone that slept through the off/on never re-uploaded its unchanged
+  /// records, and the account lost them).
+  Future<SyncReport> detachBases() => _serial((run) async {
+    for (final key in store.metaKeys.toList()) {
+      final meta = store.readMeta(key);
+      if (meta == null || !meta.hasBase) continue;
+      await store.writeMeta(
+        key,
+        SyncMeta(
+          baseData: meta.baseDeleted ? null : meta.baseData,
+          baseVersion: meta.baseVersion,
+          dirty: true,
+          remoteNewer: meta.remoteNewer,
+        ),
+      );
     }
     await store.setLastPull(null);
     return run.report(SyncOutcome.ok);
@@ -556,11 +587,13 @@ class SyncEngine {
       }
       version = d.version;
     } else {
-      final baseData = meta.hasLiveBase && meta.baseVersion == d.version ? _decodeData(meta.baseData ?? '') : null;
+      final baseData = (meta.hasLiveBase || meta.hasDetachedBase) && meta.baseVersion == d.version
+          ? _decodeData(meta.baseData ?? '')
+          : null;
       final b = baseData == null ? absent : policy.redact(key, _withoutMarker(baseData), mergeConsent);
       final l = policy.redact(key, local.data, mergeConsent);
       final r = policy.redact(key, remoteData, mergeConsent);
-      final merged = merge3(b, l, r);
+      final merged = merge3(b, l, r, policy.ruleFor(key).merge);
       result = policy.keepLocalHealth(
         key,
         merged is Map<String, Object?> ? merged : const <String, Object?>{},
@@ -638,6 +671,7 @@ class SyncEngine {
       var conflicted = false;
       for (var i = 0; i < writes.length; i += remote.maxBatch) {
         final chunk = writes.sublist(i, i + remote.maxBatch > writes.length ? writes.length : i + remote.maxBatch);
+        if (_stopped) return run.report(SyncOutcome.disabled);
         try {
           final results = await remote.commit(chunk);
           run.writes += chunk.length;

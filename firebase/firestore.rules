@@ -126,6 +126,47 @@ service cloud.firestore {
       return v is list && v.size() <= max;
     }
 
+    // Review round 2: the allow-lists also hold inside list fields. `hasOnly` checks every element, so a list
+    // pinned to a closed vocabulary cannot carry a map, a number or free text. A list that must stay open is
+    // checked through `join`: it refuses a map, list, timestamp or geopoint element, and turns a number, bool or
+    // null into its text ("1800", "72.5", "1.0E21", "true"). So bools and null are refused by value, `sized`
+    // bounds every item (no commas: the app splits these fields on commas), and `item` must refuse the text
+    // of every finite number (see the two item patterns below).
+    function isTextList(v, max, sized, item) {
+      return isShortList(v, max)
+        && (v.size() == 0 || (!v.hasAny([true, false, null])
+          && v.join(',').matches('^' + sized + '(,' + sized + ')*$')
+          && v.join(',').matches('^' + item + '(,' + item + ')*$')));
+    }
+
+    // Free text (allergies, foods skipped): 1..60 characters; it either starts with something other than a digit,
+    // '+' or '-', or holds a character a number's text never has. "E220", "2 eggs" and "ceapă" pass; "1800",
+    // "-3", "72.5" and "1.0E21" do not.
+    function isFoodList(v, max) {
+      return isTextList(v, max, '[^,]{1,60}', '([^,0-9+-][^,]*|[^,]*[^,0-9.E+-][^,]*)');
+    }
+
+    // Ids (members' uids, eater-card ids): 1..128 of [A-Za-z0-9_-] with at least one letter or '_', so never a
+    // number's text.
+    function isIdList(v, max) {
+      return isTextList(v, max, '[A-Za-z0-9_-]{1,128}', '[A-Za-z0-9_-]*[A-Za-z_][A-Za-z0-9_-]*');
+    }
+
+    // The rule labels a member may share: exactly packages/sync/lib/src/household.dart neutralHouseholdLabels
+    // followed by specificHouseholdLabels (test/elements.test.js checks the two stay the same).
+    function householdLabels() {
+      return [
+        'Personal rule', "Can't eat some foods", "Some dishes don't work for me",
+        'No peanuts', 'No nuts', 'No gluten', 'No lactose', 'No pork', 'No fish', 'No raw fish', 'Vegetarian',
+        'Meat-free days', 'Less salt', 'Not spicy'
+      ];
+    }
+
+    // Eater-card age bands (0014 decision 2: no exact ages); same as household.dart eaterAgeBands.
+    function eaterAgeBands() {
+      return ['0-4', '5-9', '10-15', '16+'];
+    }
+
     // Household ids are `{creator uid}_{16..64 random [A-Za-z0-9]}`. The uid guard keeps the uid
     // from acting as regex syntax (Firebase Auth uids are alphanumeric).
     function isHouseholdIdOf(hid, uid) {
@@ -170,7 +211,11 @@ service cloud.firestore {
       // survives on the server after a delete.
       match /records/{key} {
         allow read, delete: if isSelf(uid);
-        allow create, update: if isSelf(uid) && key.matches('^[A-Za-z0-9._-]{1,100}$') && validRecord();
+        // Only while the account's sync is on (review round 2): switching off writes syncConsentAt = null before
+        // the server copy is deleted, and account deletion does the same first, so a run still under way on another
+        // phone (or this one) cannot write records back. One get() of the account doc per write request.
+        allow create, update: if isSelf(uid) && key.matches('^[A-Za-z0-9._-]{1,100}$') && validRecord()
+          && get(userPath(uid)).data.get('syncConsentAt', null) != null;
 
         function validRecord() {
           let d = incoming();
@@ -228,8 +273,8 @@ service cloud.firestore {
 
       // Members: names, initials and the rule labels each member chooses to share (0014 decision 3;
       // research 3.5 and R7). Never reasons, numbers, logs, weight or screening: the allow-list has no
-      // place for them. Label wording is chosen in the app from neutral options; rules cannot inspect
-      // each list element, so they cap the list size only.
+      // place for them, and each label must be one of the app's fixed options (householdLabels, review
+      // round 2), so no map, number or free text can ride inside the list.
       match /members/{uid} {
         allow read: if isMember(hid);
 
@@ -257,7 +302,7 @@ service cloud.firestore {
             && isText(d.name, 1, 40)
             && isText(d.initials, 1, 3)
             && d.role in ['owner', 'adult']
-            && isShortList(d.labels, 12)
+            && isShortList(d.labels, 12) && d.labels.hasOnly(householdLabels())
             && d.joinedAt is timestamp
             && d.consentAt is timestamp
             && (!('invite' in d) || isInviteCode(d.invite));
@@ -310,6 +355,10 @@ service cloud.firestore {
       // equals and may read and lift it, and the last one out deletes it with the household.
       match /removed/{uid} {
         allow read, delete: if isOwner(hid) || ownerGone(hid);
+        // The removed person may read their own marker (only `get`, never `list`), so the app tells them honestly
+        // that they cannot join again rather than "the invite expired" (review round 2). It tells them nothing they
+        // did not know: they did not leave, and the next join would be refused.
+        allow get: if isSelf(uid);
         allow create: if isOwner(hid)
           && request.auth.uid != uid
           && exists(memberPath(hid, uid))
@@ -329,9 +378,9 @@ service cloud.firestore {
           let d = incoming();
           return hasShape(['nickname', 'ageBand', 'allergies', 'avoid', 'fasting', 'consentBy', 'consentAt'], [])
             && isText(d.nickname, 1, 40)
-            && isText(d.ageBand, 1, 16)
-            && isShortList(d.allergies, 30)
-            && isShortList(d.avoid, 30)
+            && d.ageBand in eaterAgeBands()
+            && isFoodList(d.allergies, 30)
+            && isFoodList(d.avoid, 30)
             && d.fasting is bool
             && d.consentBy == request.auth.uid
             && d.consentAt == request.time;
@@ -385,7 +434,7 @@ service cloud.firestore {
             && d.date is string && d.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
             && d.slot in ['breakfast', 'lunch', 'dinner', 'snack']
             && isText(d.dishId, 1, 100)
-            && isShortList(d.eaters, 20)
+            && isIdList(d.eaters, 20)
             && (d.servings is int || d.servings is float) && d.servings > 0 && d.servings <= 50;
         }
       }

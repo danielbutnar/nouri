@@ -11,6 +11,8 @@
 /// A key the policy does not know is device-only: nothing is synced until someone classified it, with a reason.
 library;
 
+import 'merge.dart';
+
 enum SyncClass { deviceOnly, everyday, health }
 
 /// A top-level field of a pushed record's `data` that says "this device pushed without health consent, so the
@@ -58,9 +60,20 @@ class KeyRule {
   /// phone's next day).
   final String? dayField;
 
-  const KeyRule.deviceOnly(this.reason) : syncClass = SyncClass.deviceOnly, healthFields = const {}, dayField = null;
-  const KeyRule.everyday(this.reason, {this.healthFields = const {}, this.dayField}) : syncClass = SyncClass.everyday;
-  const KeyRule.health(this.reason, {this.dayField}) : syncClass = SyncClass.health, healthFields = const {};
+  /// How some top-level fields merge when two devices both changed them: string sets, running totals (review round
+  /// 2: shopping ticks and water added on two phones were lost).
+  final MergeRules merge;
+
+  const KeyRule.deviceOnly(this.reason)
+    : syncClass = SyncClass.deviceOnly,
+      healthFields = const {},
+      dayField = null,
+      merge = MergeRules.none;
+  const KeyRule.everyday(this.reason, {this.healthFields = const {}, this.dayField, this.merge = MergeRules.none})
+    : syncClass = SyncClass.everyday;
+  const KeyRule.health(this.reason, {this.dayField, this.merge = MergeRules.none})
+    : syncClass = SyncClass.health,
+      healthFields = const {};
 }
 
 /// The one list of Nouri's record keys and how each syncs (keys from app/lib/**/…_state.dart `RecordType`s).
@@ -77,7 +90,10 @@ const Map<String, KeyRule> nouriKeyRules = {
   'account': KeyRule.deviceOnly('Sign-in interest recorded before accounts existed; about this device only.'),
   'today': KeyRule.everyday('Meals logged today (spec: everyday data, "meals").', dayField: 'date'),
   'plan': KeyRule.everyday('The meal plan (spec: everyday data, "plan").'),
-  'shop': KeyRule.everyday('Shopping list choices and ticks (spec: everyday data, "list").'),
+  'shop': KeyRule.everyday(
+    'Shopping list choices and ticks (spec: everyday data, "list").',
+    merge: MergeRules(sets: {'inBasket', 'ranOut', 'haveIt'}),
+  ),
   'settings': KeyRule.everyday(
     'App settings (spec: everyday data, "settings"). Checked field by field for GDPR Art. 9 categories (F1): numbers '
     'on or off, language, form of address, reminders per day, stores, usual bowl and the Garmin switch reveal no '
@@ -91,7 +107,11 @@ const Map<String, KeyRule> nouriKeyRules = {
     'data for eater cards). Stricter than the spec, which lists "preferences" as everyday data (0003: tighten, never '
     'loosen; review of A2).',
   ),
-  'water': KeyRule.everyday('Water log (spec: everyday data, "water").'),
+  'water': KeyRule.everyday(
+    'Water log (spec: everyday data, "water").',
+    // Per-day totals: a glass added on each of two phones is two glasses.
+    merge: MergeRules(counters: {'days'}),
+  ),
   'habit': KeyRule.everyday('The current habit (spec: everyday data, "habits").'),
   'reminders': KeyRule.everyday(
     'Reminder choices and history: the 0012 budget is per person, so devices share it (spec: everyday data).',

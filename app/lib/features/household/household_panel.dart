@@ -200,7 +200,7 @@ class _NoHouseholdState extends ConsumerState<_NoHousehold> {
               children: [
                 Text('Start a household', style: NouriText.title),
                 Text(
-                  'Share a shopping list and plan with the people you eat with. Each adult uses their own account; '
+                  'Share a shopping list with the people you eat with. Each adult uses their own account; '
                   'children get an eater card. Everything else stays yours.',
                   style: NouriText.caption.copyWith(color: NouriColors.textSecondary),
                 ),
@@ -398,14 +398,15 @@ class LabelSheet extends ConsumerStatefulWidget {
 }
 
 class _LabelSheetState extends ConsumerState<LabelSheet> {
-  late final Set<String> _chosen = {...widget.current};
+  late final Set<String> _chosen = {...widget.current.where(householdLabels.contains)};
+  late final List<String> _legacy = [...widget.current.where((l) => !householdLabels.contains(l))];
   bool _busy = false;
   String? _error;
 
   Future<void> _save() async {
     setState(() => _busy = true);
     final ordered = <String>{
-      for (final l in [...neutralLabels, ...specificLabels, ...widget.current])
+      for (final l in [...neutralLabels, ...specificLabels])
         if (_chosen.contains(l)) l,
     }.take(MemberProfile.maxLabels).toList();
     final problem = await ref.read(householdSyncProvider.notifier).setLabels(ordered);
@@ -443,6 +444,17 @@ class _LabelSheetState extends ConsumerState<LabelSheet> {
         _chips(neutralLabels),
         const Eyebrow('Specific'),
         _chips(specificLabels),
+        // A label chosen earlier that is no longer offered (the pre-round-1 "Fasting days", which can reveal religion):
+        // shown, so the member sees what the household sees, and taken off at this save, since the household only
+        // accepts today's options (review round 2; 0003 part 6: consent can be withdrawn).
+        if (_legacy.isNotEmpty) ...[
+          const Eyebrow('Chosen earlier'),
+          Text(
+            '${_legacy.join(', ')}: no longer offered. ${_legacy.length == 1 ? 'It is' : 'They are'} taken off when '
+            'you save.',
+            style: NouriText.caption.copyWith(color: NouriColors.textMuted),
+          ),
+        ],
         if (_error case final e?) Text(e, style: NouriText.caption.copyWith(color: NouriColors.paprikaText)),
         NouriButton(label: _busy ? 'One moment…' : 'Save', expand: true, onPressed: _busy ? null : _save),
       ],
@@ -581,8 +593,10 @@ class _LeaveSheetState extends ConsumerState<LeaveSheet> {
           last
               ? 'You are the last one in it, so the household, its shared list and shared eater cards are deleted. '
                     'Your own data stays with you.'
-              : 'You stop seeing the shared list and plan at once. Nobody is told why. Your own data, your private '
-                    'shelf and eater cards on this phone stay with you.',
+              // No shared plan screen exists yet, so none is named (review round 2); the eater cards the leaver
+              // shared leave with them (HouseholdClient.leave, _dropTraces), which the sheet says (0003 part 6).
+              : 'You stop seeing the shared list at once. Nobody is told why. Any eater cards you shared leave the '
+                    'household too. Your own data, your private shelf and your eater cards on this phone stay with you.',
           style: NouriText.body.copyWith(color: NouriColors.textSecondary),
         ),
         if (_error case final e?) Text(e, style: NouriText.caption.copyWith(color: NouriColors.paprikaText)),
@@ -646,8 +660,9 @@ class _RemoveSheetState extends ConsumerState<RemoveSheet> {
     showClose: false,
     children: [
       Text(
-        '${widget.member.name} stops seeing the shared list and plan, and cannot join again, not even with an '
-        'invite. The invites ${widget.member.name} made stop working.',
+        '${widget.member.name} stops seeing the shared list and cannot join again, not even with an invite. Any '
+        'eater cards ${widget.member.name} shared leave the household too, and the invites ${widget.member.name} '
+        'made stop working.',
         style: NouriText.body.copyWith(color: NouriColors.textSecondary),
       ),
       if (_error case final e?) Text(e, style: NouriText.caption.copyWith(color: NouriColors.paprikaText)),

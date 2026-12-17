@@ -277,6 +277,97 @@ void main() {
     });
   });
 
+  group('review round 2: additions on both sides, sets and counters', () {
+    test('a list both sides only added to keeps every addition (snacks, prompt history)', () {
+      Map<String, Object?> item(String n) => {'name': n, 'picture': n, 'time': '10:00'};
+      expect(merge3(<Object?>[], [item('iaurt')], [item('mar')]), [item('iaurt'), item('mar')]);
+      expect(merge3([item('ou')], [item('ou'), item('iaurt')], [item('ou'), item('mar')]), [
+        item('ou'),
+        item('iaurt'),
+        item('mar'),
+      ]);
+      // Two phones each logging the same snack: two snacks.
+      expect(merge3(<Object?>[], [item('mar')], [item('mar')]), [item('mar')], reason: 'equal sides are one value');
+      // One apple added here, two there: three apples.
+      expect(merge3([item('ou')], [item('ou'), item('mar')], [item('mar'), item('ou'), item('mar')]), [
+        item('ou'),
+        item('mar'),
+        item('mar'),
+        item('mar'),
+      ]);
+      // Scalars already on the local side are not added twice.
+      expect(merge3(['a'], ['a', 'b'], ['a', 'b', 'c']), ['a', 'b', 'c']);
+      // A removal on either side: atomic as before (local).
+      expect(merge3([item('ou')], [item('iaurt')], [item('ou'), item('mar')]), [item('iaurt')]);
+    });
+    test('sets: what either side added or removed', () {
+      const rules = MergeRules(sets: {'inBasket'});
+      expect(
+        merge3(
+          {'inBasket': <Object?>[]},
+          {
+            'inBasket': ['rosii'],
+          },
+          {
+            'inBasket': ['lapte'],
+          },
+          rules,
+        ),
+        {
+          'inBasket': ['rosii', 'lapte'],
+        },
+      );
+      expect(
+        merge3(
+          {
+            'inBasket': ['rosii', 'oua'],
+          },
+          {
+            'inBasket': ['oua', 'paine'],
+          },
+          {
+            'inBasket': ['rosii', 'lapte'],
+          },
+          rules,
+        ),
+        {
+          'inBasket': ['paine', 'lapte'],
+        },
+      );
+      // No base yet.
+      expect(
+        merge3(
+          absent,
+          {
+            'inBasket': ['a'],
+          },
+          {
+            'inBasket': ['b'],
+          },
+          rules,
+        ),
+        {
+          'inBasket': ['a', 'b'],
+        },
+      );
+    });
+    test('counters: both changes count, even when both totals are equal', () {
+      const rules = MergeRules(counters: {'days'});
+      Map<String, Object?> water(Map<String, Object?> days) => {'size': 'glass', 'days': days};
+      expect(merge3(water({'d1': 250}), water({'d1': 500}), water({'d1': 500}), rules), water({'d1': 750}));
+      expect(merge3(water({'d1': 250}), water({'d1': 500}), water({'d1': 250}), rules), water({'d1': 500}));
+      expect(merge3(water({'d1': 250}), water({'d1': 750}), water({'d1': 0}), rules), water({'d1': 500}));
+      expect(merge3(water({'d1': 250}), water({'d1': 0}), water({'d1': 0}), rules), water({'d1': 0}));
+      // A new day on both sides (no base for it): both glasses count.
+      expect(merge3(water({}), water({'d2': 250}), water({'d2': 250}), rules), water({'d2': 500}));
+      // An old day pruned on one side, unchanged on the other: gone.
+      expect(merge3(water({'d0': 1000, 'd1': 250}), water({'d1': 250}), water({'d0': 1000, 'd1': 500}), rules), {
+        'size': 'glass',
+        'days': {'d1': 500},
+      });
+    });
+  });
+
   test('a realistic record: different fields on two devices, same field on both', () {
     final base = {
       'name': 'Ana',
