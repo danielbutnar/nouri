@@ -52,7 +52,7 @@ Pure Dart in `packages/engine/lib/src/pathway/`. The app reads it and never keep
 | `baseline.dart` | "Where you are now" answers; Baseline derived from answers and the log; usuals; learned times; cue map | 03 S8 (C for COM-B, B for tailoring); 02 S7 timing (C–B); 0013 Q12 (never silent) |
 | `goal.dart` | PathGoal: why, outcome, this week's process goal | 03 S9 (A goal setting; B behaviour + outcome; C one step above baseline) |
 | `gates.dart` | PathGates: 0003 + safety pause + merged Dimensions + phase 8 eligibility; tighten only | 0003 (safety, not behaviour evidence); 0015 adaptation |
-| `ladder.dart` | StepCandidate, the ladder (impact × ease), rulers | 03 S3 (A low quality / B), S7, S9; 03 S1 if-then (B) |
+| `ladder.dart` | StepCandidate, the ladder (impact × ease), rulers | 03 S3 (A low certainty for small changes; B sequential ≈ simultaneous; C retention), S7, S9; 03 S1 if-then (A for diet behaviour) |
 | `pathway.dart` | Pathway: one active step, one queued, history, stage | 03:15, S3 (B/C); habits.md H S1 (C); 03 S12 identity (history) |
 | `adherence.dart` | Adherence, SRBAI, the offers | 0012 §3; 03 S2 (B), 03:148, :439 (C) |
 | `plan_hints.dart` | PlanHints for the planner and the shop | 0013 Q2, Q3 (C); 03 S6 (B); habits.md fast night (C) |

@@ -54,58 +54,74 @@ class LapseResponse {
   bool get noCompensation => true;
 }
 
+/// What [script] allows for the step, keep first. One table for the lapse
+/// sheet, welcome-back and "make it easier", so the merged script (0015 D7)
+/// holds everywhere.
+List<EaseAction> _allowedBy(LapseScript script) => switch (script) {
+  // One kind line, then done: no choices to make on a low day (0015 D7
+  // depression); the step stays.
+  LapseScript.oneKindLine => const [EaseAction.keep],
+  // The next step is the next regular meal (gaps S1): keep the step or
+  // put it aside, never a smaller target of anything food-related.
+  LapseScript.nextRegularMeal => const [EaseAction.keep, EaseAction.pause],
+  LapseScript.planDidNotFit || LapseScript.lapseNotRelapse => const [EaseAction.keep, EaseAction.smaller],
+  LapseScript.standard => const [EaseAction.keep, EaseAction.smaller, EaseAction.pause],
+};
+
 /// The response to a lapse on the active step.
 LapseResponse lapseResponse(Pathway pathway, PathGates gates) {
   final script = gates.lapseScript;
-  if (pathway.active == null) return LapseResponse(script: script, actions: const []);
-  final actions = switch (script) {
-    // One kind line, then done: no choices to make on a low day (0015 D7
-    // depression); the step stays.
-    LapseScript.oneKindLine => const [EaseAction.keep],
-    // The next step is the next regular meal (gaps S1): keep the step, no
-    // smaller target of anything food-related.
-    LapseScript.nextRegularMeal => const [EaseAction.keep, EaseAction.pause],
-    LapseScript.planDidNotFit || LapseScript.lapseNotRelapse => const [EaseAction.keep, EaseAction.smaller],
-    LapseScript.standard => const [EaseAction.keep, EaseAction.smaller, EaseAction.pause],
-  };
-  return LapseResponse(script: script, actions: _available(pathway, actions));
+  return LapseResponse(script: script, actions: _available(pathway, _allowedBy(script)));
 }
 
 /// What welcome-back offers for the step after [silentDays] quiet days:
 /// nothing before [silenceDays] (no welcome-back then), keep or smaller
-/// from day 3, and pause too from day 14.
-List<EaseAction> welcomeBackActions(Pathway pathway, int silentDays) {
-  if (pathway.active == null || silentDays < silenceDays) return const [];
+/// from day 3, and pause too from day 14 (0012 §5), always within what the
+/// merged lapse script allows.
+List<EaseAction> welcomeBackActions(Pathway pathway, PathGates gates, int silentDays) {
+  if (silentDays < silenceDays) return const [];
+  final wanted = [EaseAction.keep, EaseAction.smaller, if (silentDays >= welcomeBackPauseDays) EaseAction.pause];
+  final allowed = _allowedBy(gates.lapseScript);
   return _available(pathway, [
-    EaseAction.keep,
-    EaseAction.smaller,
-    if (silentDays >= welcomeBackPauseDays) EaseAction.pause,
+    for (final a in wanted)
+      if (allowed.contains(a)) a,
   ]);
 }
 
-/// "Make it easier" after repeated "Not today" (0012 §3): smaller or pause.
-List<EaseAction> makeEasierActions(Pathway pathway) =>
-    _available(pathway, const [EaseAction.keep, EaseAction.smaller, EaseAction.pause]);
+/// "Make it easier" after repeated "Not today" (0012 §3): keep, smaller or
+/// pause, within what the merged lapse script allows.
+List<EaseAction> makeEasierActions(Pathway pathway, PathGates gates) =>
+    _available(pathway, _allowedBy(gates.lapseScript));
 
-/// Drops "smaller" when the step cannot get smaller.
-List<EaseAction> _available(Pathway pathway, List<EaseAction> actions) => [
-  for (final a in actions)
-    if (a != EaseAction.smaller || _smaller(pathway.active!) != null) a,
-];
+/// Nothing when no step is active; drops "smaller" when the step cannot
+/// get smaller.
+List<EaseAction> _available(Pathway pathway, List<EaseAction> actions) {
+  final active = pathway.active;
+  if (active == null) return const [];
+  return [
+    for (final a in actions)
+      if (a != EaseAction.smaller || _smaller(active) != null) a,
+  ];
+}
 
-/// [pathway] after [action]. Easing is never held back by a hold.
-Pathway applyEase(Pathway pathway, EaseAction action) {
+/// [pathway] after [action] on [today]. Easing is never held back by a
+/// hold.
+Pathway applyEase(Pathway pathway, EaseAction action, DateTime today) {
   final active = pathway.active;
   if (active == null) return pathway;
   return switch (action) {
     EaseAction.keep => pathway,
-    EaseAction.pause => pathway.pause(),
+    EaseAction.pause => pathway.pause(today),
     EaseAction.smaller => switch (_smaller(active)) {
       final goal? => pathway.withGoal(goal),
       null => pathway,
     },
   };
 }
+
+/// One size smaller, or null when there is none ([applyNextWeek]'s
+/// "lighter" uses the same rule).
+ProcessGoal? smallerGoal(ActiveStep active) => _smaller(active);
 
 ProcessGoal? _smaller(ActiveStep active) {
   final goal = active.goal;

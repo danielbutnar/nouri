@@ -112,26 +112,28 @@ PlanHints planHints({required Baseline baseline, required Pathway pathway, requi
   final why = <String, HintReason>{};
   final step = pathway.active?.step;
 
-  // Main slots.
+  // Main slots. The planner treats the first as the main meal (salt
+  // check, the main-meal floor), so the person's main meal comes first.
+  final lunchMain = baseline.mainMeal == MainMealAnswer.lunch;
   final List<MealSlot> meals;
-  switch (baseline.mainMeal) {
-    case MainMealAnswer.lunch:
-      meals = const [MealSlot.lunch];
-      why['meals'] = HintReason.baseline;
-    case MainMealAnswer.both when step?.kind == PlanStep.lunchToo.name:
-      meals = const [MealSlot.lunch, MealSlot.dinner];
-      why['meals'] = HintReason.step;
-    case _:
-      meals = const [MealSlot.dinner];
-      why['meals'] = baseline.mainMeal == null ? HintReason.planDefault : HintReason.baseline;
+  if (step?.source == StepSource.planLoad && step?.kind == PlanStep.lunchToo.name) {
+    meals = lunchMain ? const [MealSlot.lunch, MealSlot.dinner] : const [MealSlot.dinner, MealSlot.lunch];
+    why['meals'] = HintReason.step;
+  } else if (lunchMain) {
+    meals = const [MealSlot.lunch];
+    why['meals'] = HintReason.baseline;
+  } else {
+    meals = const [MealSlot.dinner];
+    why['meals'] = baseline.mainMeal == null ? HintReason.planDefault : HintReason.baseline;
   }
 
   // Times: defaults, then whatever the person accepted.
   final times = {...defaultMealTimes, ...pathway.acceptedTimes};
   why['times'] = pathway.acceptedTimes.isEmpty ? HintReason.planDefault : HintReason.person;
 
-  // Cooking sessions: the active cooking step's goal, else the person's
-  // number, else one above the baseline.
+  // Cooking sessions: the active cooking step's goal (which the stepper
+  // moves too, Pathway.chooseCooking), else the person's number, else one
+  // above the baseline.
   final int cooking;
   if (step?.kind == PlanStep.cooking.name && pathway.active!.goal.days != null) {
     cooking = pathway.active!.goal.days!;
@@ -171,4 +173,5 @@ const _tagsOf = <BaselineItem, Set<EatingTag>>{
   BaselineItem.sugaryDrinks: {EatingTag.sweetDrink},
   BaselineItem.takeaway: {EatingTag.takeaway},
   BaselineItem.caffeine: {EatingTag.caffeine},
+  BaselineItem.alcohol: {EatingTag.alcohol},
 };

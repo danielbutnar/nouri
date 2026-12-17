@@ -7,8 +7,10 @@
 // Evidence (grades as the research files give them):
 // - Small, graded, sequenced changes, one keystone change at a time; a
 //   ladder of 5–8 steps from the baseline, ordered by estimated impact ×
-//   ease; the person picks (research/behaviour/03 S3: A low quality for
-//   gain prevention, B for graded tasks; S7 autonomy, A for motivation).
+//   ease; the person picks (research/behaviour/03 S3: A, low certainty,
+//   for small changes in gain prevention; B for sequential ≈ simultaneous;
+//   C for "small changes give better retention"; graded tasks predicted
+//   long-term effect between studies, B. S7 autonomy, A for motivation).
 // - Goal setting one step above baseline, never above 6 of 7 (03 S9: A for
 //   goal setting, C for the exact rule).
 // - Importance and confidence rulers; low confidence means a smaller step
@@ -17,7 +19,8 @@
 // - The impact weights per goal below are a Nouri design ordering (grade C),
 //   drawn from 03 S3's worked example and 0013 Q2/Q3 (Mills 2017: home-
 //   cooked mains, C); no trial ranks these steps against each other.
-// - Food-quality steps, never calorie cuts (03 S3 ethical risks); no
+// - If-then plans for diet behaviour (03 S1, A). Food-quality steps, never
+//   calorie cuts (03 S3 ethical risks); no
 //   reduction or swap step under the eating-disorder gate (gaps S2, C).
 import 'dart:math' as math;
 
@@ -179,6 +182,9 @@ enum PlanStep {
   defaultSnacks,
 }
 
+/// The regular-meals step's id.
+const regularMealsId = 'habit:regularMeals';
+
 /// The most rungs a ladder shows (03 S3: 5–8).
 const ladderMaxRungs = 8;
 
@@ -191,10 +197,11 @@ const offersAtOnce = 3;
 int suggestedDays(int baselineDays) => (baselineDays + 1).clamp(1, 6);
 
 /// The first weekly target of a reduction from [usualPerWeek]: about a
-/// quarter less, at least 1 less. Mirrors phase 8's `firstWeeklyTarget`
+/// quarter less, at least 1 less, never below 1 a week (phase 8: "none"
+/// is its own end point, offered only where allowed). Mirrors phase 8's `firstWeeklyTarget`
 /// (progress.dart) so a cut-down step reads the same before and after the
 /// phase 8 merge; phase 8's own target wins once its goal is set.
-int firstReductionTarget(int usualPerWeek) => math.max(0, usualPerWeek - (usualPerWeek / 4).round().clamp(1, 7));
+int firstReductionTarget(int usualPerWeek) => math.max(1, usualPerWeek - (usualPerWeek / 4).round().clamp(1, 7));
 
 /// Days a week to make a swap from [usualPerWeek] days with the old habit:
 /// about a quarter of them, at least 1 (the same quarter step as a
@@ -302,7 +309,7 @@ double easeOf({required int? baseline, required int? target}) {
 /// [ladderMaxRungs]. [extra] are the other sources' candidates (phase 8
 /// cut-down goals, condition goal-changes). [done] are step ids already
 /// climbed or active, which are left out. Under [PathGates.regularEatingFirst]
-/// regular meals is the first rung whatever its score.
+/// regular meals is the only rung until it is active or climbed (gaps S1).
 List<StepCandidate> buildLadder({
   required Baseline baseline,
   required Set<Goal> goals,
@@ -321,9 +328,8 @@ List<StepCandidate> buildLadder({
     for (final c in all)
       if (!done.contains(c.id) && gates.allows(c) && seen.add(c.id)) c,
   ]..sort((a, b) => b.score != a.score ? b.score.compareTo(a.score) : a.id.compareTo(b.id));
-  if (gates.regularEatingFirst) {
-    final i = allowed.indexWhere((c) => c.kind == HabitStep.regularMeals.name);
-    if (i > 0) allowed.insert(0, allowed.removeAt(i));
+  if (gates.regularEatingFirst && !done.contains(regularMealsId)) {
+    return [...allowed.where((c) => c.id == regularMealsId)];
   }
   return allowed.take(ladderMaxRungs).toList();
 }
@@ -341,11 +347,12 @@ StepCandidate sizedForConfidence(StepCandidate candidate, int? confidence) {
   if (confidence == null || confidence >= 7) return candidate;
   final target = candidate.targetDays;
   if (target == null) return candidate;
+  if (candidate.direction == StepDirection.reduce && candidate.baselineDays == null) return candidate;
   return switch (candidate.direction) {
     StepDirection.add ||
     StepDirection.plan ||
     StepDirection.swap => candidate.copyWith(targetDays: math.max(1, target - 1)),
-    StepDirection.reduce => candidate.copyWith(targetDays: math.min(candidate.baselineDays ?? target + 1, target + 1)),
+    StepDirection.reduce => candidate.copyWith(targetDays: math.min(candidate.baselineDays!, target + 1)),
   };
 }
 
@@ -378,21 +385,28 @@ List<StepCandidate> _generic(Baseline baseline, Set<Goal> goals, PathGates gates
 
   final breakfast = baseline.typicalDays(BaselineItem.breakfast);
   // Regular meals: offered whenever the gate or a condition asks for it,
-  // or breakfast is rare (gaps S1; 03 S3 example step 2).
+  // or breakfast is rare (gaps S1; 03 S3 example step 2). Its own baseline
+  // (days with regular meals) is not asked, so it carries none; its goal is
+  // one step above the breakfast days when those are known, else open.
   if (gates.regularEatingFirst || (breakfast != null && breakfast < 3)) {
-    out.add(habit(HabitStep.regularMeals, StepDirection.add, null, breakfast, 5));
-  }
-  if (breakfast != null && breakfast < 5) {
     out.add(
-      habit(HabitStep.homeBreakfast, StepDirection.add, BaselineItem.breakfast, breakfast, suggestedDays(breakfast)),
+      habit(HabitStep.regularMeals, StepDirection.add, null, null, breakfast == null ? null : suggestedDays(breakfast)),
     );
   }
+  // The food-quality adds: from the baseline when known. When nothing is
+  // known yet (setup skipped, little logged) they are still offered, with
+  // an open goal, so the ladder is never empty (03 S3 example ladder).
   for (final (item, step) in const [
+    (BaselineItem.breakfast, HabitStep.homeBreakfast),
     (BaselineItem.fruit, HabitStep.fruitDaily),
     (BaselineItem.vegetables, HabitStep.vegetablesAtMeals),
   ]) {
     final days = baseline.typicalDays(item);
-    if (days != null && days < 5) out.add(habit(step, StepDirection.add, item, days, suggestedDays(days)));
+    if (days == null) {
+      out.add(habit(step, StepDirection.add, item, null, null));
+    } else if (days < 5) {
+      out.add(habit(step, StepDirection.add, item, days, suggestedDays(days)));
+    }
   }
   final drinks = baseline.typicalDays(BaselineItem.sugaryDrinks);
   if (drinks != null && drinks >= 1) {
@@ -447,7 +461,9 @@ StepCandidate cutDownCandidate(String kind, {required int usualPerWeek, required
     kind: kind,
     direction: StepDirection.reduce,
     impact: impactOf(impactKind, goals),
-    ease: easeOf(baseline: usualPerWeek.clamp(0, 7), target: target.clamp(0, 7)),
+    // Phase 8 counts per week, often above 7: ease from the share cut
+    // (about a quarter gives about .85; grade C).
+    ease: usualPerWeek <= 0 ? .6 : (1.1 - (usualPerWeek - target) / usualPerWeek).clamp(.3, 1.0).toDouble(),
     item: item,
     baselineDays: usualPerWeek,
     targetDays: target,
@@ -458,13 +474,16 @@ StepCandidate cutDownCandidate(String kind, {required int usualPerWeek, required
 /// this for each goal-change of an approach the person switched on; the
 /// approach's own gate has already allowed it. [restricts] is true for a
 /// "less of" change (drink less), which the eating-disorder gate removes.
-/// [item] names the baseline item it moves (alcohol for "drink less").
+/// [item] names the baseline item it moves (alcohol for "drink less"); it
+/// is required, even when null, so an alcohol change cannot slip past the
+/// alcohol-absent gate by leaving it out.
 StepCandidate conditionCandidate(
   String changeId, {
   required double impact,
+  required BaselineItem? item,
   bool restricts = false,
   int? targetDays,
-  BaselineItem? item,
+  int? baselineDays,
 }) => StepCandidate(
   id: 'condition:$changeId',
   source: StepSource.condition,
@@ -473,5 +492,6 @@ StepCandidate conditionCandidate(
   impact: impact.clamp(0, 1).toDouble(),
   ease: .7,
   item: item,
+  baselineDays: baselineDays,
   targetDays: targetDays,
 );

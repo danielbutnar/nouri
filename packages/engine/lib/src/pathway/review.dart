@@ -21,19 +21,24 @@ import 'adherence.dart';
 import 'gates.dart';
 import 'goal.dart';
 import 'ladder.dart';
+import 'lapse.dart' show smallerGoal;
 import 'pathway.dart';
-
-/// The most days a week a step's goal asks (03 S9: never above 6 of 7, so
-/// missed days are expected). The person may still type 7 on a stepper.
-const stepGoalMaxDays = 6;
 
 /// How the active step went this week.
 class PathStepProgress {
-  const PathStepProgress({required this.done, required this.goal, this.baselineDays, required this.wordsOnly});
+  const PathStepProgress({
+    required this.done,
+    required this.goal,
+    required this.direction,
+    this.baselineDays,
+    required this.wordsOnly,
+    this.special = false,
+  });
 
-  /// Days done this week (ticks; "partly" is half).
+  /// Days done this week (ticks; "partly" is half), or phase 8's count.
   final double done;
   final ProcessGoal goal;
+  final StepDirection direction;
 
   /// The person's days a week before the step, when known.
   final int? baselineDays;
@@ -42,18 +47,28 @@ class PathStepProgress {
   /// feedback from a condition).
   final bool wordsOnly;
 
-  /// Better than before the step: more days for an add, plan or swap step,
-  /// fewer for a reduction. The positive line to say; false when the
-  /// baseline is not known.
-  bool get betterThanBaseline => baselineDays != null && (goal.atMost ? done < baselineDays! : done > baselineDays!);
+  /// A special week (phase 8 celebrations): never judged.
+  final bool special;
 
-  /// Met the week's goal (an open goal is met by any day done).
-  bool get goalMet => goal.metBy(done);
+  /// Better than before the step, the positive line to say: fewer under a
+  /// ceiling, more days for an add or plan step, and for a swap any swap
+  /// at all (none were made before it). False when the baseline is not
+  /// known.
+  bool get betterThanBaseline {
+    if (direction == StepDirection.swap) return done > 0;
+    final base = baselineDays;
+    if (base == null) return false;
+    return goal.atMost ? done < base : done > base;
+  }
+
+  /// Met the week's goal (an open goal is met by any day done); null for a
+  /// special week.
+  bool? get goalMet => special ? null : goal.metBy(done);
 }
 
 /// What the review shows.
 class SpineReview {
-  const SpineReview({required this.logging, required this.options, this.step});
+  const SpineReview({required this.logging, required this.options, this.step, this.movesCooking = false});
 
   /// The logging part: counted days, rest days, best day (behaviour.dart).
   final WeeklyReview logging;
@@ -61,72 +76,98 @@ class SpineReview {
   /// The active step's week, when a step is active.
   final PathStepProgress? step;
 
-  /// The choices for next week, in order. "Lighter" whenever a step is
-  /// active (easing is never held back); stretch only when the gates allow
-  /// it.
+  /// The choices for next week, in order. "Lighter" when a smaller goal
+  /// exists (easing is never held back by a hold); stretch only when the
+  /// gates allow it.
   final List<NextWeek> options;
+
+  /// With no step active, lighter / stretch move the cooking sessions
+  /// (0013 Q3: "it rises only with consent, through the weekly review").
+  final bool movesCooking;
 }
 
 /// The review for the week that ends on the review day, from the logging
 /// [review] (null when none is due), the [pathway] and this [week]'s
-/// outcome for the active step.
+/// outcome for the active step. [cookingNow] is the plan's current cooking
+/// sessions ([PlanHints.cookingSessionsPerWeek]).
 SpineReview? spineReview({
   required WeeklyReview? review,
   required Pathway pathway,
   required PathGates gates,
   WeekOutcome? week,
+  int? cookingNow,
 }) {
   if (review == null) return null;
   final active = pathway.active;
+  if (active == null) {
+    final cooking = cookingNow;
+    return SpineReview(
+      logging: review,
+      movesCooking: cooking != null,
+      options: [
+        if (cooking != null && cooking > 1) NextWeek.lighter,
+        NextWeek.same,
+        if (cooking != null && cooking < stepGoalCap && gates.mayStretch) NextWeek.stretch,
+      ],
+    );
+  }
   return SpineReview(
     logging: review,
-    step: active == null || week == null
+    step: week == null
         ? null
         : PathStepProgress(
             done: week.done,
             goal: active.goal,
+            direction: active.step.direction,
             baselineDays: active.step.baselineDays,
             wordsOnly: gates.wordsOnly,
+            special: week.met == null && active.step.source == StepSource.cutDown,
           ),
     options: [
-      if (active != null) NextWeek.lighter,
+      if (smallerGoal(active) != null) NextWeek.lighter,
       NextWeek.same,
-      if (active != null && gates.mayStretch && _canStretch(active)) NextWeek.stretch,
+      if (_mayStretch(active, gates)) NextWeek.stretch,
     ],
   );
 }
 
-bool _canStretch(ActiveStep active) {
+/// A harder goal for [active] exists and the gates allow it. A phase 8
+/// cut-down goal moves by phase 8's own rule (three weeks, never below its
+/// end point), so the spine never stretches it. A ceiling stops at 1:
+/// "none" is an end point only phase 8 offers where allowed.
+bool _mayStretch(ActiveStep active, PathGates gates) {
+  if (!gates.mayStretchStep(active.step) || active.step.source == StepSource.cutDown) return false;
   final days = active.goal.days;
   if (active.goal.open || days == null) return false;
-  // A ceiling (a reduction) gets harder going down, to none; a floor going
-  // up, to [stepGoalMaxDays], and a swap never past the days the old habit
-  // had.
-  if (active.goal.atMost) return days > 0;
+  if (active.goal.atMost) return days > 1;
   return days < _floorCap(active);
 }
 
 int _floorCap(ActiveStep active) => active.step.direction == StepDirection.swap
-    ? math.min(stepGoalMaxDays, math.max(1, active.step.baselineDays ?? stepGoalMaxDays))
-    : stepGoalMaxDays;
+    ? math.min(stepGoalCap, math.max(1, active.step.baselineDays ?? stepGoalCap))
+    : stepGoalCap;
 
-/// [pathway] after the person chose [choice] in the review. "Lighter" asks
-/// one day fewer for a floor goal (at least 1) and allows one more under a
-/// ceiling (never above the baseline); "stretch" the reverse, only when
-/// the gates allow it. An open goal stays open. Anything the gates do not
-/// allow leaves the path as it was.
-Pathway applyNextWeek(Pathway pathway, NextWeek choice, PathGates gates) {
+/// [pathway] after the person chose [choice] in the review. With a step
+/// active: "lighter" is one size smaller ([smallerGoal]), "stretch" one
+/// size harder, only when the gates allow it. With none, they move the
+/// cooking sessions one step from [cookingNow] (at least 1, stretch never
+/// above 6). An open goal stays open. Anything the gates do not allow
+/// leaves the path as it was.
+Pathway applyNextWeek(Pathway pathway, NextWeek choice, PathGates gates, {int? cookingNow}) {
+  if (choice == NextWeek.same) return pathway;
   final active = pathway.active;
-  if (active == null || choice == NextWeek.same) return pathway;
-  if (choice == NextWeek.stretch && (!gates.mayStretch || !_canStretch(active))) return pathway;
-  final days = active.goal.days;
-  if (active.goal.open || days == null) return pathway;
-  final harder = choice == NextWeek.stretch;
-  if (active.goal.atMost) {
-    final base = active.step.baselineDays ?? 7;
-    final next = harder ? math.max(days - 1, 0) : math.min(days + 1, math.max(base, days));
-    return next == days ? pathway : pathway.withGoal(ProcessGoal.atMost(next));
+  if (active == null) {
+    final cooking = cookingNow;
+    if (cooking == null) return pathway;
+    if (choice == NextWeek.lighter) return cooking > 1 ? pathway.chooseCooking(cooking - 1) : pathway;
+    return gates.mayStretch && cooking < stepGoalCap ? pathway.chooseCooking(cooking + 1) : pathway;
   }
-  final next = harder ? math.min(days + 1, _floorCap(active)) : math.max(days - 1, 1);
-  return next == days ? pathway : pathway.withGoal(ProcessGoal.days(next));
+  if (choice == NextWeek.lighter) {
+    final goal = smallerGoal(active);
+    return goal == null ? pathway : pathway.withGoal(goal);
+  }
+  if (!_mayStretch(active, gates)) return pathway;
+  final days = active.goal.days!;
+  if (active.goal.atMost) return pathway.withGoal(ProcessGoal.atMost(days - 1));
+  return pathway.withGoal(ProcessGoal.days(math.min(days + 1, _floorCap(active))));
 }

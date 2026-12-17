@@ -24,6 +24,17 @@ import '../plan.dart' show addDays, daysBetween, defaultMealTimes;
 /// for the log, the cue map and the baseline (01:174; C, a design choice).
 const spineWindowDays = 28;
 
+/// Whether [date] is a calendar date as the engine keeps one: UTC midnight
+/// ([calendarDate], `addDays`).
+bool isCalendarDate(DateTime date) => date.isUtc && date == DateTime.utc(date.year, date.month, date.day);
+
+/// The calendar date of [day]: a calendar date stays as it is; a local
+/// clock time becomes its local date ([calendarDate]). Calling
+/// [calendarDate] on a date that is already UTC midnight would move it a
+/// day back west of UTC, so every day parameter in the spine goes through
+/// this instead.
+DateTime dayOf(DateTime day) => isCalendarDate(day) ? day : calendarDate(day);
+
 /// How a row was logged. Covers phase 3's `MealSource` (usual, photo,
 /// cooking) and the other capture modes.
 enum EntrySource {
@@ -103,7 +114,7 @@ class EatingEntry {
     Set<EatingTag> tags = const {},
   }) : tags = {...tags, ...?_drinkTags[drink]} {
     if (minute < 0 || minute >= 24 * 60) throw ArgumentError.value(minute, 'minute', 'Outside the day');
-    if (date != calendarDate(date)) throw ArgumentError.value(date, 'date', 'Not a calendar date');
+    if (!isCalendarDate(date)) throw ArgumentError.value(date, 'date', 'Not a calendar date');
     if (kind == EntryKind.drink && drink == null) throw ArgumentError('A drink row names its drink kind');
   }
 
@@ -290,7 +301,8 @@ int minuteOf(String hhmm) {
 String hhmmOf(int minute) => '${(minute ~/ 60).toString().padLeft(2, '0')}:${(minute % 60).toString().padLeft(2, '0')}';
 
 /// The rows of the last [spineWindowDays] days. Immutable: every change
-/// returns a new log.
+/// returns a new log. "Delete all" is [EatingLog.empty] (the app removes the
+/// stored record, 0003 part 6).
 class EatingLog {
   EatingLog([Iterable<EatingEntry> entries = const []]) : entries = List.unmodifiable(_sorted(entries));
 
@@ -322,7 +334,7 @@ class EatingLog {
   /// Rows of [keepSources] on that day stay (for example cut-down counter
   /// taps that Today's card does not show).
   EatingLog replaceDay(DateTime date, Iterable<EatingEntry> rows, {Set<EntrySource> keepSources = const {}}) {
-    final day = calendarDate(date);
+    final day = dayOf(date);
     final fresh = rows.toList();
     for (final r in fresh) {
       if (r.date != day) throw ArgumentError('Row ${r.id} is not on ${isoDate(day)}');
@@ -334,14 +346,14 @@ class EatingLog {
   /// [spineWindowDays] − 1 days before). Rows dated after [today] (a clock
   /// change) are kept: they are not old.
   EatingLog pruned(DateTime today) {
-    final first = addDays(calendarDate(today), -(spineWindowDays - 1));
+    final first = addDays(dayOf(today), -(spineWindowDays - 1));
     final kept = entries.where((e) => !e.date.isBefore(first)).toList();
     return kept.length == entries.length ? this : EatingLog(kept);
   }
 
   /// The rows on [date].
   List<EatingEntry> onDay(DateTime date) {
-    final day = calendarDate(date);
+    final day = dayOf(date);
     return [
       for (final e in entries)
         if (e.date == day) e,
@@ -355,8 +367,7 @@ class EatingLog {
   ];
 
   /// The rows of the [days] days ending on [today].
-  List<EatingEntry> lastDays(DateTime today, int days) =>
-      between(addDays(calendarDate(today), -(days - 1)), calendarDate(today));
+  List<EatingEntry> lastDays(DateTime today, int days) => between(addDays(dayOf(today), -(days - 1)), dayOf(today));
 
   /// Distinct dates with at least one eating occasion among [rows].
   static Set<DateTime> loggedDates(Iterable<EatingEntry> rows) => {
@@ -378,7 +389,7 @@ class EatingLog {
   DateTime? get firstDate => entries.isEmpty ? null : entries.first.date;
 
   /// Days from the first row to [today], today included; 0 when empty.
-  int daysObserved(DateTime today) => firstDate == null ? 0 : daysBetween(firstDate!, calendarDate(today)) + 1;
+  int daysObserved(DateTime today) => firstDate == null ? 0 : daysBetween(firstDate!, dayOf(today)) + 1;
 
   List<Map<String, Object?>> toJson() => [for (final e in entries) e.toJson()];
 

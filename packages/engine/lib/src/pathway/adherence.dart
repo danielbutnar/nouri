@@ -22,6 +22,7 @@
 //   0012 research line 6): no offer is ever a deadline.
 import '../behaviour.dart' show HabitTick;
 import '../dates.dart';
+import 'eating_log.dart' show dayOf;
 import '../plan.dart' show addDays, daysBetween;
 // The 0012 §3 thresholds are the reminder rules' own, shared so the two
 // never drift apart.
@@ -75,7 +76,7 @@ class SrbaiCheck {
 /// Whether a habit-strength check is due on [today] for a step started on
 /// [startedOn]: every [srbaiEveryDays] days, never before the first 14.
 bool srbaiDue({required DateTime startedOn, required List<SrbaiCheck> checks, required DateTime today}) {
-  final day = calendarDate(today);
+  final day = dayOf(today);
   if (daysBetween(startedOn, day) < srbaiEveryDays) return false;
   final last = checks
       .where((c) => !c.on.isBefore(startedOn))
@@ -84,11 +85,18 @@ bool srbaiDue({required DateTime startedOn, required List<SrbaiCheck> checks, re
   return last == null || daysBetween(last, day) >= srbaiEveryDays;
 }
 
-/// The last two checks since [startedOn] are both at least [srbaiFormed].
+/// The last two checks since [startedOn], at least [srbaiEveryDays] apart,
+/// are both at least [srbaiFormed].
 bool srbaiFormedTwice(List<SrbaiCheck> checks, DateTime startedOn) {
   final since = checks.where((c) => !c.on.isBefore(startedOn)).toList()..sort((a, b) => a.on.compareTo(b.on));
   if (since.length < 2) return false;
-  return since[since.length - 1].mean >= srbaiFormed && since[since.length - 2].mean >= srbaiFormed;
+  final last = since[since.length - 1];
+  final previous = since[since.length - 2];
+  // Two checks in a row means two 14-day checks, not two answers a day
+  // apart (0012 §3).
+  return daysBetween(previous.on, last.on) >= srbaiEveryDays &&
+      last.mean >= srbaiFormed &&
+      previous.mean >= srbaiFormed;
 }
 
 /// One week of a step: days done against the week's goal. [done] counts a
@@ -132,7 +140,7 @@ List<WeekOutcome> weeksFromTicks({
   required DateTime today,
   int? target,
 }) {
-  final day = calendarDate(today);
+  final day = dayOf(today);
   final out = <WeekOutcome>[];
   for (var start = startedOn; !addDays(start, 6).isAfter(day); start = addDays(start, 7)) {
     var done = 0.0;
@@ -160,7 +168,7 @@ class Adherence {
   final int days;
 
   static Adherence of({required Map<DateTime, HabitTick> ticks, required DateTime startedOn, required DateTime today}) {
-    final day = calendarDate(today);
+    final day = dayOf(today);
     var from = addDays(day, -(adherenceWindowDays - 1));
     if (from.isBefore(startedOn)) from = startedOn;
     final days = daysBetween(from, day) + 1;
@@ -238,7 +246,7 @@ StepOffers offersFromTicks({
   bool lowPeriod = false,
   bool queuedOrSecond = false,
 }) {
-  final day = calendarDate(today);
+  final day = dayOf(today);
   final ran = daysBetween(startedOn, day) + 1;
   final a = Adherence.of(ticks: ticks, startedOn: startedOn, today: day);
   final weeks = weeksFromTicks(ticks: ticks, startedOn: startedOn, today: day);
@@ -249,11 +257,41 @@ StepOffers offersFromTicks({
       lastThree.every((w) => w.done >= stepDownDays) &&
       srbaiFormedTwice(checks, startedOn);
   final lastTwo = weeks.length >= stepUpWeeks ? weeks.sublist(weeks.length - stepUpWeeks) : const <WeekOutcome>[];
+  // "Not today" 4 or more times in 14 days offers an easier step at once
+  // (0012 §3); a low share needs the full 2 weeks (03 Measures).
+  final easier = a.notToday >= notTodayEaseCount || (full && a.share < makeEasierShare);
   return StepOffers(
-    makeEasier: full && (a.share < makeEasierShare || a.notToday >= notTodayEaseCount),
+    makeEasier: easier,
     nextRung: formed && mayStretch,
     stepDownReminders: formed && !lowPeriod,
-    secondChange: full && a.share >= secondChangeShare && mayStart && mayStretch && !queuedOrSecond && !formed,
+    secondChange:
+        full && !easier && a.share >= secondChangeShare && mayStart && mayStretch && !queuedOrSecond && !formed,
     stepUpReminders: lastTwo.length == stepUpWeeks && lastTwo.every((w) => w.done < stepUpBelowDays),
+  );
+}
+
+/// Weeks judged for a weekly step, from phase 8 (`advanceWindow`,
+/// `advanceNeeded`, `easeAfterWeeks`): the next rung after 3 met of the
+/// last 4 judged weeks, an easier step after 2 judged weeks in a row not
+/// met. A special week ([WeekOutcome.met] null) is skipped, never counted
+/// against anyone. Phase 8's own offers win once it is merged; this keeps
+/// the spine's view the same.
+const weeksAdvanceWindow = 4;
+const weeksAdvanceNeeded = 3;
+const weeksEaseAfter = 2;
+
+/// The offers for a weekly step (a phase 8 cut-down goal), from its
+/// [weeks]. Only the next-rung and easier offers apply; reminders and a
+/// second change follow the daily rules.
+StepOffers offersFromWeeks({required List<WeekOutcome> weeks, required bool mayStretch}) {
+  final judged = [
+    for (final w in weeks)
+      if (w.met != null) w.met!,
+  ];
+  final window = judged.length <= weeksAdvanceWindow ? judged : judged.sublist(judged.length - weeksAdvanceWindow);
+  final easier = judged.length >= weeksEaseAfter && judged.sublist(judged.length - weeksEaseAfter).every((m) => !m);
+  return StepOffers(
+    makeEasier: easier,
+    nextRung: !easier && mayStretch && window.where((m) => m).length >= weeksAdvanceNeeded,
   );
 }

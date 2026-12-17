@@ -8,17 +8,22 @@
 //   15 and S3, B/C; habits.md H S1, one reduction goal at a time, C).
 // - Observe first: about 2 weeks of light logging before steps are
 //   proposed (03 S8, C); an early if-then plan stays allowed (01 line 210,
-//   B for implementation intentions, 03 S1).
+//   A for implementation intentions on diet behaviour, 03 S1).
 // - The person picks and can change or pause any step (03 S7, A for
 //   autonomy support on motivation).
 // - A record of steps climbed lets identity emerge from action (03 S12, C).
 import '../dates.dart';
+import 'eating_log.dart' show dayOf;
 import '../models/plan.dart';
-import '../plan.dart' show daysBetween;
+import '../plan.dart' show addDays, daysBetween;
 import 'baseline.dart';
 import 'gates.dart';
 import 'goal.dart';
 import 'ladder.dart';
+
+/// The most days a week a default goal asks (03 S9: never above 6 of 7, so
+/// missed days are expected). The person may still choose 7.
+const stepGoalCap = 6;
 
 /// Days of observing before steps are proposed (03 S8: 2 weeks; C).
 const observeDays = 14;
@@ -55,10 +60,10 @@ class ActiveStep {
   final String? cue;
   final String? action;
 
-  ActiveStep copyWith({ProcessGoal? goal, String? cue, String? action}) => ActiveStep(
+  ActiveStep copyWith({ProcessGoal? goal, String? cue, String? action, DateTime? startedOn}) => ActiveStep(
     step: step,
     goal: goal ?? this.goal,
-    startedOn: startedOn,
+    startedOn: startedOn ?? this.startedOn,
     cue: cue ?? this.cue,
     action: action ?? this.action,
   );
@@ -219,6 +224,7 @@ class Pathway {
     this.history = const [],
     this.acceptedTimes = const {},
     this.cookingChosen,
+    this.pausedOn,
   });
 
   static const empty = Pathway();
@@ -237,6 +243,10 @@ class Pathway {
   /// A step the person paused; resuming restores it.
   final ActiveStep? pausedStep;
 
+  /// When [pausedStep] was paused, so resuming moves its start on by the
+  /// paused days (a pause never counts as days not done).
+  final DateTime? pausedOn;
+
   /// Finished steps, oldest first.
   final List<StepRecord> history;
 
@@ -248,8 +258,7 @@ class Pathway {
   final int? cookingChosen;
 
   /// Days observed, today included; 0 before setup.
-  int daysObserved(DateTime today) =>
-      observingSince == null ? 0 : daysBetween(observingSince!, calendarDate(today)) + 1;
+  int daysObserved(DateTime today) => observingSince == null ? 0 : daysBetween(observingSince!, dayOf(today)) + 1;
 
   PathStage stage(DateTime today, PathGates gates) {
     if (active != null) return PathStage.stepping;
@@ -271,7 +280,9 @@ class Pathway {
   int get stepsClimbed => history.where((r) => r.end == StepEnd.climbed).length;
 
   /// Starts [candidate] on [today]. [goal] defaults to the candidate's
-  /// target (or open when it has none).
+  /// target, never above 6 of 7 for a floor, and open under words-only (03
+  /// S9 open goal; 0012 §1). The same step again only updates its plan and
+  /// goal, even under a hold (holds block new steps, not changing a cue).
   StartOutcome start(
     StepCandidate candidate, {
     required PathGates gates,
@@ -281,25 +292,37 @@ class Pathway {
     String? action,
     StartMode mode = StartMode.ask,
   }) {
-    if (!gates.mayStart) return HeldBack(gates.holds);
     if (!gates.allows(candidate)) return const NotAllowed();
-    final day = calendarDate(today);
+    final current = active;
+    if (current != null && current.step.id == candidate.id) {
+      return Started(
+        _copy(
+          active: current.copyWith(goal: goal, cue: cue, action: action),
+        ),
+      );
+    }
+    if (!gates.mayStart) return HeldBack(gates.holds);
+    // Regular meals before any other step (gaps S1).
+    if (gates.regularEatingFirst && candidate.id != regularMealsId && !_hasRegularMeals) return const NotAllowed();
+    final day = dayOf(today);
     final step = ActiveStep(
       step: candidate,
-      goal: goal ?? _defaultGoal(candidate),
+      goal: goal ?? _defaultGoal(candidate, gates),
       startedOn: day,
       cue: cue,
       action: action,
     );
-    final current = active;
     if (current == null) {
-      return Started(_copy(active: step, queued: queued?.id == candidate.id ? null : queued, pausedStep: null));
-    }
-    if (current.step.id == candidate.id) {
-      // The same step again: keep its start, update the plan.
+      // A paused step that is not resumed is kept in the history as
+      // replaced, never lost.
+      final paused = pausedStep;
       return Started(
         _copy(
-          active: current.copyWith(goal: goal, cue: cue, action: action),
+          active: step,
+          queued: queued?.id == candidate.id ? null : queued,
+          pausedStep: null,
+          pausedOn: null,
+          history: paused == null || paused.step.id == candidate.id ? null : _ended(paused, day, StepEnd.replaced),
         ),
       );
     }
@@ -316,22 +339,54 @@ class Pathway {
     };
   }
 
-  /// The active step ends as [end] on [today]. A queued step is not started
-  /// on its own: it is offered first (0012: always asked).
+  bool get _hasRegularMeals =>
+      active?.step.id == regularMealsId || history.any((r) => r.id == regularMealsId && r.end == StepEnd.climbed);
+
+  /// The active step ends as [end] on [today]; with none active, a paused
+  /// step does (03 S7: the person can stop any step). A queued step is not
+  /// started on its own: it is offered first (0012: always asked).
   Pathway end(DateTime today, StepEnd end) {
-    final current = active;
+    final current = active ?? pausedStep;
     if (current == null) return this;
-    return _copy(active: null, history: _ended(current, calendarDate(today), end));
+    return _copy(
+      active: null,
+      pausedStep: active == null ? null : pausedStep,
+      pausedOn: active == null ? null : pausedOn,
+      history: _ended(current, dayOf(today), end),
+    );
   }
 
-  /// The active step is put aside; nothing is marked against
+  /// The active step is put aside on [today]; nothing is marked against
   /// the person (0012 §3; 04 S3).
-  Pathway pause() => active == null ? this : _copy(active: null, pausedStep: active);
+  Pathway pause(DateTime today) =>
+      active == null ? this : _copy(active: null, pausedStep: active, pausedOn: dayOf(today));
 
-  /// Restores a paused step, unless a hold is on.
-  Pathway resume(PathGates gates) {
-    if (pausedStep == null || active != null || !gates.mayStart) return this;
-    return _copy(active: pausedStep, pausedStep: null);
+  /// Restores a paused step on [today], unless a hold is on or the gates
+  /// no longer allow it. Its start moves on by the paused days.
+  Pathway resume(PathGates gates, DateTime today) {
+    final paused = pausedStep;
+    if (paused == null || active != null || !gates.mayStart || !gates.allows(paused.step)) return this;
+    final away = pausedOn == null ? 0 : daysBetween(pausedOn!, dayOf(today)).clamp(0, 1 << 20);
+    return _copy(active: paused.copyWith(startedOn: addDays(paused.startedOn, away)), pausedStep: null, pausedOn: null);
+  }
+
+  /// The path after a protection changed (0003: tighten, never loosen): an
+  /// active or paused step the gates no longer allow ends as stopped (never
+  /// shown as a failure), a queued one is dropped, and a goal that is no
+  /// longer allowed (a number under words-only) becomes open. The app calls
+  /// this whenever the gates change.
+  Pathway reconciled(PathGates gates, DateTime today) {
+    var next = this;
+    final day = dayOf(today);
+    if (next.active case final a? when !gates.allows(a.step)) next = next.end(day, StepEnd.stopped);
+    if (next.active == null && next.pausedStep != null && !gates.allows(next.pausedStep!.step)) {
+      next = next.end(day, StepEnd.stopped);
+    }
+    if (next.queued case final q? when !gates.allows(q)) next = next._copy(queued: null);
+    if (gates.wordsOnly && next.active != null && !next.active!.goal.open) {
+      next = next.withGoal(const ProcessGoal.open());
+    }
+    return next;
   }
 
   /// The active step with a new weekly goal.
@@ -339,15 +394,21 @@ class Pathway {
 
   Pathway withPathGoal(PathGoal goal) => _copy(goal: goal);
 
-  Pathway startObserving(DateTime today) => observingSince != null ? this : _copy(observingSince: calendarDate(today));
+  Pathway startObserving(DateTime today) => observingSince != null ? this : _copy(observingSince: dayOf(today));
 
   /// [times] accepted from an offer.
   Pathway acceptTimes(Map<MealSlot, String> times) => _copy(acceptedTimes: {...acceptedTimes, ...times});
 
-  /// The cooking evenings the person set (0–7).
+  /// The cooking evenings the person set (0–7). While a cooking step is
+  /// active its goal follows (one number, the person's; 0013 Q3).
   Pathway chooseCooking(int evenings) {
     if (evenings < 0 || evenings > 7) throw ArgumentError.value(evenings, 'evenings', 'Outside 0–7');
-    return _copy(cookingChosen: evenings);
+    final next = _copy(cookingChosen: evenings);
+    final a = next.active;
+    if (a != null && a.step.source == StepSource.planLoad && a.step.kind == PlanStep.cooking.name && !a.goal.open) {
+      return next.withGoal(ProcessGoal.days(evenings.clamp(1, 7)));
+    }
+    return next;
   }
 
   /// Drops the queued step.
@@ -368,11 +429,12 @@ class Pathway {
     return all.length <= historyMax ? all : all.sublist(all.length - historyMax);
   }
 
-  static ProcessGoal _defaultGoal(StepCandidate c) {
+  static ProcessGoal _defaultGoal(StepCandidate c, PathGates gates) {
     final t = c.targetDays;
-    if (t == null) return const ProcessGoal.open();
-    if (c.direction == StepDirection.reduce) return ProcessGoal.atMost(t.clamp(0, 7));
-    return ProcessGoal.days(t.clamp(1, 7));
+    if (t == null || gates.wordsOnly) return const ProcessGoal.open();
+    // A ceiling counts per week (phase 8 counts can be above 7).
+    if (c.direction == StepDirection.reduce) return ProcessGoal.atMost(t < 0 ? 0 : t);
+    return ProcessGoal.days(t.clamp(1, stepGoalCap));
   }
 
   static const _keep = Object();
@@ -386,6 +448,7 @@ class Pathway {
     List<StepRecord>? history,
     Map<MealSlot, String>? acceptedTimes,
     Object? cookingChosen = _keep,
+    Object? pausedOn = _keep,
   }) => Pathway(
     observingSince: identical(observingSince, _keep) ? this.observingSince : observingSince as DateTime?,
     goal: goal ?? this.goal,
@@ -395,6 +458,7 @@ class Pathway {
     history: history ?? this.history,
     acceptedTimes: acceptedTimes ?? this.acceptedTimes,
     cookingChosen: identical(cookingChosen, _keep) ? this.cookingChosen : cookingChosen as int?,
+    pausedOn: identical(pausedOn, _keep) ? this.pausedOn : pausedOn as DateTime?,
   );
 
   Map<String, Object?> toJson() => {
@@ -406,6 +470,7 @@ class Pathway {
     'history': [for (final r in history) r.toJson()],
     'acceptedTimes': {for (final e in acceptedTimes.entries) e.key.name: e.value},
     'cookingChosen': ?cookingChosen,
+    'pausedOn': ?(pausedOn == null ? null : isoDate(pausedOn!)),
   };
 
   /// Reads a path written by [toJson]. Throws a [FormatException] when it
@@ -423,13 +488,19 @@ class Pathway {
           for (final e in ((json['acceptedTimes'] as Map?) ?? const {}).entries)
             MealSlot.values.byName(e.key as String): e.value as String,
         },
-        cookingChosen: json['cookingChosen'] as int?,
+        cookingChosen: _inRange(json['cookingChosen'] as int?, 0, 7, 'cookingChosen'),
+        pausedOn: json['pausedOn'] == null ? null : parseIsoDate(json['pausedOn'] as String),
       );
     } on TypeError catch (e) {
       throw FormatException('Malformed path: $e');
     } on ArgumentError catch (e) {
       throw FormatException('Invalid path: ${e.message}');
     }
+  }
+
+  static int? _inRange(int? value, int min, int max, String name) {
+    if (value != null && (value < min || value > max)) throw FormatException('$name outside $min–$max', value);
+    return value;
   }
 
   @override
@@ -442,7 +513,8 @@ class Pathway {
       other.pausedStep == pausedStep &&
       _sameList(other.history, history) &&
       _sameMap(other.acceptedTimes, acceptedTimes) &&
-      other.cookingChosen == cookingChosen;
+      other.cookingChosen == cookingChosen &&
+      other.pausedOn == pausedOn;
 
   @override
   int get hashCode => Object.hash(
@@ -454,6 +526,7 @@ class Pathway {
     Object.hashAll(history),
     Object.hashAllUnordered(acceptedTimes.entries.map((e) => Object.hash(e.key, e.value))),
     cookingChosen,
+    pausedOn,
   );
 }
 
@@ -481,13 +554,20 @@ Map<String, Object?> _candidateJson(StepCandidate c) => {
   if (c.stretch) 'stretch': true,
 };
 
-StepCandidate _candidateFromJson(Map<String, Object?> json) => StepCandidate(
+StepCandidate _candidateFromJson(Map<String, Object?> json) {
+  final impact = (json['impact'] as num).toDouble();
+  final ease = (json['ease'] as num).toDouble();
+  if (impact < 0 || impact > 1 || ease < 0 || ease > 1) throw const FormatException('Impact or ease outside 0–1');
+  return _candidate(json, impact, ease);
+}
+
+StepCandidate _candidate(Map<String, Object?> json, double impact, double ease) => StepCandidate(
   id: json['id'] as String,
   source: StepSource.values.byName(json['source'] as String),
   kind: json['kind'] as String,
   direction: StepDirection.values.byName(json['direction'] as String),
-  impact: (json['impact'] as num).toDouble(),
-  ease: (json['ease'] as num).toDouble(),
+  impact: impact,
+  ease: ease,
   item: json['item'] == null ? null : BaselineItem.values.byName(json['item'] as String),
   baselineDays: json['baselineDays'] as int?,
   targetDays: json['targetDays'] as int?,

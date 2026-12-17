@@ -25,7 +25,7 @@
 //   the threshold is a design choice, grade C).
 import '../dates.dart';
 import '../models/plan.dart';
-import '../plan.dart' show addDays, daysBetween, defaultMealTimes;
+import '../plan.dart' show addDays, defaultMealTimes;
 import 'eating_log.dart';
 
 /// The habits the setup step asks about and the log can show. The first
@@ -41,11 +41,12 @@ enum BaselineItem {
   fruit,
   vegetables,
 
-  /// Main meals cooked at home. Its answer is a number of evenings
-  /// (0013 Q3's stepper), not a band.
+  /// Days with a main meal (lunch or dinner, 0013 Q2) made at home. Its
+  /// answer is an exact number, not a band: it starts 0013 Q3's cooking
+  /// stepper.
   homeCookedMains,
 
-  /// Eating late in the evening, after the evening meal.
+  /// Eating late in the evening ([DayPart.late]), whatever the slot.
   lateSnacks,
   caffeine,
 
@@ -59,8 +60,7 @@ enum BaselineItem {
 /// recovery should be met (SG-20). [ageKnownAdult] is false when the age is
 /// unknown, which leaves it out too (tighten only). Under the eating-
 /// disorder gate, unanswered eating questions or under 18 ([noRestriction])
-/// the habit-goal tiles (sweet drinks, sweets, takeaway, late eating,
-/// alcohol) are not asked at all: no question frames a food as one to cut
+/// the habit-goal tiles ([restrictionTiles]) are not asked at all: no question frames a food as one to cut
 /// (gaps S2, C; 0003 part 4.1).
 List<BaselineItem> baselineItemsAsked({
   required bool ageKnownAdult,
@@ -73,12 +73,15 @@ List<BaselineItem> baselineItemsAsked({
       item,
 ];
 
-/// The tiles about habit-goal foods, not asked under the gate.
+/// The habit-goal items (sugar, caffeine, fast food, late eating,
+/// alcohol: phase 8 and 0015): not asked, not estimated and not mirrored
+/// under the gate. One set, shared by setup, the baseline and the mirror.
 const restrictionTiles = {
   BaselineItem.sugaryDrinks,
   BaselineItem.sweets,
   BaselineItem.takeaway,
   BaselineItem.lateSnacks,
+  BaselineItem.caffeine,
   BaselineItem.alcohol,
 };
 
@@ -246,7 +249,10 @@ class BaselineAnswers {
         answeredOn: parseIsoDate(json['answeredOn'] as String),
         days: days,
         when: chips(json['when'], DayPart.values),
-        where: chips(json['where'], EatingCue.values),
+        where: {
+          for (final e in chips(json['where'], EatingCue.values).entries)
+            e.key: e.value.where(BaselineAnswers.places.contains).toSet(),
+        },
         mainMeal: named(MainMealAnswer.values, json['mainMeal']),
       );
     } on TypeError catch (e) {
@@ -326,6 +332,8 @@ class Usual {
     required this.days,
     this.dishId,
     this.foodId,
+    this.tags = const {},
+    this.late = false,
   });
 
   final MealSlot slot;
@@ -338,6 +346,13 @@ class Usual {
   final int days;
   final String? dishId;
   final String? foodId;
+
+  /// Every 0006 tag its rows carried, so the mirror can leave habit-goal
+  /// foods out under the gate.
+  final Set<EatingTag> tags;
+
+  /// Some of its rows were late in the evening.
+  final bool late;
 
   @override
   bool operator ==(Object other) =>
@@ -432,31 +447,39 @@ class Baseline {
 
   /// Builds the baseline from [answers] and [log] as of [today]. [groupOf]
   /// names a food id's top taxonomy group ('fruit', 'vegetables'); without
-  /// it fruit and vegetables come from the answers only.
+  /// it fruit and vegetables come from the answers only. [allowed] are the
+  /// items this person may have a baseline for ([baselineItemsAsked]): the
+  /// others are not estimated at all, so nothing downstream can read them.
+  /// [cueMap] false (under the gate, SG-8) leaves the cue map out.
   static Baseline of({
     BaselineAnswers? answers,
     required EatingLog log,
     required DateTime today,
     String? Function(String foodId)? groupOf,
+    Iterable<BaselineItem> allowed = BaselineItem.values,
+    bool cueMap = true,
   }) {
-    final day = calendarDate(today);
+    final allowedItems = allowed.toSet();
+    final day = dayOf(today);
     final first = addDays(day, -(baselineLookbackDays - 1));
     final rows = log.between(first, day);
     final logged = EatingLog.loggedDates(rows);
     final enough = logged.length >= observedCoverageDays;
-    // The window may be shorter than 14 days when logging began recently;
-    // scale per week over the days actually covered by the window.
-    final windowDays = baselineLookbackDays;
+    // A floor (a partial log, or raising an answer) scales per week over
+    // the days the log actually covers, so a log that began a week ago is
+    // not halved; a log that stands on its own covers the full window.
+    final covered = log.daysObserved(day).clamp(1, baselineLookbackDays);
 
     final items = <BaselineItem, Estimate>{};
     for (final item in BaselineItem.values) {
+      if (!allowedItems.contains(item)) continue;
       final asked = answers?.days[item];
       final seenDays = {
         for (final e in rows)
           if (_shows(item, e, groupOf)) e.date,
       }.length;
       final canObserve = item != BaselineItem.fruit && item != BaselineItem.vegetables || groupOf != null;
-      final perWeek = (seenDays * 7 / windowDays).round().clamp(0, 7);
+      final perWeek = (seenDays * 7 / (enough ? baselineLookbackDays : covered)).round().clamp(0, 7);
       if (asked != null) {
         if (canObserve && perWeek > asked.low) {
           final high = perWeek > asked.high ? perWeek : asked.high;
@@ -484,14 +507,19 @@ class Baseline {
       mainMeal: answers?.mainMeal,
       slotMinutes: _slotMinutes(rows),
       usuals: _usuals(rows),
-      cueMoment: log.daysObserved(day) >= cueMapAfterDays ? _cueMoment(log.lastDays(day, spineWindowDays)) : null,
+      cueMoment: cueMap && log.daysObserved(day) >= cueMapAfterDays
+          ? _cueMoment(log.lastDays(day, spineWindowDays))
+          : null,
+      // Main meals out: each (date, slot) once, so lunch and dinner out on
+      // one day are two.
       outPerWeek: enough
           ? ({
                       for (final e in rows)
-                        if (e.kind == EntryKind.food && _isMainSlot(e.slot) && e.origin == FoodOrigin.out) e.date,
+                        if (e.kind == EntryKind.food && _isMainSlot(e.slot) && e.origin == FoodOrigin.out)
+                          (e.date, e.slot),
                     }.length *
                     7 /
-                    windowDays)
+                    baselineLookbackDays)
                 .round()
           : null,
       takeawayWeekday: _takeawayWeekday(log.lastDays(day, spineWindowDays)),
@@ -524,7 +552,7 @@ bool _shows(BaselineItem item, EatingEntry e, String? Function(String)? groupOf)
       e.kind == EntryKind.food &&
           _isMainSlot(e.slot) &&
           (e.origin == FoodOrigin.home || (e.origin == null && e.source == EntrySource.cooking)),
-    BaselineItem.lateSnacks => e.slot == MealSlot.snack && dayPartOf(e.minute) == DayPart.late,
+    BaselineItem.lateSnacks => e.kind == EntryKind.food && dayPartOf(e.minute) == DayPart.late,
     BaselineItem.caffeine => e.tags.contains(EatingTag.caffeine),
     BaselineItem.alcohol => e.tags.contains(EatingTag.alcohol),
   };
@@ -550,20 +578,32 @@ Map<MealSlot, int> _slotMinutes(List<EatingEntry> rows) {
 Map<MealSlot, List<Usual>> _usuals(List<EatingEntry> rows) {
   final days = <MealSlot, Map<String, Set<DateTime>>>{};
   final first = <MealSlot, Map<String, EatingEntry>>{};
+  final tags = <MealSlot, Map<String, Set<EatingTag>>>{};
+  final late = <MealSlot, Map<String, bool>>{};
   for (final e in rows) {
     if (e.kind != EntryKind.food) continue;
     final key = e.dishId ?? e.foodId ?? e.label?.trim().toLowerCase();
     if (key == null || key.isEmpty) continue;
     ((days[e.slot] ??= {})[key] ??= {}).add(e.date);
     (first[e.slot] ??= {})[key] = e; // the latest row names it
+    ((tags[e.slot] ??= {})[key] ??= {}).addAll(e.tags);
+    final wasLate = (late[e.slot] ??= {})[key] ?? false;
+    late[e.slot]![key] = wasLate || dayPartOf(e.minute) == DayPart.late;
   }
   return {
     for (final slot in days.keys)
-      if (_ranked(slot, days[slot]!, first[slot]!) case final list when list.isNotEmpty) slot: list,
+      if (_ranked(slot, days[slot]!, first[slot]!, tags[slot]!, late[slot]!) case final list when list.isNotEmpty)
+        slot: list,
   };
 }
 
-List<Usual> _ranked(MealSlot slot, Map<String, Set<DateTime>> days, Map<String, EatingEntry> latest) {
+List<Usual> _ranked(
+  MealSlot slot,
+  Map<String, Set<DateTime>> days,
+  Map<String, EatingEntry> latest,
+  Map<String, Set<EatingTag>> tags,
+  Map<String, bool> late,
+) {
   final list = [
     for (final e in days.entries)
       if (e.value.length >= usualMinDays)
@@ -574,6 +614,8 @@ List<Usual> _ranked(MealSlot slot, Map<String, Set<DateTime>> days, Map<String, 
           days: e.value.length,
           dishId: latest[e.key]!.dishId,
           foodId: latest[e.key]!.foodId,
+          tags: tags[e.key] ?? const {},
+          late: late[e.key] ?? false,
         ),
   ]..sort((a, b) => b.days != a.days ? b.days.compareTo(a.days) : a.key.compareTo(b.key));
   return list.take(usualsPerSlot).toList();
@@ -583,7 +625,7 @@ List<Usual> _ranked(MealSlot slot, Map<String, Set<DateTime>> days, Map<String, 
 bool _cueRow(EatingEntry e) =>
     e.kind == EntryKind.craving ||
     (e.isOccasion && e.tags.any((t) => t == EatingTag.sweet || t == EatingTag.sweetDrink || t == EatingTag.takeaway)) ||
-    (e.isOccasion && e.slot == MealSlot.snack && dayPartOf(e.minute) == DayPart.late);
+    (e.kind == EntryKind.food && dayPartOf(e.minute) == DayPart.late);
 
 CueMoment? _cueMoment(List<EatingEntry> rows) {
   final byPart = <DayPart, List<EatingEntry>>{};
@@ -622,6 +664,3 @@ int? _takeawayWeekday(List<EatingEntry> rows) {
   final tied = counts.values.where((v) => v == best.value).length > 1;
   return best.value >= 2 && !tied ? best.key : null;
 }
-
-/// Days since [since], for callers that keep an observing start.
-int daysSince(DateTime since, DateTime today) => daysBetween(calendarDate(since), calendarDate(today));

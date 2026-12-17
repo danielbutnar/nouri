@@ -54,18 +54,27 @@ class PathGates {
   /// - [cutDownAllowed]: phase 8's eligibility for a cut-down kind (its
   ///   `CutDownKind.name`). Absent, no cut-down step is offered: a kind
   ///   reaches the path only through the phase that owns its gate.
-  /// - [pregnantOrTrying]: pregnant, breastfeeding or trying to conceive:
-  ///   alcohol stays out of every plan and no alcohol step is a
-  ///   reduction (0003 red flag: zero).
+  /// - [pregnantOrTrying]: trying to conceive (pregnancy and breastfeeding
+  ///   are also read from [safety]): alcohol stays out of every plan and
+  ///   no alcohol step is a reduction (0003 red flag: zero).
+  /// - [bingeScreenPositive]: the 0003 part 4.1 binge-eating screen (phase
+  ///   6b) was positive. Until 6b folds it into [SafetyGates] the caller
+  ///   passes it here; it switches on the eating gate like any eating
+  ///   answer.
   factory PathGates.of({
     required SafetyGates safety,
     Dimensions merged = Dimensions.neutral,
     bool safetyPause = false,
     bool lowPeriod = false,
     bool pregnantOrTrying = false,
+    bool bingeScreenPositive = false,
     bool Function(String kind)? cutDownAllowed,
   }) {
-    final eating = safety.numbersLocks.contains(NumbersLock.eatingAnswers);
+    final eating = safety.numbersLocks.contains(NumbersLock.eatingAnswers) || bingeScreenPositive;
+    final pregnant =
+        pregnantOrTrying ||
+        safety.deficitBlocks.contains(DeficitBlock.pregnancy) ||
+        safety.deficitBlocks.contains(DeficitBlock.breastfeeding);
     final notScreened = safety.numbersLocks.contains(NumbersLock.notScreened);
     // Unknown age counts as young: the protective reading (tighten only).
     final young = safety.ageGroup == null || safety.ageGroup == AgeGroup.minor || safety.ageGroup == AgeGroup.under16;
@@ -88,8 +97,10 @@ class PathGates {
       regularEatingFirst: merged.goal.regularEatingFirst || eating,
       lapseScript: script,
       wordsOnly: gated || merged.feedback.form == FeedbackForm.words,
-      alcoholAbsent: merged.foodRange.alcoholAbsent || pregnantOrTrying || young,
-      numbersAllowed: safety.numbersAllowed,
+      alcoholAbsent: merged.foodRange.alcoholAbsent || pregnant || young,
+      // Unknown age reads as young here too, and words-only means no
+      // numbers at all.
+      numbersAllowed: safety.numbersAllowed && !gated && merged.feedback.form != FeedbackForm.words,
       weightLossAllowed: safety.weightLossAllowed && !merged.goal.deficitPausedByDefault,
       cutDownAllowed: cutDownAllowed,
     );
@@ -111,7 +122,9 @@ class PathGates {
   /// The eating questions are not answered yet.
   final bool notScreened;
 
-  /// Regular meals come before any other step (gaps S1).
+  /// Regular meals come before any other step (gaps S1, C): the ladder
+  /// offers only regular meals, and no other step starts, until regular
+  /// meals is active or climbed.
   final bool regularEatingFirst;
 
   /// The lapse script to use (0015 D7, tightened by [eatingGate]).
@@ -145,8 +158,13 @@ class PathGates {
   /// allows stretch goals (steady and slower do not).
   bool get mayStretch => holds.isEmpty && pace.index <= GoalPace.processOnly.index;
 
-  /// Whether [candidate] may be offered at all (a hold is separate: see
-  /// [mayStart]).
+  /// Whether a step may get harder: [mayStretch], and never a restricting
+  /// step under [noRestriction] (a gate switched on after it started).
+  bool mayStretchStep(StepCandidate step) => mayStretch && !(step.direction.restricts && noRestriction);
+
+  /// Whether [candidate] may be offered or kept at all. Holds are checked
+  /// apart ([mayStart]), except that a stretch candidate also needs
+  /// [mayStretch], which a hold switches off.
   bool allows(StepCandidate candidate) {
     if (candidate.direction.restricts && noRestriction) return false;
     // An alcohol step comes only from the alcohol approach (0015) or a

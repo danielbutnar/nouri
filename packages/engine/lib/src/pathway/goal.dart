@@ -39,10 +39,17 @@ class ProcessGoal {
 
   Map<String, Object?> toJson() => open ? {'open': true} : {atMost ? 'atMost' : 'days': days};
 
+  /// Reads a goal written by [toJson]; a number out of range throws a
+  /// [FormatException] (the asserts above run only in debug builds).
   static ProcessGoal fromJson(Map<String, Object?> json) {
     if (json['open'] == true) return const ProcessGoal.open();
-    if (json['atMost'] case final int n) return ProcessGoal.atMost(n);
-    return ProcessGoal.days(json['days'] as int);
+    if (json['atMost'] case final int n) {
+      if (n < 0) throw FormatException('atMost below 0', n);
+      return ProcessGoal.atMost(n);
+    }
+    final days = json['days'];
+    if (days is! int || days < 1 || days > 7) throw FormatException('days outside 1–7', days);
+    return ProcessGoal.days(days);
   }
 
   @override
@@ -79,7 +86,11 @@ class PathGoal {
   /// gate, unanswered eating questions or under 18, and only when the
   /// person has numbers on ([numbersChoice]) and the gates allow numbers.
   bool outcomeShown(PathGates gates, {required bool numbersChoice}) =>
-      !gates.noRestriction && gates.numbersAllowed && numbersChoice && allowedOutcomes(gates).isNotEmpty;
+      !gates.noRestriction &&
+      !gates.wordsOnly &&
+      gates.numbersAllowed &&
+      numbersChoice &&
+      allowedOutcomes(gates).isNotEmpty;
 
   Map<String, Object?> toJson() => {
     'why': ?why?.name,

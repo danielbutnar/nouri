@@ -11,12 +11,12 @@
 // - The person can correct it: the log never overrules what they said
 //   (0013 Q12, never silent; Baseline.logShowsFewer).
 // - Under the eating-disorder gate, under 18 or before the eating
-//   questions: no counts, no amounts, nothing about completeness, and
-//   nothing about sweets, sweet drinks, alcohol, takeaway or late eating
-//   (0003 part 4.1; 0012 §1 gate; gaps S2).
+//   questions: no counts, no amounts, nothing about completeness, no
+//   corrections, and nothing about sweets, sweet drinks, caffeine,
+//   alcohol, takeaway, eating out or late eating (0003 part 4.1; 0012 §1
+//   gate; gaps S2).
 // - Positive or neutral only, never a deficit; nothing when nothing is
 //   noticed (behaviour.dart's rule for log feedback).
-import '../dates.dart';
 import '../models/plan.dart';
 import '../plan.dart' show daysBetween;
 import 'baseline.dart';
@@ -150,7 +150,7 @@ class Mirror {
 /// [observingSince], or null when today is not one: 7, 14, then 14 + 28k.
 /// Missed milestones are not caught up: the next one comes on its day.
 int? mirrorMilestone(DateTime observingSince, DateTime today) {
-  final day = daysBetween(calendarDate(observingSince), calendarDate(today)) + 1;
+  final day = daysBetween(dayOf(observingSince), dayOf(today)) + 1;
   if (mirrorFirstDays.contains(day)) return day;
   if (day > 14 && (day - 14) % mirrorEveryDays == 0) return day;
   return null;
@@ -159,21 +159,15 @@ int? mirrorMilestone(DateTime observingSince, DateTime today) {
 /// The latest milestone on or before [today], so a mirror not yet seen
 /// (the app was not opened on the day) still shows once; null before day 7.
 int? latestMilestone(DateTime observingSince, DateTime today) {
-  final day = daysBetween(calendarDate(observingSince), calendarDate(today)) + 1;
+  final day = daysBetween(dayOf(observingSince), dayOf(today)) + 1;
   if (day < mirrorFirstDays.first) return null;
   if (day < 14) return 7;
   return 14 + ((day - 14) ~/ mirrorEveryDays) * mirrorEveryDays;
 }
 
-/// Items whose noticing is about a habit goal: left out under the gate.
-const _goalItems = {
-  BaselineItem.sugaryDrinks,
-  BaselineItem.sweets,
-  BaselineItem.takeaway,
-  BaselineItem.lateSnacks,
-  BaselineItem.alcohol,
-  BaselineItem.caffeine,
-};
+/// Tags of habit-goal foods: a usual carrying any is left out under the
+/// gate (the same set as [restrictionTiles]).
+const _goalTags = {EatingTag.sweet, EatingTag.sweetDrink, EatingTag.takeaway, EatingTag.caffeine, EatingTag.alcohol};
 
 /// The mirror due on [today], or null: at the latest milestone not yet
 /// [seenMilestone], with at least [mirrorMinLoggedDays] logged days and at
@@ -192,16 +186,22 @@ Mirror? mirrorDue({
   final logged = EatingLog.loggedDates(rows);
   if (logged.length < mirrorMinLoggedDays) return null;
   final quiet = gates.noRestriction;
+  final mainMeals = _mainMeals(rows);
   final lines = <Noticing>[
+    // A correction first, so it is never cut by the line limit; none under
+    // the gate (it compares the person with a count).
+    if (!quiet)
+      for (final e in baseline.items.entries)
+        if (e.value.logShowsFewer) WhichIsCloser(e.key, e.value.days),
     for (final slot in const [MealSlot.breakfast, MealSlot.lunch, MealSlot.dinner])
       if (baseline.slotMinutes[slot] case final m?) UsualTime(slot, m),
-    ?_mainMeals(rows),
+    // Under the gate only "mostly home": "mostly out" includes takeaway.
+    if (mainMeals != null && (!quiet || mainMeals.home)) mainMeals,
     for (final slot in const [MealSlot.breakfast, MealSlot.lunch, MealSlot.dinner])
-      if (baseline.usuals[slot]?.firstOrNull case final u?) OftenEats(u),
-    ..._drinks(rows, logged.length, quiet: quiet),
+      if (baseline.usuals[slot]?.firstOrNull case final u?)
+        if (!quiet || (u.tags.intersection(_goalTags).isEmpty && !u.late)) OftenEats(u),
+    ..._drinks(rows, logged.length, quiet: quiet, alcoholAbsent: gates.alcoholAbsent),
     if (!quiet && baseline.cueMoment != null) HabitMoment(baseline.cueMoment!),
-    for (final e in baseline.items.entries)
-      if (e.value.logShowsFewer && !(quiet && _goalItems.contains(e.key))) WhichIsCloser(e.key, e.value.days),
   ];
   if (lines.isEmpty) return null;
   return Mirror(lines: lines.take(mirrorMaxLines).toList(), wordsOnly: gates.wordsOnly, observedDay: milestone);
@@ -226,8 +226,9 @@ MainMealsMostly? _mainMeals(List<EatingEntry> rows) {
 }
 
 /// Drinks logged on at least half of the logged days. Under the gate, only
-/// water, tea and coffee.
-List<DrinkHabit> _drinks(List<EatingEntry> rows, int loggedDays, {required bool quiet}) {
+/// water and tea (caffeine is a habit goal); alcohol never when it must be
+/// absent (that is for the safety rules, not a mirror line).
+List<DrinkHabit> _drinks(List<EatingEntry> rows, int loggedDays, {required bool quiet, required bool alcoholAbsent}) {
   final days = <DrinkKind, Set<DateTime>>{};
   for (final e in rows) {
     if (e.drink case final kind?) (days[kind] ??= {}).add(e.date);
@@ -236,7 +237,8 @@ List<DrinkHabit> _drinks(List<EatingEntry> rows, int loggedDays, {required bool 
     for (final kind in DrinkKind.values)
       if ((days[kind]?.length ?? 0) * 2 >= loggedDays &&
           (days[kind]?.length ?? 0) > 0 &&
-          (!quiet || kind == DrinkKind.water || kind == DrinkKind.tea || kind == DrinkKind.coffee))
+          (!quiet || kind == DrinkKind.water || kind == DrinkKind.tea) &&
+          !(alcoholAbsent && kind == DrinkKind.alcohol))
         DrinkHabit(kind, days[kind]!.length),
   ];
 }
