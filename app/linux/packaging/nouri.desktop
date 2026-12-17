@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Nouri
+Comment=Your private nutrition app
+Exec=nouri
+Icon=nouri
+Terminal=false
+Categories=Utility;
+StartupWMClass=app.nouri.nouri

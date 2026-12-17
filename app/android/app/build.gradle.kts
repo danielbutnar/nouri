@@ -1,8 +1,24 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+// The release signing key (phase 7). Android installs an update over an
+// existing Nouri, keeping its data, only when both are signed with the same
+// key. CI writes android/key.properties from two repository secrets
+// (ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD; see
+// .github/workflows/native.yml). Without that file (local builds, a repo
+// without the secrets) the release build falls back to the machine's debug
+// key, which differs on every CI runner. key.properties and *.jks are
+// ignored by git: the key is never committed.
+val releaseKey = Properties().apply {
+    val file = rootProject.file("key.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
+}
+val hasReleaseKey = releaseKey.getProperty("storeFile") != null
 
 android {
     namespace = "app.nouri.nouri"
@@ -32,11 +48,23 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (hasReleaseKey) {
+            create("release") {
+                storeFile = file(releaseKey.getProperty("storeFile"))
+                storePassword = releaseKey.getProperty("storePassword")
+                keyAlias = releaseKey.getProperty("keyAlias")
+                keyPassword = releaseKey.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
             // Nouri is not published (0002 "Platforms"): the APK is installed
-            // directly and signed with the debug key. No keystore is committed.
-            signingConfig = signingConfigs.getByName("debug")
+            // directly. Signed with the fixed release key when CI has it, else
+            // with the debug key (see releaseKey above).
+            signingConfig = signingConfigs.getByName(if (hasReleaseKey) "release" else "debug")
         }
     }
 }

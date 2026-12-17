@@ -5,15 +5,24 @@
 # on the "native-latest" pre-release, so the newest APK and desktop builds
 # can be downloaded from the repository's Releases page without signing in.
 #
-# - Android: release build signed with the debug key (no keystore in the
-#   repo). Install by opening the APK on the phone ("install unknown apps").
-# - Windows: unsigned; SmartScreen asks "Run anyway" on first launch. The
-#   zip carries the Visual C++ runtime DLLs, so it runs on a PC without the
-#   VC++ redistributable.
-# - macOS: ad-hoc signed only, not notarised; first launch needs System
+# One file per platform that works on the first try (round 3: Daniel opened
+# nouri.exe from inside the zip and Windows could not find its DLLs). The
+# zip and tar.gz stay as "advanced" downloads. The release text is
+# .github/release-notes.md.
+#
+# - Android: nouri-android.apk, signed with Nouri's fixed release key from
+#   two repository secrets, so every new APK installs over the last one and
+#   keeps its data. Without the secrets it falls back to the runner's debug
+#   key (a different key on every run) and the release says so.
+# - Windows: nouri-windows-setup.exe, a per-user Inno Setup installer (no
+#   admin prompt); unsigned, so SmartScreen asks "Run anyway". It and the
+#   zip carry the Visual C++ runtime DLLs.
+# - macOS: nouri-macos.dmg (drag to Applications), plus the zip. Ad-hoc
+#   signed only, not notarised; first launch needs System
 #   Settings › Privacy & Security › Open Anyway (right-click › Open works
 #   only before macOS 15).
-# - Linux: x64 bundle; needs GTK 3 (present on common desktops) and, for
+# - Linux: nouri-x86_64.AppImage, plus the x64 bundle as tar.gz. Needs GTK 3
+#   (present on common desktops) and, for
 #   reminders, a running notification service. Built on ubuntu-latest, so
 #   it needs a glibc at least as new as that image's.
 # - iPhone: not built; it waits on the Apple Developer decision (TASK.md).
@@ -80,9 +89,46 @@ jobs:
             echo "NDK install attempt $attempt failed"; rm -rf "$ANDROID_HOME/ndk/$ndk"; sleep 10
           done
           test -d "$ANDROID_HOME/ndk/$ndk"
+      # Android keeps an app's data across an update only if both APKs are
+      # signed with the same key. The runner's debug key is new on every run,
+      # so the release key comes from repository secrets (never the repo).
+      - name: Release signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ]; then
+            echo "::warning::No ANDROID_KEYSTORE_BASE64/ANDROID_KEYSTORE_PASSWORD secrets: the APK is signed with this runner's debug key and cannot update an earlier install without losing its data."
+            exit 0
+          fi
+          printf %s "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/nouri-release.jks"
+          {
+            echo "storeFile=$RUNNER_TEMP/nouri-release.jks"
+            echo "storePassword=$KEYSTORE_PASSWORD"
+            echo "keyAlias=nouri"
+            echo "keyPassword=$KEYSTORE_PASSWORD"
+          } > app/android/key.properties
       - name: Build APK
         run: flutter build apk --release
         working-directory: app
+      # The certificate of Nouri's release key (public, not a secret). A
+      # different key in the secrets would silently break updates, so a
+      # mismatch fails the build.
+      - name: Check the signature
+        working-directory: app
+        env:
+          EXPECTED_CERT_SHA256: 82403a930af5da662ba7d51a92c2173cf97514ef767b9b2aa47a66f397a4e9c7
+        run: |
+          apk=build/app/outputs/flutter-apk/app-release.apk
+          apksigner=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          cert=$("$apksigner" verify --print-certs "$apk" | awk -F': ' '/certificate SHA-256 digest/{print $2; exit}')
+          echo "Signing certificate SHA-256: $cert"
+          if [ -f android/key.properties ]; then
+            [ "$cert" = "$EXPECTED_CERT_SHA256" ] || { echo "::error::The release key in the secrets is not Nouri's (expected $EXPECTED_CERT_SHA256)"; exit 1; }
+            echo "fixed $cert" > "$RUNNER_TEMP/android-signing.txt"
+          else
+            echo "debug $cert" > "$RUNNER_TEMP/android-signing.txt"
+          fi
       - name: Check the APK (package, permissions, notification receivers)
         working-directory: app
         run: |
@@ -100,7 +146,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: nouri-android
-          path: ${{ runner.temp }}/nouri-android.apk
+          path: |
+            ${{ runner.temp }}/nouri-android.apk
+            ${{ runner.temp }}/android-signing.txt
           if-no-files-found: error
 
   linux:
@@ -130,14 +178,45 @@ jobs:
           import -window root "$RUNNER_TEMP/nouri-linux-launch.png"
           pgrep -f bundle/nouri || { cat "$RUNNER_TEMP/linux.log"; exit 1; }
           pkill -f bundle/nouri
-      - name: Package
+      - name: Package (tar.gz)
         run: tar -czf "$RUNNER_TEMP/nouri-linux-x64.tar.gz" -C app/build/linux/x64/release bundle
+      # One runnable file: the bundle inside an AppImage (app/linux/packaging).
+      # appimagetool is AppImage's official builder; its sha256 is printed
+      # so a run can be traced to the exact tool.
+      - name: Package (AppImage)
+        run: |
+          appdir="$RUNNER_TEMP/Nouri.AppDir"
+          mkdir -p "$appdir/usr/bin"
+          cp -r app/build/linux/x64/release/bundle/. "$appdir/usr/bin/"
+          cp app/linux/packaging/AppRun app/linux/packaging/nouri.desktop app/linux/packaging/nouri.png "$appdir/"
+          cp app/linux/packaging/nouri.png "$appdir/.DirIcon"
+          chmod +x "$appdir/AppRun"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/appimagetool" \
+            https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          sha256sum "$RUNNER_TEMP/appimagetool"
+          chmod +x "$RUNNER_TEMP/appimagetool"
+          ARCH=x86_64 APPIMAGE_EXTRACT_AND_RUN=1 "$RUNNER_TEMP/appimagetool" --no-appstream "$appdir" "$RUNNER_TEMP/nouri-x86_64.AppImage"
+          ls -l "$RUNNER_TEMP/nouri-x86_64.AppImage"
+      - name: Launch the AppImage (smoke test)
+        run: |
+          export HOME="$RUNNER_TEMP/home2" && mkdir -p "$HOME"
+          Xvfb :98 -screen 0 1440x900x24 & sleep 2
+          export DISPLAY=:98
+          # The runner has no FUSE; extract-and-run starts the same files.
+          dbus-run-session -- "$RUNNER_TEMP/nouri-x86_64.AppImage" --appimage-extract-and-run > "$RUNNER_TEMP/appimage.log" 2>&1 &
+          sleep 20
+          import -window root "$RUNNER_TEMP/nouri-appimage-launch.png"
+          pgrep -f "usr/bin/nouri" || { cat "$RUNNER_TEMP/appimage.log"; exit 1; }
+          echo "Nouri (AppImage) is running"
+          pkill -f "usr/bin/nouri"
       - uses: actions/upload-artifact@v4
         with:
           name: nouri-linux
           path: |
+            ${{ runner.temp }}/nouri-x86_64.AppImage
             ${{ runner.temp }}/nouri-linux-x64.tar.gz
             ${{ runner.temp }}/nouri-linux-launch.png
+            ${{ runner.temp }}/nouri-appimage-launch.png
           if-no-files-found: error
 
   windows:
@@ -175,13 +254,69 @@ jobs:
             Copy-Item "$env:WINDIR\System32\$dll" app/build/windows/x64/runner/Release/ -ErrorAction Stop
           }
           Get-ChildItem app/build/windows/x64/runner/Release -Filter *.dll | Select-Object Name, Length
-      - name: Package
+      # The one-file download: an Inno Setup installer (app/windows/installer).
+      - name: Build the installer
         shell: pwsh
-        run: Compress-Archive -Path app/build/windows/x64/runner/Release/* -DestinationPath "$env:RUNNER_TEMP/nouri-windows-x64.zip"
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup -y --no-progress
+            if ($LASTEXITCODE -ne 0) { exit 1 }
+          }
+          $version = (Select-String -Path app/pubspec.yaml -Pattern '^version:\s*([0-9.]+)').Matches[0].Groups[1].Value
+          $release = Resolve-Path app/build/windows/x64/runner/Release
+          & $iscc "/DAppVersion=$version" "/DSourceDir=$release" "/DOutputDir=$env:RUNNER_TEMP" app/windows/installer/nouri.iss
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          Get-Item "$env:RUNNER_TEMP/nouri-windows-setup.exe" | Select-Object Name, Length
+      # Install silently for this user, start the installed Nouri, check it is
+      # still running after 20 s, then uninstall silently.
+      - name: Install, launch and uninstall (smoke test)
+        shell: pwsh
+        run: |
+          $setup = Start-Process "$env:RUNNER_TEMP/nouri-windows-setup.exe" -ArgumentList '/VERYSILENT', '/CURRENTUSER', '/SUPPRESSMSGBOXES', '/NORESTART', "/LOG=$env:RUNNER_TEMP\setup.log" -PassThru -Wait
+          if ($setup.ExitCode -ne 0) { Get-Content "$env:RUNNER_TEMP\setup.log"; Write-Error "Setup exited with $($setup.ExitCode)"; exit 1 }
+          $dir = "$env:LOCALAPPDATA\Programs\Nouri"
+          foreach ($f in 'nouri.exe', 'flutter_windows.dll', 'vcruntime140.dll', 'data\app.so') {
+            if (-not (Test-Path "$dir\$f")) { Write-Error "Missing after install: $f"; exit 1 }
+          }
+          $shortcut = Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs" -Recurse -Filter 'Nouri.lnk'
+          if (-not $shortcut) { Write-Error 'No Start-menu shortcut'; exit 1 }
+          "Start-menu shortcut: $($shortcut.FullName)"
+          $p = Start-Process -FilePath "$dir\nouri.exe" -PassThru
+          Start-Sleep -Seconds 20
+          if ($p.HasExited) { Write-Error "Installed Nouri exited early with code $($p.ExitCode)"; exit 1 }
+          "Installed Nouri is running (pid $($p.Id))"
+          Stop-Process -Id $p.Id
+          Start-Sleep -Seconds 2
+          $un = Start-Process "$dir\unins000.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -PassThru -Wait
+          if ($un.ExitCode -ne 0) { Write-Error "Uninstall exited with $($un.ExitCode)"; exit 1 }
+          Start-Sleep -Seconds 3
+          if (Test-Path "$dir\nouri.exe") { Write-Error 'nouri.exe is still there after uninstall'; exit 1 }
+          'Uninstalled cleanly'
+      # The advanced download: everything in a Nouri folder, with a note that
+      # it must be extracted first.
+      - name: Package (zip)
+        shell: pwsh
+        run: |
+          $stage = "$env:RUNNER_TEMP\zip\Nouri"
+          New-Item -ItemType Directory -Force $stage | Out-Null
+          Copy-Item app/build/windows/x64/runner/Release/* $stage -Recurse
+          @(
+            'Nouri for Windows (the zip download)',
+            '',
+            'Extract this zip first: right-click it > Extract All. Then open nouri.exe',
+            'in the extracted Nouri folder. Opening nouri.exe from inside the zip does',
+            'not work (Windows cannot find flutter_windows.dll).',
+            '',
+            'Easier: download nouri-windows-setup.exe instead and run it.'
+          ) | Set-Content "$stage\README.txt"
+          Compress-Archive -Path $stage -DestinationPath "$env:RUNNER_TEMP/nouri-windows-x64.zip"
       - uses: actions/upload-artifact@v4
         with:
           name: nouri-windows
-          path: ${{ runner.temp }}/nouri-windows-x64.zip
+          path: |
+            ${{ runner.temp }}/nouri-windows-setup.exe
+            ${{ runner.temp }}/nouri-windows-x64.zip
           if-no-files-found: error
 
   macos:
@@ -208,12 +343,35 @@ jobs:
           kill -0 $pid || { cat "$RUNNER_TEMP/macos.log"; exit 1; }
           echo "Nouri is running (pid $pid)"
           kill $pid
-      - name: Package
+      - name: Package (zip)
         run: ditto -c -k --keepParent app/build/macos/Build/Products/Release/Nouri.app "$RUNNER_TEMP/nouri-macos.zip"
+      # The one-file download: a disk image with Nouri and an Applications
+      # link to drag it onto.
+      - name: Package (dmg)
+        run: |
+          stage="$RUNNER_TEMP/dmg"
+          mkdir -p "$stage"
+          ditto app/build/macos/Build/Products/Release/Nouri.app "$stage/Nouri.app"
+          ln -s /Applications "$stage/Applications"
+          hdiutil create -volname Nouri -srcfolder "$stage" -ov -format UDZO "$RUNNER_TEMP/nouri-macos.dmg"
+      - name: Launch from the dmg (smoke test)
+        run: |
+          mnt=$(hdiutil attach -nobrowse -readonly "$RUNNER_TEMP/nouri-macos.dmg" | awk -F'\t' '/\/Volumes\//{print $NF; exit}')
+          echo "Mounted at $mnt"
+          test -L "$mnt/Applications"
+          "$mnt/Nouri.app/Contents/MacOS/Nouri" > "$RUNNER_TEMP/dmg.log" 2>&1 &
+          pid=$!
+          sleep 20
+          kill -0 $pid || { cat "$RUNNER_TEMP/dmg.log"; exit 1; }
+          echo "Nouri (dmg) is running (pid $pid)"
+          kill $pid; sleep 2
+          hdiutil detach "$mnt"
       - uses: actions/upload-artifact@v4
         with:
           name: nouri-macos
-          path: ${{ runner.temp }}/nouri-macos.zip
+          path: |
+            ${{ runner.temp }}/nouri-macos.dmg
+            ${{ runner.temp }}/nouri-macos.zip
           if-no-files-found: error
 
   # The newest builds from main on one pre-release, and each v* tag as its
@@ -225,6 +383,10 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/release-notes.md
+          sparse-checkout-cone-mode: false
       - uses: actions/download-artifact@v4
         with:
           path: dist
@@ -235,14 +397,23 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           rm -f dist/*.png
+          read -r kind cert < dist/android-signing.txt
+          rm -f dist/android-signing.txt
           ls -l dist
-          notes="Unsigned test builds of Nouri from ${GITHUB_SHA::7}. Android: open the APK on the phone to install. Windows: unzip, then SmartScreen › More info › Run anyway. macOS: unzip, open Nouri once, then System Settings › Privacy & Security › Open Anyway. Linux: unpack and run bundle/nouri (needs GTK 3)."
+          if [ "$kind" = fixed ]; then
+            signing="Signed with Nouri's own key (certificate SHA-256 \`$cert\`). A newer APK installs over the older one and keeps your data."
+          else
+            signing="**This APK is signed with a temporary key, not Nouri's own.** It cannot update an earlier Nouri: Android asks to uninstall first, which deletes Nouri's data on the phone. Export your data in Me first if you need it."
+          fi
+          export SHA="${GITHUB_SHA::7}" ANDROID_SIGNING="$signing"
+          python3 -c 'import os,sys; t=open(".github/release-notes.md").read(); sys.stdout.write(t.replace("{SHA}", os.environ["SHA"]).replace("{ANDROID_SIGNING}", os.environ["ANDROID_SIGNING"]))' > notes.md
+          cat notes.md
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
             # A re-run finds the release already there and replaces its files.
-            gh release create "$GITHUB_REF_NAME" dist/* --repo "$REPO" --title "Nouri $GITHUB_REF_NAME" --notes "$notes" --prerelease \
+            gh release create "$GITHUB_REF_NAME" dist/* --repo "$REPO" --title "Nouri $GITHUB_REF_NAME" --notes-file notes.md --prerelease \
               || gh release upload "$GITHUB_REF_NAME" dist/* --repo "$REPO" --clobber
           else
             gh release delete native-latest --repo "$REPO" --yes --cleanup-tag || true
             gh release create native-latest dist/* --repo "$REPO" --target "$GITHUB_SHA" \
-              --title "Nouri: latest native builds" --notes "$notes" --prerelease
+              --title "Nouri: latest native builds" --notes-file notes.md --prerelease
           fi
