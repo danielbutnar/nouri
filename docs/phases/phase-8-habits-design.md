@@ -33,11 +33,12 @@ The rows added to 0003:
 - **Part 2.1:** the headache levels (SNNOOP10) and the lithium-during-caffeine-change trigger.
 - **Part 4.4:** the insulin-omission trigger (H "More fixed rules"), and appetite suppression with caffeine (H "Who gets what", positive row).
 
-**Sweets, sweet drinks and fast food do not ship** until a binge-eating screen exists in both languages (H "The binge-eating screen does not exist yet"; 0003 part 2.3).
+**Sweets, sweet drinks and fast food do not ship** until a binge-eating screen exists in both languages (H "The binge-eating screen does not exist yet"; 0003 part 2.3) and the 0003 part 4.4 check-in opens on falling intake or weight (rule 9).
 - They are built and tested in full behind the compile-time flag `NOURI_CUT_DOWN`, for example `--dart-define=NOURI_CUT_DOWN=sweets,fastFood`.
 - The flag is off in the Pages and CI builds, which pass no defines.
-- The engine takes `BingeScreen {notAvailable, declined, negative, positive}`. The app passes `notAvailable` today.
-- `cutDownShippable(kind, bingeScreenExists:)` is false for those three kinds.
+- ~~The engine takes `BingeScreen {notAvailable, declined, negative, positive}`. The app passes `notAvailable` today.~~ *(superseded 2026-12-17, SG-21: next line)* The engine reads `BingeScreen {notAvailable, declined, negative, positive}` from the stored answer, `EatingScreen.binge` (phase 6b's three questions), in `SafetyGates.of` and `CutDownAccess.of` alike; no separate input.
+- `cutDownShippable(kind, bingeScreenExists:, fourFourCheckInExists:)` is false for those three kinds.
+- **Status 2026-12-17 (SG-21 wiring): still not met, two facts missing.** (1) `bingeScreenExists = bingeQuestionsInEnglish && bingeQuestionsInRomanian` in `app/lib/features/cut_down/cut_down_flags.dart`: English exists (phase 6b, merged), Romanian does not yet (phase 6b is translating by the 0003 part 4.1 method), so false. (2) `fourFourCheckInExists = false`: the check-in on this tree (`chat_me/eating_check_in_state.dart`) opens only on typed signals; nothing computes falling intake or weight (`CheckInInputs.intakeOrWeightFalling` and `CutDownAccess.of(fourFourAlert:)` have no caller that sets them), and its engine-owned questions and the deficit-advice pause are not built. The family build therefore still shows caffeine only.
 
 A separate research workflow in this phase looks at the choice of instrument (gaps S1).
 
