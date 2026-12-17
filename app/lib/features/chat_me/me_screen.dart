@@ -7,6 +7,7 @@ import '../../data/demo_repository.dart';
 import '../../data/storage/records.dart';
 import '../../design/design.dart';
 import '../../router.dart';
+import '../ai/ai_settings.dart';
 import '../account/account_card.dart';
 import '../conditions/adapts_entry.dart';
 import '../conditions/approaches_state.dart';
@@ -224,6 +225,14 @@ class _TalkCard extends ConsumerWidget {
           ),
           trailing: const RowChevron(),
           onTap: () => context.push(Routes.reminders),
+        ),
+        SettingsTapRow(
+          title: 'AI helper',
+          subtitle: ref.watch(aiActiveProvider)
+              ? 'On: reads your chat messages'
+              : 'Off: Nouri reads messages on your phone',
+          trailing: const RowChevron(),
+          onTap: () => context.push(Routes.aiHelper),
         ),
       ],
     );

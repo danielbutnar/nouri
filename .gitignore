@@ -50,3 +50,6 @@ build/
 # Dart / Flutter workspace
 .dart_tool/
 build/
+
+# Flutter golden test failure output
+**/failures/
