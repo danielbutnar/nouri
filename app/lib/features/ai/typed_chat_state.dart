@@ -337,7 +337,7 @@ class TypedChatController extends Notifier<TypedChat> with PersistedNotifier<Typ
     }
     MealReading? reading;
     try {
-      reading = readParsed(json, FoodTaxonomy.standard);
+      reading = readParsed(json, FoodTaxonomy.standard, text: text);
     } on Object {
       reading = null;
     }
@@ -350,7 +350,10 @@ class TypedChatController extends Notifier<TypedChat> with PersistedNotifier<Typ
     // reach the proposal card or Today unchecked. When none is left, the
     // phone's reader reads the message instead.
     final kept = _proposedItems(reading, text, readByHelper: true);
-    if (kept.isEmpty && reading.items.isNotEmpty) {
+    // Also when the helper kept a food apart as a supplement ("iaurt
+    // probiotic", round-3 review item 4): the phone's reader decides by the
+    // food's head, and says the same line when it is a supplement.
+    if (kept.isEmpty && (reading.items.isNotEmpty || reading.notFood.isNotEmpty)) {
       _propose(localRead(text, FoodTaxonomy.standard), text, lang, readByHelper: false);
       return;
     }
@@ -384,9 +387,11 @@ class TypedChatController extends Notifier<TypedChat> with PersistedNotifier<Typ
 
   List<ProposedItem> _proposedItems(MealReading reading, String text, {required bool readByHelper}) {
     final folded = ' ${foldForSearch(text)} ';
+    final notFoodWords = supplementsAndMedicinesIn(text).toSet();
     return [
       for (final item in reading.items)
         if (!_notFood(item) &&
+            !notFoodWords.contains(foldForSearch(item.said)) &&
             (item.food != null || (item.said.trim().isNotEmpty && (!readByHelper || _wrote(folded, item.said)))))
           _proposed(item),
     ];
@@ -394,7 +399,11 @@ class TypedChatController extends Notifier<TypedChat> with PersistedNotifier<Typ
 
   /// A supplement or a medicine, by the person's words or the food list's
   /// names (finding E). The engine's readers already leave them out; this
-  /// is the app's own guard before anything reaches Today.
+  /// is the app's own guard before anything reaches Today. A food that only
+  /// names a nutrient ("iaurt probiotic", "lapte cu calciu") is food, by
+  /// its head (round-3 review, item 4); the gummies or drops of a
+  /// supplement in the person's words ("3 melatonin gummies") are not
+  /// (item 2, checked in [_proposedItems]).
   static bool _notFood(ReadItem item) =>
       isSupplementOrMedicine(item.said) ||
       (item.food != null && (isSupplementOrMedicine(item.food!.nameEn) || isSupplementOrMedicine(item.food!.nameRo)));

@@ -239,7 +239,7 @@ const maxParsedEntries = 30;
 /// [FormatException]: a missing or extra key (a model that adds "kcal" or
 /// "grams" is refused, not trimmed), a wrong type, a count below 0 or above
 /// 50, a text longer than 200 characters.
-MealReading readParsed(Map<String, Object?> json, FoodTaxonomy taxonomy) {
+MealReading readParsed(Map<String, Object?> json, FoodTaxonomy taxonomy, {String? text}) {
   Never fail(String why) => throw FormatException('Bad parse output: $why');
 
   void sameKeys(Map<String, Object?> map, Set<String> keys, String where) {
@@ -309,7 +309,9 @@ MealReading readParsed(Map<String, Object?> json, FoodTaxonomy taxonomy) {
     final count = item['count'];
     if (count is! int || count < 0 || count > 50) fail('count in item $index');
     final slot = _slots[item['meal']] ?? fail('meal in item $index');
-    if (isSupplementOrMedicine(food) || isSupplementOrMedicine(foodEn)) {
+    // A food that only names a nutrient ("iaurt probiotic", "lapte cu
+    // calciu") is food (round-3 review, item 4).
+    if (isNotFoodItem(food, foodEn)) {
       notFood.add(food.trim().isEmpty ? foodEn : food);
       continue;
     }
@@ -327,6 +329,21 @@ MealReading readParsed(Map<String, Object?> json, FoodTaxonomy taxonomy) {
         slot: slot,
       ),
     );
+  }
+  // Gummies, drops or a dose the helper named apart from the supplement
+  // they go with in the person's own [text] ("melatonin" and "gummies" from
+  // "3 melatonin gummies", round-3 review item 2) are the supplement's, not
+  // sweets. Gummies or oil said apart from it stay food ("un sandviș și 2
+  // jeleuri, și am luat vitamina D").
+  if (notFood.isNotEmpty && text != null) {
+    final shapes = [
+      for (final d in drafts)
+        if (isNotFoodShapeIn(d.said, text)) d,
+    ];
+    for (final d in shapes) {
+      drafts.remove(d);
+      notFood.add(d.said);
+    }
   }
   return MealReading(
     intent: intent,
@@ -486,6 +503,13 @@ const _stopWords = {
       }
     }
     return (best, others);
+  }
+  // A name the phone's reader knows ("electrolyte drink", round-3 review
+  // item 5).
+  for (final query in [food, foodEn]) {
+    final own = _readerNames[foldForSearch(query)];
+    final node = own == null || own.isEmpty ? null : taxonomy.lookup(own);
+    if (node != null) return (node, const []);
   }
   // The longest exact name inside either text, Romanian first.
   for (final query in [food, foodEn]) {
@@ -678,6 +702,13 @@ const _readerNames = <String, String>{
   'sucul': 'soft-drinks', 'fresh de portocale': 'orange-juice', 'juice': 'soft-drinks',
   'cola': 'fizzy-drinks', 'coca cola': 'fizzy-drinks', 'cocacola': 'fizzy-drinks', 'pepsi': 'fizzy-drinks',
   'fanta': 'fizzy-drinks', 'sprite': 'fizzy-drinks', 'red bull': 'energy-drinks', 'redbull': 'energy-drinks',
+  'energy drink': 'energy-drinks', 'energy drinks': 'energy-drinks', 'bautura energizanta': 'energy-drinks',
+  'electrolyte drink': 'soft-drinks', 'electrolyte drinks': 'soft-drinks', 'sports drink': 'soft-drinks',
+  'sports drinks': 'soft-drinks', 'isotonic drink': 'soft-drinks', 'bautura izotonica': 'soft-drinks',
+  'apa cu electroliti': 'soft-drinks', 'gatorade': 'soft-drinks', 'powerade': 'soft-drinks',
+  'izotonic': 'soft-drinks', 'nutritional yeast': '', 'fulgi de drojdie': '', 'drojdie inactiva': '',
+  'protein powder': '', 'pudra proteica': '', 'praf de proteine': '',
+  'orange': 'orange', 'iron brew': 'fizzy-drinks', 'irn bru': 'fizzy-drinks',
   'beri': 'beer', 'berica': 'beer', 'berici': 'beer', 'berea': 'beer', 'beers': 'beer',
   'red wine': 'wine', 'white wine': 'wine', 'vinul': 'wine', 'vinuri': 'wine', 'paharel de vin': 'wine',
   'palinka': 'spirits', 'palinca': 'spirits', 'palinci': 'spirits', 'horinca': 'spirits', 'tuicuta': 'spirits',
@@ -1257,7 +1288,7 @@ MealReading localRead(String text, FoodTaxonomy taxonomy) {
 
   _countsSaidAfter(words, drafts, starts);
   // A supplement or a medicine is never a food item (MealReading.notFood),
-  // nor is a food word inside one's name ("gummies" in "fiber gummies").
+  // nor is a pill's or a gummy's word that goes with one ("gummies" in "melatonin gummies").
   final notFood = supplementsAndMedicinesIn(text);
   bool insideNotFood(String said) {
     final folded = foldForSearch(said);
