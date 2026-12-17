@@ -20,6 +20,39 @@ final full = InsideAnswers(
   quitDate: day(-30),
 );
 
+/// Every wave-2 answer set (phase 6b).
+final wave2 = InsideAnswers(
+  numbersFeel: NumbersFeel.makeWorried,
+  possibleCausesWhen: PossibleCausesWhen.whenIAsk,
+  wantsFixedMealTimes: true,
+  safeFoods: const ['rice', 'plain-pasta', 'banana'],
+  sensoryAvoid: const {SensoryAvoid.textures, SensoryAvoid.foodsTouching},
+  wantsWidening: false,
+  sleepStartMinute: 23 * 60,
+  sleepEndMinute: 7 * 60,
+  painOrFatigue: PainOrFatigue.both,
+  ownActivityLevel: 'Two short walks a day, rest after lunch',
+  activityLevelByClinician: true,
+  lowPeriodSince: day0,
+  lowPeriodConfirmedOn: day(7),
+  wantsUpToThree: true,
+);
+
+/// The stored keys of the wave-2 answers.
+const wave2Keys = [
+  'numbersFeel',
+  'possibleCausesWhen',
+  'wantsFixedMealTimes',
+  'safeFoods',
+  'sensoryAvoid',
+  'wantsWidening',
+  'sleepStartMinute',
+  'sleepEndMinute',
+  'painOrFatigue',
+  'ownActivityLevel',
+  'activityLevelByClinician',
+];
+
 /// Through real JSON text, as storage does.
 Map<String, Object?> roundTrip(Map<String, Object?> json) => jsonDecode(jsonEncode(json)) as Map<String, Object?>;
 
@@ -175,6 +208,205 @@ void main() {
       expect(ApproachChoice(startedOn: day0, offChanges: {'b', 'a'}), a);
       expect(a.hashCode, ApproachChoice(startedOn: day0, offChanges: {'b', 'a'}).hashCode);
       expect(ApproachChoice(startedOn: day0, offChanges: {'a'}), isNot(a));
+    });
+  });
+  group('wave 2 answers (phase 6b)', () {
+    test('every new field round-trips through JSON text, with the keys named in the spec', () {
+      final json = wave2.toJson();
+      expect(json.keys, containsAll(wave2Keys));
+      expect(json['numbersFeel'], 'makeWorried');
+      expect(json['possibleCausesWhen'], 'whenIAsk');
+      expect(json['painOrFatigue'], 'both');
+      expect(json['sensoryAvoid'], ['foodsTouching', 'textures']);
+      expect(json['safeFoods'], ['rice', 'plain-pasta', 'banana']);
+      final back = InsideAnswers.fromJson(roundTrip(json));
+      expect(back, wave2);
+      expect(back.hashCode, wave2.hashCode);
+      final state = ApproachState({
+        Condition.anxiety: ApproachChoice(startedOn: day0, answers: wave2),
+        Condition.chronicPainOrMeCfs: ApproachChoice(startedOn: day0, answers: wave2),
+      });
+      expect(ApproachState.fromJson(roundTrip(state.toJson())), state);
+    });
+
+    test('each new field on its own round-trips, and unanswered stores nothing', () {
+      final singles = <String, InsideAnswers>{
+        'numbersFeel': const InsideAnswers(numbersFeel: NumbersFeel.helpInControl),
+        'possibleCausesWhen': const InsideAnswers(possibleCausesWhen: PossibleCausesWhen.straightAway),
+        'wantsFixedMealTimes': const InsideAnswers(wantsFixedMealTimes: false),
+        'safeFoods': const InsideAnswers(safeFoods: ['rice']),
+        'sensoryAvoid': const InsideAnswers(sensoryAvoid: {SensoryAvoid.strongSmells}),
+        'wantsWidening': const InsideAnswers(wantsWidening: true),
+        'painOrFatigue': const InsideAnswers(painOrFatigue: PainOrFatigue.chronicPain),
+        'ownActivityLevel': const InsideAnswers(ownActivityLevel: 'gentle stretches'),
+        'activityLevelByClinician': const InsideAnswers(activityLevelByClinician: false),
+      };
+      for (final MapEntry(key: key, value: answers) in singles.entries) {
+        expect(answers.toJson().keys, [key]);
+        expect(InsideAnswers.fromJson(roundTrip(answers.toJson())), answers, reason: key);
+      }
+      final sleep = const InsideAnswers(sleepStartMinute: 0, sleepEndMinute: 1439);
+      expect(InsideAnswers.fromJson(roundTrip(sleep.toJson())), sleep);
+    });
+
+    test('an old wave-1 record still parses, with every wave-2 answer unanswered', () {
+      final old = {
+        'choices': {
+          'adhd': {
+            'startedOn': '2026-12-01',
+            'offChanges': ['adhd.short-plans'],
+            'onChanges': <String>[],
+            'answers': {'takesStimulant': true, 'doseMinute': 480, 'wantsUpToThree': true},
+          },
+          'depression': {
+            'startedOn': '2026-12-02',
+            'answers': {'appetite': 'less', 'lowPeriodSince': '2026-12-10'},
+          },
+        },
+      };
+      final state = ApproachState.fromJson(roundTrip(old));
+      final adhd = state.choices[Condition.adhd]!.answers;
+      expect(adhd, const InsideAnswers(takesStimulant: true, doseMinute: 480, wantsUpToThree: true));
+      expect(state.choices[Condition.depression]!.answers.lowPeriodSince, DateTime.utc(2026, 12, 10));
+      for (final answers in [for (final c in state.choices.values) c.answers]) {
+        expect(answers.toJson().keys.toSet().intersection(wave2Keys.toSet()), isEmpty);
+      }
+    });
+
+    test('unknown names read as unanswered; an unknown sensory name is dropped', () {
+      final answers = InsideAnswers.fromJson(const {
+        'numbersFeel': 'loud',
+        'possibleCausesWhen': 'never',
+        'painOrFatigue': 'other',
+        'sensoryAvoid': ['textures', 'colours'],
+      });
+      expect(answers.numbersFeel, isNull);
+      expect(answers.possibleCausesWhen, isNull);
+      expect(answers.painOrFatigue, isNull);
+      expect(answers.sensoryAvoid, {SensoryAvoid.textures});
+    });
+
+    test('safe foods are capped at 40 distinct ids, in the person\'s order', () {
+      final many = [for (var i = 0; i < 60; i++) 'food-$i'];
+      final viaCopy = InsideAnswers.none.copyWith(safeFoods: many);
+      expect(viaCopy.safeFoods, hasLength(maxSafeFoods));
+      expect(maxSafeFoods, 40);
+      expect(viaCopy.safeFoods!.first, 'food-0');
+      expect(viaCopy.safeFoods!.last, 'food-39');
+      final viaJson = InsideAnswers.fromJson({'safeFoods': many});
+      expect(viaJson.safeFoods, viaCopy.safeFoods);
+      final dupes = InsideAnswers.none.copyWith(safeFoods: ['rice', 'rice', ' ', 'bread', 'rice']);
+      expect(dupes.safeFoods, ['rice', 'bread']);
+      expect(InsideAnswers.none.copyWith(safeFoods: const <String>[]).safeFoods, isNull);
+      expect(InsideAnswers.fromJson(const {'safeFoods': []}).toJson(), isEmpty);
+      final round = InsideAnswers.fromJson(roundTrip(viaCopy.toJson()));
+      expect(round.safeFoods, hasLength(maxSafeFoods));
+    });
+
+    test('the sleep window is both times or neither, each inside the day', () {
+      final both = InsideAnswers.none.copyWith(sleepStartMinute: 23 * 60, sleepEndMinute: 7 * 60);
+      expect(both.sleepWindow?.key, const QuietWindow(23 * 60, 7 * 60).key);
+      expect(both.sleepWindow!.crossesMidnight, isTrue);
+      final onlyStart = InsideAnswers.none.copyWith(sleepStartMinute: 23 * 60);
+      expect(onlyStart.sleepStartMinute, isNull);
+      expect(onlyStart.sleepEndMinute, isNull);
+      expect(onlyStart.sleepWindow, isNull);
+      expect(both.copyWith(sleepEndMinute: null).sleepStartMinute, isNull);
+      expect(both.copyWith(sleepStartMinute: 1440).sleepEndMinute, isNull);
+      expect(both.copyWith(sleepEndMinute: -1).sleepWindow, isNull);
+      expect(InsideAnswers.fromJson(const {'sleepStartMinute': 1380}).toJson(), isEmpty);
+      expect(InsideAnswers.fromJson(const {'sleepStartMinute': 1380, 'sleepEndMinute': 2000}).toJson(), isEmpty);
+      // A constructed value with one time gives no window either.
+      expect(const InsideAnswers(sleepStartMinute: 1380).sleepWindow, isNull);
+    });
+
+    test('the own activity level keeps at most 200 characters; blank is none', () {
+      final long = 'a' * 300;
+      expect(InsideAnswers.none.copyWith(ownActivityLevel: long).ownActivityLevel, hasLength(maxOwnActivityLevelChars));
+      expect(maxOwnActivityLevelChars, 200);
+      expect(InsideAnswers.fromJson({'ownActivityLevel': long}).ownActivityLevel, hasLength(200));
+      expect(InsideAnswers.none.copyWith(ownActivityLevel: '   ').ownActivityLevel, isNull);
+      expect(InsideAnswers.none.copyWith(ownActivityLevel: '  walk  ').ownActivityLevel, 'walk');
+    });
+
+    test('empty sensory answers store nothing', () {
+      expect(InsideAnswers.none.copyWith(sensoryAvoid: <SensoryAvoid>{}).toJson(), isEmpty);
+    });
+
+    test('defaults: unanswered "which fits you" applies the ME/CFS rules; unanswered hold shows straight away', () {
+      expect(InsideAnswers.none.meCfsRulesApply, isTrue);
+      expect(InsideAnswers.none.chronicPainRulesApply, isFalse);
+      expect(const InsideAnswers(painOrFatigue: PainOrFatigue.meCfs).meCfsRulesApply, isTrue);
+      expect(const InsideAnswers(painOrFatigue: PainOrFatigue.both).meCfsRulesApply, isTrue);
+      expect(const InsideAnswers(painOrFatigue: PainOrFatigue.both).chronicPainRulesApply, isFalse);
+      expect(const InsideAnswers(painOrFatigue: PainOrFatigue.chronicPain).meCfsRulesApply, isFalse);
+      expect(const InsideAnswers(painOrFatigue: PainOrFatigue.chronicPain).chronicPainRulesApply, isTrue);
+      expect(InsideAnswers.none.holdsPossibleCauses, isFalse);
+      expect(const InsideAnswers(possibleCausesWhen: PossibleCausesWhen.straightAway).holdsPossibleCauses, isFalse);
+      expect(const InsideAnswers(possibleCausesWhen: PossibleCausesWhen.whenIAsk).holdsPossibleCauses, isTrue);
+    });
+
+    test('copyWith keeps and clears each new field; equality looks at each', () {
+      expect(wave2.copyWith(), wave2);
+      final changes = <InsideAnswers>[
+        wave2.copyWith(numbersFeel: null),
+        wave2.copyWith(possibleCausesWhen: PossibleCausesWhen.straightAway),
+        wave2.copyWith(wantsFixedMealTimes: false),
+        wave2.copyWith(safeFoods: ['rice']),
+        wave2.copyWith(safeFoods: ['banana', 'rice', 'plain-pasta']),
+        wave2.copyWith(sensoryAvoid: {SensoryAvoid.textures}),
+        wave2.copyWith(wantsWidening: true),
+        wave2.copyWith(sleepStartMinute: 22 * 60),
+        wave2.copyWith(sleepEndMinute: 6 * 60),
+        wave2.copyWith(painOrFatigue: PainOrFatigue.meCfs),
+        wave2.copyWith(ownActivityLevel: 'other words'),
+        wave2.copyWith(activityLevelByClinician: null),
+      ];
+      for (final (i, changed) in changes.indexed) {
+        expect(changed, isNot(wave2), reason: '$i');
+      }
+      final cleared = wave2.copyWith(safeFoods: null, sensoryAvoid: null, ownActivityLevel: null);
+      expect(cleared.safeFoods, isNull);
+      expect(cleared.sensoryAvoid, isNull);
+      expect(cleared.ownActivityLevel, isNull);
+      expect(cleared.painOrFatigue, PainOrFatigue.both);
+      expect(
+        const InsideAnswers(sensoryAvoid: {SensoryAvoid.textures, SensoryAvoid.mixedFoods}),
+        const InsideAnswers(sensoryAvoid: {SensoryAvoid.mixedFoods, SensoryAvoid.textures}),
+      );
+    });
+
+    test('withdrawal, one-tap off and delete-all leave no wave-2 answer stored (storage scan)', () {
+      final state = ApproachState({
+        for (final c in [
+          Condition.anxiety,
+          Condition.bipolarDisorder,
+          Condition.autism,
+          Condition.insomnia,
+          Condition.memoryProblems,
+          Condition.chronicPainOrMeCfs,
+        ])
+          c: ApproachChoice(startedOn: day0, answers: wave2),
+      });
+      final everything = jsonEncode(state.toJson());
+      for (final key in wave2Keys) {
+        expect(everything, contains(key));
+      }
+      // Consent withdrawn or delete-all.
+      final withdrawn = jsonEncode(state.withoutAll().toJson());
+      // One-tap off (or the condition unticked), for every approach in turn.
+      var off = state;
+      for (final c in state.choices.keys) {
+        off = off.without(c);
+        final text = jsonEncode(off.toJson());
+        expect(text, isNot(contains('"${c.name}"')), reason: c.name);
+      }
+      for (final text in [withdrawn, jsonEncode(off.toJson())]) {
+        expect(text, '{"choices":{}}');
+        for (final key in [...wave2Keys, 'lowPeriodSince', 'lowPeriodConfirmedOn', 'rice', 'Two short walks']) {
+          expect(text, isNot(contains(key)));
+        }
+      }
     });
   });
 }

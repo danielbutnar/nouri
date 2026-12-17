@@ -571,4 +571,113 @@ void main() {
       expect(change.appliesTo(const InsideAnswers(takesStimulant: false, doseMinute: 8 * 60), today), isFalse);
     });
   });
+  group('wave 2: changes settled by safety (phase 6b, new-dimension cases)', () {
+    final adult = person();
+    final adultGates = SafetyGates.of(adult, today);
+
+    Profile withoutBody(Profile p) =>
+        Profile(birthDate: p.birthDate, sex: p.sex, consent: p.consent, eatingScreen: p.eatingScreen);
+
+    Profile withoutAge(Profile p) => Profile(
+      sex: p.sex,
+      heightCm: p.heightCm,
+      weightKg: p.weightKg,
+      consent: p.consent,
+      eatingScreen: p.eatingScreen,
+    );
+
+    test('a screened adult with a known body size: nothing settled, widening allowed', () {
+      expect(settledBySafety(adult, adultGates), isEmpty);
+      expect(wideningKeptOff(adultGates), isFalse);
+    });
+
+    test(
+      'food widening is kept off under the eating-disorder gate, under 18, a low adult BMI, or unknown age or size',
+      () {
+        final blocked = <String, Profile>{
+          'positive screen': person(edGate: true),
+          'reported binge eating': person(conditions: {Condition.bingeEating}),
+          'aged 17': adult.copyWith(birthDate: DateTime.utc(2009, 6, 1)),
+          'aged 15': adult.copyWith(birthDate: DateTime.utc(2011, 6, 1)),
+          'BMI under 18.5': adult.copyWith(weightKg: 55),
+          'no body size': withoutBody(adult),
+          'no birth date': withoutAge(adult),
+        };
+        for (final MapEntry(key: who, value: profile) in blocked.entries) {
+          final gates = SafetyGates.of(profile, today);
+          expect(wideningKeptOff(gates), isTrue, reason: who);
+          expect(settledBySafety(profile, gates)['autism.widening'], SafetySettles.keptOff, reason: who);
+        }
+        // A BMI of 18.5 or more in an adult does not block it.
+        expect(wideningKeptOff(SafetyGates.of(adult.copyWith(weightKg: 60), today)), isFalse);
+      },
+    );
+
+    test('numbers locked: the anxiety weight trend and numbers-worry mode are kept off (the lock holds more)', () {
+      final locked = <String, Profile>{
+        'positive screen': person(edGate: true),
+        'aged 17': adult.copyWith(birthDate: DateTime.utc(2009, 6, 1)),
+        'not screened': Profile(
+          birthDate: adult.birthDate,
+          heightCm: adult.heightCm,
+          weightKg: adult.weightKg,
+          consent: adult.consent,
+        ),
+      };
+      for (final MapEntry(key: who, value: profile) in locked.entries) {
+        final gates = SafetyGates.of(profile, today);
+        expect(gates.numbersAllowed, isFalse, reason: who);
+        final settled = settledBySafety(profile, gates);
+        expect(settled['anxiety.weight-trend'], SafetySettles.keptOff, reason: who);
+        expect(settled['anxiety.numbers-worry'], SafetySettles.keptOff, reason: who);
+      }
+    });
+
+    test('no deficit allowed: the memory "no new deficit" default is kept off (the 0003 block holds more)', () {
+      final blocked = <String, Profile>{
+        'pregnant': adult.copyWith(pregnancy: Pregnancy.pregnant),
+        'BMI under 18.5': adult.copyWith(weightKg: 55),
+        'positive screen': person(edGate: true),
+      };
+      for (final MapEntry(key: who, value: profile) in blocked.entries) {
+        final gates = SafetyGates.of(profile, today);
+        expect(gates.weightLossAllowed, isFalse, reason: who);
+        expect(settledBySafety(profile, gates)['memory.no-new-deficit'], SafetySettles.keptOff, reason: who);
+      }
+    });
+
+    test('a safety rule only ever keeps a wave-2 change off; none is forced on', () {
+      for (final profile in [
+        adult,
+        person(edGate: true),
+        adult.copyWith(birthDate: DateTime.utc(2009, 6, 1)),
+        adult.copyWith(weightKg: 55),
+        withoutBody(adult),
+      ]) {
+        final settled = settledBySafety(profile, SafetyGates.of(profile, today));
+        for (final MapEntry(key: id, value: how) in settled.entries) {
+          if (id.startsWith('anxiety.') || id.startsWith('memory.') || id.startsWith('autism.')) {
+            expect(how, SafetySettles.keptOff, reason: id);
+          }
+        }
+      }
+    });
+
+    test('the resolver reads the whole registry, and resolving never changes the gates', () {
+      expect(allApproaches, containsAll(wave1Approaches));
+      expect({for (final a in allApproaches) a.condition}, hasLength(allApproaches.length));
+      for (final v in Variant.all) {
+        final a = resolve(five.toSet(), v);
+        final profile = person(conditions: five.toSet(), edGate: v.edGate);
+        final fresh = SafetyGates.of(profile, today);
+        expect(a.gates.numbersLocks, fresh.numbersLocks, reason: '$v');
+        expect(a.gates.deficitBlocks, fresh.deficitBlocks, reason: '$v');
+        // No wave-1 approach sets a wave-2 value.
+        expect(a.dimensions.goal.activity, ActivityStance.normal, reason: '$v');
+        expect(a.dimensions.reminderStyle.quietWindows, isEmpty, reason: '$v');
+        expect(a.dimensions.foodRange.widening, isFalse, reason: '$v');
+        expect(a.dimensions.feedback.minTrendWeeks, isNull, reason: '$v');
+      }
+    });
+  });
 }

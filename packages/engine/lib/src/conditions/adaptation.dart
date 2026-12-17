@@ -81,16 +81,45 @@ enum SafetySettles {
 ///   holds more.
 /// - Numbers kept off (any numbers lock; 0003 part 5 "never weight" under
 ///   18): weight is not shown at all, so "weight shows only as a trend" is
-///   untrue.
+///   untrue, and the anxiety "numbers worry" words-only mode is already
+///   held by the lock.
+/// - No deficit allowed: the memory approach's "no new deficit" default is
+///   already held by the 0003 block (it never lifts or replaces one).
+/// - Food widening (autism, ARFID or narrow eating) is kept off under the
+///   eating-disorder gate, a low adult BMI (under 18.5) or age under 18
+///   (exposure is clinician-led: wave2-evidence [Q12], [O33], C; under 18
+///   is a review fix and a tightening, design choice C). Unknown age or
+///   body size counts as not cleared, the more protective reading (design
+///   choice, C; a tightening).
 Map<String, SafetySettles> settledBySafety(Profile profile, SafetyGates gates) => {
   if (zeroAlcoholFor(profile, gates) != null) ...{
     'alcohol.not-at-all': SafetySettles.keptOn,
     'alcohol.drink-less-goal': SafetySettles.keptOff,
     'alcohol.food-before-drinks': SafetySettles.keptOff,
   },
-  if (!gates.weightLossAllowed) 'smoking.protect-the-quit': SafetySettles.keptOff,
-  if (!gates.numbersAllowed) 'smoking.weight-trend': SafetySettles.keptOff,
+  if (!gates.weightLossAllowed) ...{
+    'smoking.protect-the-quit': SafetySettles.keptOff,
+    'memory.no-new-deficit': SafetySettles.keptOff,
+  },
+  if (!gates.numbersAllowed) ...{
+    'smoking.weight-trend': SafetySettles.keptOff,
+    'anxiety.weight-trend': SafetySettles.keptOff,
+    'anxiety.numbers-worry': SafetySettles.keptOff,
+  },
+  if (wideningKeptOff(gates)) 'autism.widening': SafetySettles.keptOff,
 };
+
+/// Food widening may not apply: the eating-disorder gate, an adult BMI
+/// under 18.5, age under 18, or age or body size unknown. Falling weight or
+/// intake and an open 0003 part 4.4 check-in are not resolver inputs; the
+/// `arfid-widening-guard` safety rule handles them.
+bool wideningKeptOff(SafetyGates gates) =>
+    Adaptation._edGate(gates) ||
+    gates.ageGroup == null ||
+    gates.ageGroup == AgeGroup.minor ||
+    gates.ageGroup == AgeGroup.under16 ||
+    gates.deficitBlocks.contains(DeficitBlock.lowBodyWeight) ||
+    gates.deficitBlocks.contains(DeficitBlock.noBodySize);
 
 /// A deficit paused by an approach default. The person can switch the
 /// change off. This is not a 0003 block: those are in SafetyGates and
@@ -142,7 +171,7 @@ class Adaptation {
     if (!profile.consent.conditionsAndMedicines) return Adaptation.none(gates);
     final settled = settledBySafety(profile, gates);
     final active = <ActiveApproach>[];
-    for (final approach in wave1Approaches) {
+    for (final approach in allApproaches) {
       final condition = approach.condition;
       final choice = state.choices[condition];
       if (choice == null || !enabled.contains(condition) || !profile.conditions.contains(condition)) continue;
@@ -209,10 +238,11 @@ class Adaptation {
   }
 
   /// A change the eating-disorder gate takes away: trigger-food distance
-  /// (README §3.6 and §4 D10; gaps S2, C). Dropping it from [active] keeps
-  /// the "How Nouri adapts to you" lines and any screen that reads the
-  /// change list honest: Dimensions.combine already removes its value.
-  static bool _removedByEdGate(Dimensions effect) => effect.foodRange.triggerFoodDistance;
+  /// and food widening (README §3.6, §3.7 and §4 D10; gaps S2; [Q12], C).
+  /// Dropping it from [active] keeps the "How Nouri adapts to you" lines
+  /// and any screen that reads the change list honest: Dimensions.combine
+  /// already removes its value.
+  static bool _removedByEdGate(Dimensions effect) => effect.foodRange.triggerFoodDistance || effect.foodRange.widening;
 
   static bool _edGate(SafetyGates gates) =>
       gates.numbersLocks.contains(NumbersLock.eatingAnswers) ||

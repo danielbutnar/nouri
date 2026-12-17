@@ -54,6 +54,9 @@ bool _sameSet<T>(Set<T> a, Set<T> b) => a.length == b.length && a.containsAll(b)
 T _max<T extends Enum>(Iterable<T> values, T neutral) =>
     values.fold(neutral, (best, value) => value.index > best.index ? value : best);
 
+int? _maxOrNull(Iterable<int?> values) =>
+    values.fold<int?>(null, (best, value) => value == null ? best : (best == null || value > best ? value : best));
+
 int? _minOrNull(Iterable<int?> values) =>
     values.fold<int?>(null, (best, value) => value == null ? best : (best == null || value < best ? value : best));
 
@@ -74,12 +77,50 @@ enum GoalPace {
   noNewGoals,
 }
 
+/// D1 activity stance, ordered from least to most protective. Most
+/// protective wins (index max), as 0015 decision 4 says for activity. The
+/// values are cumulative: each one forbids everything the lower values
+/// forbid, so a person with bipolar disorder and chronic pain keeps the
+/// "more is better" ban (docs/phases/phase-6b-conditions-design.md, review
+/// fix 1).
+enum ActivityStance {
+  normal,
+
+  /// Activity is never shown as "more is better"; no "do more" pushes.
+  /// mood-anxiety [M26] (C).
+  noMoreIsBetter,
+
+  /// Also: a movement goal only if the person chooses it, sized by them,
+  /// never raised by Nouri. pain-fatigue [P3] 1.2.2, [P4] (A); the app rule
+  /// is grade C.
+  noEscalation,
+
+  /// Also: no exercise, step, active-minute or "go for a walk" suggestion
+  /// from any source (other approaches and 0012 defaults included), no
+  /// scheduled or automatic increase, no prompt to return to an earlier
+  /// level after a flare-up, no activity or heart-rate logging asks.
+  /// pain-fatigue [P1] 1.11.2, 1.11.9, 1.11.14–16, 1.11.7 (A guideline; C
+  /// beneath).
+  noActivityNudges;
+
+  /// "More is better" framing and "do more" pushes are banned.
+  bool get bansMoreIsBetter => index >= noMoreIsBetter.index;
+
+  /// Nouri never proposes, raises or schedules a movement goal.
+  bool get bansEscalation => index >= noEscalation.index;
+
+  /// No activity suggestion of any kind, from any source.
+  bool get bansActivityNudges => index >= noActivityNudges.index;
+}
+
 /// D1. Goal pace and type.
 class GoalDimension {
   const GoalDimension({
     this.pace = GoalPace.normal,
     this.regularEatingFirst = false,
     this.deficitPausedByDefault = false,
+    this.activity = ActivityStance.normal,
+    this.sleepGoalOffered = false,
   });
 
   static const neutral = GoalDimension();
@@ -93,11 +134,21 @@ class GoalDimension {
   /// switch off in the preview. It never lifts or replaces a 0003 block.
   final bool deficitPausedByDefault;
 
-  /// Most protective pace wins; the flags are kept if any approach sets them.
+  /// What Nouri may say or suggest about activity.
+  final ActivityStance activity;
+
+  /// The opt-in "more sleep" if-then goal is offered. other-and-model
+  /// [O15] (B).
+  final bool sleepGoalOffered;
+
+  /// Most protective pace and activity stance win; the flags are kept if any
+  /// approach sets them.
   static GoalDimension combine(Iterable<GoalDimension> values) => GoalDimension(
     pace: _max(values.map((v) => v.pace), GoalPace.normal),
     regularEatingFirst: values.any((v) => v.regularEatingFirst),
     deficitPausedByDefault: values.any((v) => v.deficitPausedByDefault),
+    activity: _max(values.map((v) => v.activity), ActivityStance.normal),
+    sleepGoalOffered: values.any((v) => v.sleepGoalOffered),
   );
 
   @override
@@ -105,10 +156,12 @@ class GoalDimension {
       other is GoalDimension &&
       other.pace == pace &&
       other.regularEatingFirst == regularEatingFirst &&
-      other.deficitPausedByDefault == deficitPausedByDefault;
+      other.deficitPausedByDefault == deficitPausedByDefault &&
+      other.activity == activity &&
+      other.sleepGoalOffered == sleepGoalOffered;
 
   @override
-  int get hashCode => Object.hash(pace, regularEatingFirst, deficitPausedByDefault);
+  int get hashCode => Object.hash(pace, regularEatingFirst, deficitPausedByDefault, activity, sleepGoalOffered);
 }
 
 /// The 0013 plan length, in days.
@@ -125,6 +178,7 @@ class PlanningDimension {
     this.noCookOptions = false,
     this.predictableWeek = false,
     this.foodBeforeDrinks = false,
+    this.noFastingPlans = false,
   });
 
   static const neutral = PlanningDimension();
@@ -153,6 +207,11 @@ class PlanningDimension {
   /// README §3.5 Planning load (C).
   final bool foodBeforeDrinks;
 
+  /// No fasting, time-restricted-eating or meal-skipping plans are offered.
+  /// wave2-evidence [Q6], [Q10] (C). Separate from the lithium safety rule,
+  /// which keys on the medicine (0003 part 2.3).
+  final bool noFastingPlans;
+
   /// Shortest horizon and fewest choices win; every anchor is kept
   /// (README §4 D2, grade C).
   static PlanningDimension combine(Iterable<PlanningDimension> values) => PlanningDimension(
@@ -164,6 +223,7 @@ class PlanningDimension {
     noCookOptions: values.any((v) => v.noCookOptions),
     predictableWeek: values.any((v) => v.predictableWeek),
     foodBeforeDrinks: values.any((v) => v.foodBeforeDrinks),
+    noFastingPlans: values.any((v) => v.noFastingPlans),
   );
 
   @override
@@ -176,7 +236,8 @@ class PlanningDimension {
       other.noEnergyMeal == noEnergyMeal &&
       other.noCookOptions == noCookOptions &&
       other.predictableWeek == predictableWeek &&
-      other.foodBeforeDrinks == foodBeforeDrinks;
+      other.foodBeforeDrinks == foodBeforeDrinks &&
+      other.noFastingPlans == noFastingPlans;
 
   @override
   int get hashCode => Object.hash(
@@ -188,7 +249,43 @@ class PlanningDimension {
     noCookOptions,
     predictableWeek,
     foodBeforeDrinks,
+    noFastingPlans,
   );
+}
+
+/// Minutes in a day; minute-of-day values run from 0 to [minutesPerDay] - 1.
+const minutesPerDay = 24 * 60;
+
+/// A daily window in which no reminder is sent, in minutes after midnight.
+/// It may cross midnight (23:00–07:00 is `QuietWindow(1380, 420)`). The
+/// start is inside the window and the end is not. A window whose start and
+/// end are the same covers no minute: an odd answer never silences the
+/// whole day by accident (design choice, C).
+class QuietWindow {
+  const QuietWindow(this.startMinute, this.endMinute);
+
+  final int startMinute;
+  final int endMinute;
+
+  /// Both ends are minutes of a day (0–1439).
+  bool get isValid => startMinute >= 0 && startMinute < minutesPerDay && endMinute >= 0 && endMinute < minutesPerDay;
+
+  /// The window crosses midnight.
+  bool get crossesMidnight => endMinute < startMinute;
+
+  /// [minute] (taken modulo a day) is inside this window.
+  bool covers(int minute) {
+    final m = minute % minutesPerDay;
+    if (startMinute == endMinute) return false;
+    return crossesMidnight ? m >= startMinute || m < endMinute : m >= startMinute && m < endMinute;
+  }
+
+  /// The window as one value, for comparing (a const set cannot hold a type
+  /// that overrides ==, as for [BannedWord]).
+  int get key => startMinute * minutesPerDay + endMinute;
+
+  @override
+  String toString() => 'QuietWindow($startMinute–$endMinute)';
 }
 
 /// D3. Reminder style.
@@ -202,6 +299,10 @@ class ReminderStyleDimension {
     this.noRepeats = false,
     this.neverLateAtNight = false,
     this.neverNagAboutLogging = false,
+    this.notAfterWeighing = false,
+    this.skipIfLogged = false,
+    this.oneTapDone = false,
+    this.quietWindows = const {},
   });
 
   static const neutral = ReminderStyleDimension();
@@ -228,13 +329,34 @@ class ReminderStyleDimension {
   /// Never "you haven't logged".
   final bool neverNagAboutLogging;
 
+  /// Never right after weighing. README §3.3 Reminders (C).
+  final bool notAfterWeighing;
+
+  /// No reminder for a meal already logged. A design inference, grade C
+  /// (wave2-evidence §1.6).
+  final bool skipIfLogged;
+
+  /// One tap marks the reminder done. other-and-model A4 (C).
+  final bool oneTapDone;
+
+  /// No reminder inside any of these windows (the person's own sleep
+  /// window). other-and-model A3, B6 (C). Read by the `sleep-window-quiet`
+  /// rule through `ReminderContext.extraQuiet`.
+  final Set<QuietWindow> quietWindows;
+
+  Set<int> get quietKeys => {for (final w in quietWindows) w.key};
+
+  /// A minute is quiet if any window covers it.
+  bool isQuietAt(int minute) => quietWindows.any((w) => w.covers(minute));
+
   /// Fixed-time anchors win: when both are set, an event anchor gets a
   /// fixed usual time ("breakfast at 08:00, after your dose"). README §4 D3,
   /// adhd §3 Reminders (C, a design inference; [H5], [H6] are lab timing
   /// over seconds to minutes, unresearched for reminders); mood [M26] (C).
   bool get eventAnchorGetsFixedTime => anchorToEvents && fixedTimes;
 
-  /// Every flag is kept if any approach sets it.
+  /// Every flag is kept if any approach sets it; quiet windows are united
+  /// (a minute is quiet if any window covers it).
   static ReminderStyleDimension combine(Iterable<ReminderStyleDimension> values) => ReminderStyleDimension(
     anchorToEvents: values.any((v) => v.anchorToEvents),
     fixedTimes: values.any((v) => v.fixedTimes),
@@ -244,6 +366,16 @@ class ReminderStyleDimension {
     noRepeats: values.any((v) => v.noRepeats),
     neverLateAtNight: values.any((v) => v.neverLateAtNight),
     neverNagAboutLogging: values.any((v) => v.neverNagAboutLogging),
+    notAfterWeighing: values.any((v) => v.notAfterWeighing),
+    skipIfLogged: values.any((v) => v.skipIfLogged),
+    oneTapDone: values.any((v) => v.oneTapDone),
+    quietWindows: {
+      for (final w in {
+        for (final v in values)
+          for (final w in v.quietWindows) w.key: w,
+      }.values)
+        w,
+    },
   );
 
   @override
@@ -256,7 +388,11 @@ class ReminderStyleDimension {
       other.neverRelativeDelay == neverRelativeDelay &&
       other.noRepeats == noRepeats &&
       other.neverLateAtNight == neverLateAtNight &&
-      other.neverNagAboutLogging == neverNagAboutLogging;
+      other.neverNagAboutLogging == neverNagAboutLogging &&
+      other.notAfterWeighing == notAfterWeighing &&
+      other.skipIfLogged == skipIfLogged &&
+      other.oneTapDone == oneTapDone &&
+      _sameSet(other.quietKeys, quietKeys);
 
   @override
   int get hashCode => Object.hash(
@@ -268,6 +404,10 @@ class ReminderStyleDimension {
     noRepeats,
     neverLateAtNight,
     neverNagAboutLogging,
+    notAfterWeighing,
+    skipIfLogged,
+    oneTapDone,
+    Object.hashAllUnordered(quietKeys),
   );
 }
 
@@ -330,6 +470,9 @@ class FeedbackDimension {
     this.noNorms = false,
     this.noAlcoholCalories = false,
     this.oneLineOneIcon = false,
+    this.minTrendWeeks,
+    this.nutrientGapsInWords = false,
+    this.possibleCausesOnRequest = false,
   });
 
   static const neutral = FeedbackDimension();
@@ -348,13 +491,32 @@ class FeedbackDimension {
   final bool noAlcoholCalories;
   final bool oneLineOneIcon;
 
-  /// Immediacy kept if any approach sets it; most protective form wins.
+  /// A weight trend is smoothed over at least this many weeks; null is the
+  /// app's default. README §3.3 Feedback (C). Never touches the 0003 part
+  /// 4.4 rapid-loss window, which has its own 3-week rule.
+  final int? minTrendWeeks;
+
+  /// Nutrient gaps are named in words, never as a shortfall number. README
+  /// §3.7 Feedback (C).
+  final bool nutrientGapsInWords;
+
+  /// Level 0–1 possibilities spotted from logs wait in a visible "worth
+  /// checking" list until the person asks (README §3.3; 0015 decision 5).
+  /// Never level 2–3 and never a symptom the person raised: the
+  /// `possible-causes-hold-guard` rule enforces that.
+  final bool possibleCausesOnRequest;
+
+  /// Immediacy kept if any approach sets it; most protective form and the
+  /// longest smoothing win.
   static FeedbackDimension combine(Iterable<FeedbackDimension> values) => FeedbackDimension(
     immediate: values.any((v) => v.immediate),
     form: _max(values.map((v) => v.form), FeedbackForm.numbers),
     noNorms: values.any((v) => v.noNorms),
     noAlcoholCalories: values.any((v) => v.noAlcoholCalories),
     oneLineOneIcon: values.any((v) => v.oneLineOneIcon),
+    minTrendWeeks: _maxOrNull(values.map((v) => v.minTrendWeeks)),
+    nutrientGapsInWords: values.any((v) => v.nutrientGapsInWords),
+    possibleCausesOnRequest: values.any((v) => v.possibleCausesOnRequest),
   );
 
   @override
@@ -364,10 +526,22 @@ class FeedbackDimension {
       other.form == form &&
       other.noNorms == noNorms &&
       other.noAlcoholCalories == noAlcoholCalories &&
-      other.oneLineOneIcon == oneLineOneIcon;
+      other.oneLineOneIcon == oneLineOneIcon &&
+      other.minTrendWeeks == minTrendWeeks &&
+      other.nutrientGapsInWords == nutrientGapsInWords &&
+      other.possibleCausesOnRequest == possibleCausesOnRequest;
 
   @override
-  int get hashCode => Object.hash(immediate, form, noNorms, noAlcoholCalories, oneLineOneIcon);
+  int get hashCode => Object.hash(
+    immediate,
+    form,
+    noNorms,
+    noAlcoholCalories,
+    oneLineOneIcon,
+    minTrendWeeks,
+    nutrientGapsInWords,
+    possibleCausesOnRequest,
+  );
 }
 
 /// D6. Reward pressure.
@@ -433,24 +607,30 @@ enum LapseScript {
 
 /// D7. Lapse script.
 class LapseDimension {
-  const LapseDimension({this.script = LapseScript.standard});
+  const LapseDimension({this.script = LapseScript.standard, this.safeFoodDaysNeverLapse = false});
 
   static const neutral = LapseDimension();
 
   final LapseScript script;
 
+  /// Eating only safe foods is never a lapse. README §3.7 Lapses (C).
+  final bool safeFoodDaysNeverLapse;
+
   /// Never "make up for it" with food. Always true, whatever the approach
   /// (README §4 D7; addiction [X19], C; gaps S1).
   bool get noCompensation => true;
 
-  static LapseDimension combine(Iterable<LapseDimension> values) =>
-      LapseDimension(script: _max(values.map((v) => v.script), LapseScript.standard));
+  static LapseDimension combine(Iterable<LapseDimension> values) => LapseDimension(
+    script: _max(values.map((v) => v.script), LapseScript.standard),
+    safeFoodDaysNeverLapse: values.any((v) => v.safeFoodDaysNeverLapse),
+  );
 
   @override
-  bool operator ==(Object other) => other is LapseDimension && other.script == script;
+  bool operator ==(Object other) =>
+      other is LapseDimension && other.script == script && other.safeFoodDaysNeverLapse == safeFoodDaysNeverLapse;
 
   @override
-  int get hashCode => script.hashCode;
+  int get hashCode => Object.hash(script, safeFoodDaysNeverLapse);
 }
 
 /// A word Nouri never uses about the person, in both app languages.
@@ -478,6 +658,7 @@ class ToneDimension {
     this.noExclamation = false,
     this.noWillpowerLanguage = false,
     this.oneIdeaPerMessage = false,
+    this.noCureClaims = false,
   });
 
   static const neutral = ToneDimension();
@@ -489,6 +670,11 @@ class ToneDimension {
   final bool noExclamation;
   final bool noWillpowerLanguage;
   final bool oneIdeaPerMessage;
+
+  /// No diet, supplement, exercise or weight loss is presented as a cure or
+  /// a fix. pain-fatigue [P1] 1.11.14, 1.12.15, 1.12.24, [P5], [P8], [P9]
+  /// (C); README [O9], [O10] (A).
+  final bool noCureClaims;
 
   Set<String> get keys => {for (final w in bannedWords) w.key};
 
@@ -513,6 +699,7 @@ class ToneDimension {
     noExclamation: values.any((v) => v.noExclamation),
     noWillpowerLanguage: values.any((v) => v.noWillpowerLanguage),
     oneIdeaPerMessage: values.any((v) => v.oneIdeaPerMessage),
+    noCureClaims: values.any((v) => v.noCureClaims),
   );
 
   @override
@@ -524,7 +711,8 @@ class ToneDimension {
       other.literal == literal &&
       other.noExclamation == noExclamation &&
       other.noWillpowerLanguage == noWillpowerLanguage &&
-      other.oneIdeaPerMessage == oneIdeaPerMessage;
+      other.oneIdeaPerMessage == oneIdeaPerMessage &&
+      other.noCureClaims == noCureClaims;
 
   @override
   int get hashCode => Object.hash(
@@ -535,6 +723,7 @@ class ToneDimension {
     noExclamation,
     noWillpowerLanguage,
     oneIdeaPerMessage,
+    noCureClaims,
   );
 }
 
@@ -545,6 +734,7 @@ class BodySignalsDimension {
     this.askAppetiteDirection = false,
     this.doseAnchors = const {},
     this.quitWindowEnds,
+    this.shortSleepCheck = false,
   });
 
   static const neutral = BodySignalsDimension();
@@ -562,6 +752,10 @@ class BodySignalsDimension {
   /// The last day of the quit-smoking window, a calendar date.
   final DateTime? quitWindowEnds;
 
+  /// The "Slept badly?" tap: plan, don't target, expect more hunger. gaps
+  /// S5 (A for the intake effect); the tap is grade C.
+  final bool shortSleepCheck;
+
   /// Union of every check and anchor; the latest quit window (README §4 D9).
   static BodySignalsDimension combine(Iterable<BodySignalsDimension> values) => BodySignalsDimension(
     hungerCheckWithLastMeal: values.any((v) => v.hungerCheckWithLastMeal),
@@ -573,6 +767,7 @@ class BodySignalsDimension {
           ? latest
           : v.quitWindowEnds,
     ),
+    shortSleepCheck: values.any((v) => v.shortSleepCheck),
   );
 
   @override
@@ -581,16 +776,33 @@ class BodySignalsDimension {
       other.hungerCheckWithLastMeal == hungerCheckWithLastMeal &&
       other.askAppetiteDirection == askAppetiteDirection &&
       _sameSet(other.doseAnchors, doseAnchors) &&
-      other.quitWindowEnds == quitWindowEnds;
+      other.quitWindowEnds == quitWindowEnds &&
+      other.shortSleepCheck == shortSleepCheck;
 
   @override
-  int get hashCode =>
-      Object.hash(hungerCheckWithLastMeal, askAppetiteDirection, Object.hashAllUnordered(doseAnchors), quitWindowEnds);
+  int get hashCode => Object.hash(
+    hungerCheckWithLastMeal,
+    askAppetiteDirection,
+    Object.hashAllUnordered(doseAnchors),
+    quitWindowEnds,
+    shortSleepCheck,
+  );
 }
+
+/// A sensory need respected like an allergy (README §3.7 Planning, C). It
+/// never masks restriction: falling intake or weight still opens the 0003
+/// part 4.4 check-in (MaskingLabel.safeFoods; 0003 part 2.3).
+enum SensoryAvoid { textures, strongSmells, mixedFoods, foodsTouching }
 
 /// D10. Food range and substances.
 class FoodRangeDimension {
-  const FoodRangeDimension({this.alcoholAbsent = false, this.triggerFoodDistance = false});
+  const FoodRangeDimension({
+    this.alcoholAbsent = false,
+    this.triggerFoodDistance = false,
+    this.safeFoodsFirst = false,
+    this.sensoryAvoid = const {},
+    this.widening = false,
+  });
 
   static const neutral = FoodRangeDimension();
 
@@ -600,22 +812,44 @@ class FoodRangeDimension {
   /// Distance from one trigger food the person picks (03 S1).
   final bool triggerFoodDistance;
 
-  /// Union, except trigger-food distance is removed while the
-  /// eating-disorder gate applies (README §4 D10; gaps S2).
+  /// Plans and nutrient goals start from the person's safe foods.
+  /// other-and-model A1 (C).
+  final bool safeFoodsFirst;
+
+  /// Sensory needs the person named. README §3.7 Planning (C).
+  final Set<SensoryAvoid> sensoryAvoid;
+
+  /// "Help widening your foods": one tiny step a week, chosen by the person
+  /// (wave2-evidence [Q12], C; no evidence for self-guided widening in an
+  /// app, §2.3). Removed under the eating-disorder gate here; the resolver
+  /// also keeps it off under 18 or with a low adult BMI (adaptation.dart),
+  /// and `arfid-widening-guard` stops it on falling weight or intake.
+  final bool widening;
+
+  /// Union, except trigger-food distance and widening are removed while the
+  /// eating-disorder gate applies (README §4 D10; gaps S2; exposure is
+  /// clinician-led, [O33], [Q12]).
   static FoodRangeDimension combine(Iterable<FoodRangeDimension> values, {bool eatingDisorderGate = false}) =>
       FoodRangeDimension(
         alcoholAbsent: values.any((v) => v.alcoholAbsent),
         triggerFoodDistance: !eatingDisorderGate && values.any((v) => v.triggerFoodDistance),
+        safeFoodsFirst: values.any((v) => v.safeFoodsFirst),
+        sensoryAvoid: {for (final v in values) ...v.sensoryAvoid},
+        widening: !eatingDisorderGate && values.any((v) => v.widening),
       );
 
   @override
   bool operator ==(Object other) =>
       other is FoodRangeDimension &&
       other.alcoholAbsent == alcoholAbsent &&
-      other.triggerFoodDistance == triggerFoodDistance;
+      other.triggerFoodDistance == triggerFoodDistance &&
+      other.safeFoodsFirst == safeFoodsFirst &&
+      _sameSet(other.sensoryAvoid, sensoryAvoid) &&
+      other.widening == widening;
 
   @override
-  int get hashCode => Object.hash(alcoholAbsent, triggerFoodDistance);
+  int get hashCode =>
+      Object.hash(alcoholAbsent, triggerFoodDistance, safeFoodsFirst, Object.hashAllUnordered(sensoryAvoid), widening);
 }
 
 /// All ten dimensions. An approach change is a partial value: whatever it
@@ -677,6 +911,10 @@ class Dimensions {
     }
     if (reminderCount.lowPeriod && reminderCount.offerUpTo > 1) throw UnresolvedClash('Offer above 1 in a low period');
     if (reward.ringEnoughDays case final n? when n < 1 || n > 7) throw UnresolvedClash('Ring threshold outside 1–7');
+    if (feedback.minTrendWeeks case final n? when n < 1) throw UnresolvedClash('Trend shorter than 1 week');
+    for (final w in reminderStyle.quietWindows) {
+      if (!w.isValid) throw UnresolvedClash('Quiet window outside the day');
+    }
     for (final m in bodySignals.doseAnchors) {
       if (m < 0 || m >= 24 * 60) throw UnresolvedClash('Dose anchor outside the day');
     }
@@ -686,11 +924,22 @@ class Dimensions {
   }
 
   /// True when every protective output here is at least as protective as
-  /// in [other]: goal pace, deficit pause, feedback form, alcohol absent,
-  /// streaks hidden, no resetting counters, ring threshold, plan horizon,
-  /// fewest choices, and the lapse script never compensating.
+  /// in [other]: goal pace, deficit pause, activity stance, feedback form,
+  /// trend smoothing, alcohol absent, streaks hidden, no resetting counters,
+  /// ring threshold, plan horizon, fewest choices, no fasting plans, quiet
+  /// windows (a superset, minute by minute), safe-food days never a lapse,
+  /// no cure claims, safe foods first, sensory needs (a superset), banned
+  /// words, and the lapse script never compensating.
   bool isAtLeastAsProtectiveAs(Dimensions other) =>
       goal.pace.index >= other.goal.pace.index &&
+      goal.activity.index >= other.goal.activity.index &&
+      (planning.noFastingPlans || !other.planning.noFastingPlans) &&
+      _quietCovers(reminderStyle, other.reminderStyle) &&
+      (feedback.minTrendWeeks ?? 0) >= (other.feedback.minTrendWeeks ?? 0) &&
+      (lapse.safeFoodDaysNeverLapse || !other.lapse.safeFoodDaysNeverLapse) &&
+      (tone.noCureClaims || !other.tone.noCureClaims) &&
+      (foodRange.safeFoodsFirst || !other.foodRange.safeFoodsFirst) &&
+      foodRange.sensoryAvoid.containsAll(other.foodRange.sensoryAvoid) &&
       (goal.regularEatingFirst || !other.goal.regularEatingFirst) &&
       (goal.deficitPausedByDefault || !other.goal.deficitPausedByDefault) &&
       feedback.form.index >= other.feedback.form.index &&
@@ -703,6 +952,15 @@ class Dimensions {
       planning.horizonDays <= other.planning.horizonDays &&
       (planning.maxChoices ?? 1 << 30) <= (other.planning.maxChoices ?? 1 << 30) &&
       tone.keys.containsAll(other.tone.keys);
+
+  /// Every minute [other] keeps quiet, [mine] keeps quiet too.
+  static bool _quietCovers(ReminderStyleDimension mine, ReminderStyleDimension other) {
+    if (other.quietWindows.isEmpty || mine.quietKeys.containsAll(other.quietKeys)) return true;
+    for (var m = 0; m < minutesPerDay; m++) {
+      if (other.isQuietAt(m) && !mine.isQuietAt(m)) return false;
+    }
+    return true;
+  }
 
   /// The short tags the language model may see (0015 decision 7). They describe
   /// how to speak and plan, never a condition.
@@ -731,6 +989,15 @@ class Dimensions {
       if (tone.oneIdeaPerMessage) 'one_idea',
       if (bodySignals.hungerCheckWithLastMeal) 'ask_last_meal',
       if (foodRange.alcoholAbsent) 'no_alcohol',
+      if (goal.activity == ActivityStance.noMoreIsBetter) 'no_more_is_better',
+      if (goal.activity == ActivityStance.noEscalation) 'no_activity_escalation',
+      if (goal.activity == ActivityStance.noActivityNudges) 'no_activity_nudges',
+      if (planning.noFastingPlans) 'no_fasting_plans',
+      if (tone.noCureClaims) 'no_cure_claims',
+      if (foodRange.safeFoodsFirst) 'safe_foods_first',
+      if (feedback.nutrientGapsInWords) 'nutrient_gaps_words',
+      if (feedback.possibleCausesOnRequest) 'hold_possible_causes',
+      if (goal.sleepGoalOffered) 'sleep_goal',
     };
     return tags.toList()..sort();
   }

@@ -944,6 +944,10 @@ const wave1Approaches = <ConditionApproach>[
   quittingSmokingApproach,
 ];
 
+/// Every approach in the registry. Slice B (phase 6b) adds the six wave-2
+/// approaches here; the resolver iterates this list.
+const allApproaches = <ConditionApproach>[...wave1Approaches];
+
 /// The approach for [condition], if one exists yet.
 ConditionApproach? approachFor(Condition condition) =>
     wave1Approaches.where((a) => a.condition == condition).firstOrNull;
