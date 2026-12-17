@@ -17,6 +17,7 @@ import 'demo_dishes.dart';
 import 'demo_mode.dart';
 import 'private_data/private_data.dart';
 import 'repository.dart';
+import 'timing/start_marks.dart';
 
 /// The public data files, parsed by the engine.
 @immutable
@@ -36,21 +37,29 @@ final dataAssetBundleProvider = Provider<AssetBundle>((ref) => rootBundle);
 ///
 /// The bytes are decoded here, not by `AssetBundle.loadString` (which hands
 /// large files to a background isolate that widget tests never finish).
+///
+/// The marks time the cold start in a release build (`start_marks.dart`,
+/// review finding 24): the three files are fetched together, then decoded
+/// and parsed.
 Future<PublicData> loadPublicData(AssetBundle bundle) async {
-  Future<Map<String, dynamic>> json(String name) async {
-    final bytes = await bundle.load('assets/data/$name');
-    return jsonDecode(utf8.decode(bytes.buffer.asUint8List(bytes.offsetInBytes, bytes.lengthInBytes)))
-        as Map<String, dynamic>;
-  }
+  Map<String, dynamic> json(ByteData bytes) =>
+      jsonDecode(utf8.decode(bytes.buffer.asUint8List(bytes.offsetInBytes, bytes.lengthInBytes)))
+          as Map<String, dynamic>;
 
-  final foods = await json('foods.json');
-  final shop = await json('shop.json');
-  final recipes = await json('recipes.json');
-  return PublicData(
-    foods: FoodTable.fromJson(foods),
-    shop: ShopCatalog.fromJson(shop),
-    recipes: RecipePack.fromJson(recipes),
+  startMark('nouri-data-fetch');
+  final (foods, shop, recipes) = await (
+    bundle.load('assets/data/foods.json'),
+    bundle.load('assets/data/shop.json'),
+    bundle.load('assets/data/recipes.json'),
+  ).wait;
+  startMark('nouri-data-fetched');
+  final data = PublicData(
+    foods: FoodTable.fromJson(json(foods)),
+    shop: ShopCatalog.fromJson(json(shop)),
+    recipes: RecipePack.fromJson(json(recipes)),
   );
+  startMark('nouri-data-parsed');
+  return data;
 }
 
 /// Data already read from a bundle: the files do not change while the app
@@ -70,6 +79,7 @@ final recipeLibraryProvider = Provider<RecipeLibrary?>((ref) {
   if (data == null) return null;
   final private = ref.watch(privateDataProvider.select((p) => p.recipePack));
   final library = RecipeLibrary(foods: data.foods, shop: data.shop, public: data.recipes, private: private);
+  startMark('nouri-catalogue');
   if (library.skipped.isNotEmpty) {
     debugPrint('Nouri: ${library.skipped.length} recipes left out (${library.skipped.entries.first}).');
   }

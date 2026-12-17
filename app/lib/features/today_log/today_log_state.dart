@@ -203,8 +203,11 @@ final todayProvider = NotifierProvider<TodayController, TodayState>(TodayControl
 /// Today's log, kept on the device. A log stored on an earlier date is left
 /// behind: the new day starts empty.
 class TodayController extends Notifier<TodayState> with PersistedNotifier<TodayState> {
+  /// The bowls are the same in every build ([standardBowls]), so today's
+  /// log reads without the recipe catalogue: the reminders read it at
+  /// start, before the data files are in (phase 3 review finding 10).
   @override
-  late final RecordType<TodayState> record = todayRecord(ref.read(repositoryProvider).bowls);
+  final RecordType<TodayState> record = todayRecord(standardBowls);
 
   @override
   TodayState build() {
