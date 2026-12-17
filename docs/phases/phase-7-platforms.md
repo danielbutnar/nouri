@@ -201,6 +201,16 @@ How it works:
 - The `android-release` environment does not exist yet, so the environment path on `main` (secrets, variable, deployment rule) is unproven until Daniel's first signed build.
 - The actions run on Node 20 and are being forced onto Node 24 (a GitHub deprecation warning). Dependabot will propose the newer majors.
 
+**A slow or missing platform no longer blocks the release.**
+- What happened: run 50024870738 on `main` (56e3df5) published nothing. Its macOS job never got a runner and was cancelled after 15 minutes, and the release needed all four jobs. The next run (abf084a) published normally.
+- The release job now runs unless the run itself was cancelled, provided at least one platform built.
+- It downloads only the successful jobs' artifacts, one by one, so nothing from a failed job is published.
+- For a platform that did not build, it carries over that platform's files from the previous `native-latest`. The notes say which build they come from (`{BUILD_NOTES}` in `.github/release-notes.md`), or that this build has none.
+- A carried-over APK keeps the previous notes' signing statement.
+- A `v*` tag still needs every platform.
+- The logic is in `tool/ci/publish-native-release.sh`, tested here with a stand-in `gh` in five cases: macOS never ran, two platforms failed with one having nothing to carry over, a "successful" job missing a file, a tag with a failed platform, and all four succeeded.
+- It runs for real only on `main`.
+
 ## Checks and results
 - `dart format --set-exit-if-changed app/lib app/test packages/engine`: 0 changed.
 - `flutter analyze --fatal-infos`: no issues.

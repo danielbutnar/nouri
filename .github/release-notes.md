@@ -1,5 +1,6 @@
 Test builds of Nouri from commit {SHA}. Free and unpublished, not from any app store, so each system asks once whether you trust Nouri.
 
+{BUILD_NOTES}
 ## Windows: `nouri-windows-setup.exe`
 1. Download `nouri-windows-setup.exe`. If the browser says it isn't commonly downloaded: in Edge, **…** › **Keep** › **Show more** › **Keep anyway**; in Chrome, **Keep**. Then open it.
 2. Windows says "Windows protected your PC": click **More info**, then **Run anyway**. On Romanian Windows: „Mai multe informații”, then the button that runs it anyway (probably „Rulați oricum”, bottom left). Nouri is not code-signed; signing costs money.
