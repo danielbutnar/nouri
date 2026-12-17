@@ -30,19 +30,14 @@ void main() {
     expect(report.better, 0, reason: report.describe());
   });
 
-  test(
-    'where the heuristic falls short, never on empty slots, caps, nutrients, weeknight time, use-soon or budget',
-    () {
-      const allowed = {'time', 'preferences', 'variety'};
-      expect(report.gapTiers.difference(allowed), isEmpty, reason: report.describe());
-      // Equal on half the dates at least. Measured 41 of 48 on 2026-12-17;
-      // 23 of 48 once two 15-minute stir-fries counted their rice (20
-      // minutes): the heuristic then loses one 15-minute band of the T6
-      // total on the other dates (a plateau of the banded score), nothing
-      // above it. This share is a regression pin, not a 0013 Q14 gate.
-      expect(report.equal, greaterThanOrEqualTo(report.cases.length ~/ 2), reason: report.describe());
-    },
-  );
+  test('the heuristic equals the exact solver on every date (gaps on no tier)', () {
+    // 41 of 48 on 2026-12-17, then 23 of 48 once two 15-minute stir-fries
+    // counted their rice: the one-day neighbourhoods plateaued on the banded
+    // T6 time tier. With the raw tier values as the search's tie-break, 48 of
+    // 48 (`dart run tool/planner_gates.dart --dates 48`, 2026-12-17).
+    expect(report.gapTiers, isEmpty, reason: report.describe());
+    expect(report.equal, report.cases.length, reason: report.describe());
+  });
 
   test('the nutrient-tier gap meets the Q14 gates (median <= 5 %, 95th percentile <= 10 %)', () {
     final gaps = [for (final c in report.cases) c.nutrientGapPercent];

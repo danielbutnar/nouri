@@ -29,6 +29,13 @@
 ///    enumeration when small ([PlannerTuning.dayEnumLimit]) and swaps two
 ///    slots otherwise. The budget is counted in iterations, never time, so
 ///    every device gives the same plan. A move is kept only if strictly better.
+///    The search compares the banded objective first, then each tier's raw
+///    (unbanded) value, so a move that brings a plan nearer the next band
+///    (5 minutes less on the 15-minute time band) counts: without it the
+///    one-day neighbourhoods plateaued on the time tier (2026-12-17 gates).
+///    The objective reported, and what the exact search is judged on, is
+///    the banded one. The search runs in resumable steps ([PlannerRun]), so
+///    the web can run it in time slices with the same result.
 /// 6. **Leftovers** (only when the knowledge file enables them, Q2/Q3/Q9): a
 ///    session's second portion goes to the next free main meal within the
 ///    fridge window (2 days, rice 1), keeping at least one free slot a week.
@@ -104,6 +111,70 @@ Set<int> defaultCookingDays(int days, int sessionsPerWeek) {
 
 /// Plans [input]. Throws an [ArgumentError] when an input is out of range.
 PlannerResult planMeals(PlannerInput input) => _Planner(input).run();
+
+/// Evaluations per slice in [planMealsInSlices] by default: a few
+/// milliseconds on a phone, so the screen keeps drawing between slices.
+const defaultSliceEvaluations = 1000;
+
+/// A planner run that can be paused (0013 Q14: on the web the engine runs in
+/// time slices, yielding to the screen). Each [step] runs whole search steps
+/// (one greedy slot, or one improvement iteration) until at least the given
+/// number of objective evaluations were made, so a slice can overrun by one
+/// step (at most [PlannerTuning.dayEnumLimit] evaluations, or
+/// [PlannerTuning.exactLimit] for the whole-plan enumeration). The result is
+/// the same, bit for bit, as [planMeals]: the same steps run in the same
+/// order; only the pauses differ. Slices are counted in evaluations, never
+/// time, so every device makes the same plan.
+class PlannerRun {
+  /// Starts a run. Throws an [ArgumentError] when an input is out of range.
+  PlannerRun(PlannerInput input) : _p = _Planner(input) {
+    _steps = _p._searchSteps().iterator;
+  }
+
+  final _Planner _p;
+  late final Iterator<void> _steps;
+  PlannerResult? _result;
+
+  /// Whether the plan is made ([result] is ready).
+  bool get done => _result != null;
+
+  /// Objective evaluations so far.
+  int get evaluations => _p.evaluations;
+
+  /// Runs the next slice: whole steps until [evaluations] more objective
+  /// evaluations were made, or the plan is made. Returns [done].
+  bool step({int evaluations = defaultSliceEvaluations}) {
+    if (_result != null) return true;
+    final stop = _p.evaluations + (evaluations < 1 ? 1 : evaluations);
+    while (_p.evaluations < stop) {
+      if (!_steps.moveNext()) {
+        _result = _p._finish();
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /// The plan. Throws a [StateError] before [done].
+  PlannerResult get result => _result ?? (throw StateError('PlannerRun: the plan is not made yet'));
+}
+
+/// Plans [input] in slices of [sliceEvaluations] objective evaluations,
+/// awaiting [pause] between slices (by default the next event-loop turn, so
+/// the screen can draw). Same result as [planMeals].
+Future<PlannerResult> planMealsInSlices(
+  PlannerInput input, {
+  int sliceEvaluations = defaultSliceEvaluations,
+  Future<void> Function()? pause,
+}) async {
+  final run = PlannerRun(input);
+  while (!run.step(evaluations: sliceEvaluations)) {
+    await (pause ?? _nextTurn)();
+  }
+  return run.result;
+}
+
+Future<void> _nextTurn() => Future<void>.delayed(Duration.zero);
 
 /// Scores cooking assignments for one [PlannerInput] exactly as the planner
 /// does: for exact comparisons in tests and for checking a plan.
@@ -380,7 +451,15 @@ class _Planner {
 
   /// The objective of a cooking assignment ([values]: recipe index per cook
   /// slot, -1 for empty). Higher is better; compared with [compareObjective].
-  List<int> score(List<int> values) {
+  List<int> score(List<int> values) => _score(values, fine: false);
+
+  /// The search's objective: [score], then each soft tier's raw (unbanded)
+  /// value, so among plans the banded objective calls equal the search still
+  /// prefers the one nearer the next band (fewer minutes, fewer bani). It
+  /// never ranks a plan with a worse banded objective higher.
+  List<int> fine(List<int> values) => _score(values, fine: true);
+
+  List<int> _score(List<int> values, {required bool fine}) {
     evaluations++;
     var empty = 0, dropped = 0, nutrient = 0, weeknight = 0, budget = 0, time = 0, pref = 0, variety = 0;
     final covered = List<bool>.filled(items.length, false);
@@ -430,6 +509,8 @@ class _Planner {
       0 - _check(dropped * (cookSlots.length + 1) + empty),
       for (final c in tuning.relaxOrder.reversed) 0 - caps[c]!,
       for (final t in tuning.tiers) _floorDiv(_check(raw[t.id]! * t.weight), t.band),
+      if (fine)
+        for (final t in tuning.tiers) _check(raw[t.id]! * t.weight),
     ];
   }
 
@@ -445,7 +526,7 @@ class _Planner {
       if (r == current) continue;
       values[i] = r;
       if (r >= 0 && !_dayFits(values, cookSlots[i].day)) continue;
-      final s = score(values);
+      final s = fine(values);
       if (compareObjective(s, bestScore) > 0) {
         bestScore = s;
         bestValue = r;
@@ -458,8 +539,8 @@ class _Planner {
     return bestValue != current;
   }
 
-  List<int> _greedy() {
-    final values = List<int>.filled(cookSlots.length, -1);
+  /// The greedy build into [values] (all empty on entry), one slot per step.
+  Iterable<void> _greedySteps(List<int> values) sync* {
     final order = [for (var i = 0; i < cookSlots.length; i++) i]
       ..sort((a, b) {
         // Locked slots first, so another slot never takes the day's limits from them.
@@ -475,15 +556,15 @@ class _Planner {
       for (final r in cookSlots[i].candidates) {
         values[i] = r;
         if (!_dayFits(values, cookSlots[i].day)) continue;
-        final s = score(values);
+        final s = fine(values);
         if (best == null || compareObjective(s, best) > 0) {
           best = s;
           bestValue = r;
         }
       }
       values[i] = bestValue;
+      yield null;
     }
-    return values;
   }
 
   // --- stage 5: exact search when small, else large-neighbourhood search -------
@@ -504,10 +585,10 @@ class _Planner {
   void _enumerate(List<int> values, List<int> indices) {
     final keep = [...values];
     var bestValues = [...values];
-    var best = score(values);
+    var best = fine(values);
     void walk(int k) {
       if (k == indices.length) {
-        final s = score(values);
+        final s = fine(values);
         if (compareObjective(s, best) > 0) {
           best = s;
           bestValues = [...values];
@@ -532,20 +613,31 @@ class _Planner {
     values.setAll(0, bestValues);
   }
 
-  (List<int>, int, bool) _search() {
+  /// The search's result: recipe index per cook slot (-1 empty), the
+  /// improvement iterations made and whether the whole plan was enumerated.
+  late final List<int> _values = List<int>.filled(cookSlots.length, -1);
+  int _iterations = 0;
+  bool _exact = false;
+
+  /// Stage 5 as resumable steps: it yields after each greedy slot and after
+  /// each improvement iteration (the whole-plan enumeration, at most
+  /// [PlannerTuning.exactLimit] evaluations, is one step). Pausing between
+  /// steps changes nothing: the same steps run in the same order.
+  Iterable<void> _searchSteps() sync* {
+    final values = _values;
     final all = [for (var i = 0; i < cookSlots.length; i++) i];
     if (_product(all, tuning.exactLimit) <= tuning.exactLimit) {
-      final values = List<int>.filled(cookSlots.length, -1);
       _enumerate(values, all);
-      return (values, 0, true);
+      _exact = true;
+      return;
     }
-    final values = _greedy();
+    yield* _greedySteps(values);
     final days = [
       for (var d = 0; d < input.days; d++)
         if (slotsOfDay[d].any((i) => cookSlots[i].lockedId == null)) d,
     ];
-    if (days.isEmpty) return (values, 0, false);
-    var current = score(values);
+    if (days.isEmpty) return;
+    var current = fine(values);
     final offset = seedHashInt(input.seed, 0) % days.length;
     var idle = 0;
     var it = 0;
@@ -574,7 +666,7 @@ class _Planner {
         // Too many candidates for exact re-fill: best response per slot, then
         // swaps with another day's dishes.
         for (final i in joint) {
-          _bestFor(values, i, best: [...score(values)]);
+          _bestFor(values, i, best: [...fine(values)]);
         }
         if (days.length > 1) {
           final other = days[(days.indexOf(d1) + 1 + seedHashInt(input.seed, it) % (days.length - 1)) % days.length];
@@ -585,7 +677,7 @@ class _Planner {
           }
         }
       }
-      final next = score(values);
+      final next = fine(values);
       if (compareObjective(next, current) > 0) {
         current = next;
         idle = 0;
@@ -594,8 +686,9 @@ class _Planner {
         idle++;
       }
       it++;
+      _iterations = it;
+      yield null;
     }
-    return (values, it, false);
   }
 
   /// Swaps the recipes of slots [a] and [b] when both stay hard-feasible and
@@ -605,11 +698,11 @@ class _Planner {
     if (ra == rb) return;
     if (ra >= 0 && !cookSlots[b].candidates.contains(ra)) return;
     if (rb >= 0 && !cookSlots[a].candidates.contains(rb)) return;
-    final before = score(values);
+    final before = fine(values);
     values[a] = rb;
     values[b] = ra;
     final ok = _dayFits(values, cookSlots[a].day) && _dayFits(values, cookSlots[b].day);
-    if (!ok || compareObjective(score(values), before) <= 0) {
+    if (!ok || compareObjective(fine(values), before) <= 0) {
       values[a] = ra;
       values[b] = rb;
     }
@@ -618,7 +711,13 @@ class _Planner {
   // --- stages 6-9 -------------------------------------------------------------------
 
   PlannerResult run() {
-    final (values, iterations, exact) = _search();
+    for (final _ in _searchSteps()) {}
+    return _finish();
+  }
+
+  /// Stages 6-9 on the search's result.
+  PlannerResult _finish() {
+    final values = _values;
     final objective = score(values);
     final byKey = <int, int>{for (final (i, s) in cookSlots.indexed) s.day * 4 + s.mealIndex: i};
 
@@ -875,9 +974,9 @@ class _Planner {
     return PlannerResult(
       slots: List.unmodifiable(out),
       objective: objective,
-      iterations: iterations,
+      iterations: _iterations,
       evaluations: evaluations,
-      exact: exact,
+      exact: _exact,
       maxIntermediate: maxSeen,
     );
   }

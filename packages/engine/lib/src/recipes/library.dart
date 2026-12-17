@@ -365,6 +365,49 @@ bool keepsCookingRhythm(int day, Set<int> cooking, int sessionsPerWeek) {
   return count < sessionsPerWeek;
 }
 
+/// A [planFromLibrary] run that can be paused: the planner's [PlannerRun]
+/// and the step that turns its result into a [LibraryPlan]. On the web the
+/// app runs it in time slices ([inSlices], 0013 Q14); the plan is the same,
+/// bit for bit, as [planFromLibrary]'s.
+class LibraryPlanRun {
+  LibraryPlanRun._(this.run, this._finish);
+
+  /// The planner run.
+  final PlannerRun run;
+  final LibraryPlan Function(PlannerResult) _finish;
+  LibraryPlan? _plan;
+
+  /// Whether the plan is made.
+  bool get done => run.done;
+
+  /// Runs the next slice ([PlannerRun.step]). Returns [done].
+  bool step({int evaluations = defaultSliceEvaluations}) => run.step(evaluations: evaluations);
+
+  /// The plan. Throws a [StateError] before [done].
+  LibraryPlan get plan => _plan ??= _finish(run.result);
+
+  /// Runs to the end without pausing.
+  LibraryPlan complete() {
+    while (!run.step(evaluations: maxSafeInteger)) {}
+    return plan;
+  }
+
+  /// Runs to the end in slices of [sliceEvaluations], awaiting [pause]
+  /// between them (by default the next event-loop turn, so the screen can
+  /// draw); stops early, returning null, when [cancelled] says so.
+  Future<LibraryPlan?> inSlices({
+    int sliceEvaluations = defaultSliceEvaluations,
+    Future<void> Function()? pause,
+    bool Function()? cancelled,
+  }) async {
+    while (!run.step(evaluations: sliceEvaluations)) {
+      await (pause ?? () => Future<void>.delayed(Duration.zero))();
+      if (cancelled?.call() ?? false) return null;
+    }
+    return plan;
+  }
+}
+
 /// A [length]-day plan from [start], made by the planner (0013 Q14) from
 /// [library] for the [meals] (the first is the main meal; 0013 Q2: dinner).
 ///
@@ -382,6 +425,40 @@ bool keepsCookingRhythm(int day, Set<int> cooking, int sessionsPerWeek) {
 /// standard one (`minQuarters` 4), so no plan makes a deficit 0003 does
 /// not allow. Same inputs, same plan: the seed is the start date.
 LibraryPlan planFromLibrary(
+  RecipeLibrary library, {
+  required DateTime start,
+  required int length,
+  Map<int, Map<MealSlot, String>> swaps = const {},
+  Map<int, Map<MealSlot, String>> planned = const {},
+  bool Function(String id)? allows,
+  bool pregnant = false,
+  DietRules rules = DietRules.none,
+  List<MealSlot> meals = const [MealSlot.dinner],
+  int cookingSessionsPerWeek = defaultCookingSessions,
+  Map<MealSlot, String> times = defaultMealTimes,
+  List<NutrientGoal> goals = mainMealGoals,
+  int? dailyEnergyFloor,
+  PlannerTuning tuning = defaultPlannerTuning,
+}) => startLibraryPlan(
+  library,
+  start: start,
+  length: length,
+  swaps: swaps,
+  planned: planned,
+  allows: allows,
+  pregnant: pregnant,
+  rules: rules,
+  meals: meals,
+  cookingSessionsPerWeek: cookingSessionsPerWeek,
+  times: times,
+  goals: goals,
+  dailyEnergyFloor: dailyEnergyFloor,
+  tuning: tuning,
+).complete();
+
+/// Starts [planFromLibrary] as a [LibraryPlanRun] (same inputs, same plan)
+/// that the caller runs at once or in slices.
+LibraryPlanRun startLibraryPlan(
   RecipeLibrary library, {
   required DateTime start,
   required int length,
@@ -437,7 +514,7 @@ LibraryPlan planFromLibrary(
     }
     cookingDays = cooking;
   }
-  final result = planMeals(
+  final run = PlannerRun(
     PlannerInput(
       days: length,
       startWeekday: start.weekday,
@@ -465,44 +542,46 @@ LibraryPlan planFromLibrary(
       tuning: tuning,
     ),
   );
-  final byDay = <int, List<PlannedSlot>>{};
-  for (final s in result.slots) {
-    (byDay[s.day] ??= []).add(s);
-  }
-  return LibraryPlan(
-    result: result,
-    belowDailyFloor: {
-      for (final s in result.slots)
-        if (s.reasons.contains(PlanReason.belowDailyFloor)) s.day,
-    },
-    days: [
-      for (var d = 0; d < length; d++)
-        PlanDay(
-          date: addDays(start, d),
-          fixed: d < fixedDays,
-          meals: [
-            for (final s in byDay[d] ?? const <PlannedSlot>[])
-              if (s.recipeId case final id? when s.kind == SlotKind.cook || s.kind == SlotKind.leftover)
-                Meal(slot: s.meal, dishId: id, time: times[s.meal] ?? ''),
-          ],
-          free: {
-            for (final s in byDay[d] ?? const <PlannedSlot>[])
-              if (s.kind == SlotKind.free) s.meal,
-          },
-        ),
-    ],
-    planned: {
-      for (final MapEntry(key: day, value: slots) in byDay.entries)
-        if (slots.any((s) => s.kind != SlotKind.empty))
-          day: {
-            for (final s in slots)
-              if (s.kind == SlotKind.free)
-                s.meal: ''
-              else if (s.recipeId case final id? when s.kind != SlotKind.empty)
-                s.meal: id,
-          },
-    },
-  );
+  return LibraryPlanRun._(run, (result) {
+    final byDay = <int, List<PlannedSlot>>{};
+    for (final s in result.slots) {
+      (byDay[s.day] ??= []).add(s);
+    }
+    return LibraryPlan(
+      result: result,
+      belowDailyFloor: {
+        for (final s in result.slots)
+          if (s.reasons.contains(PlanReason.belowDailyFloor)) s.day,
+      },
+      days: [
+        for (var d = 0; d < length; d++)
+          PlanDay(
+            date: addDays(start, d),
+            fixed: d < fixedDays,
+            meals: [
+              for (final s in byDay[d] ?? const <PlannedSlot>[])
+                if (s.recipeId case final id? when s.kind == SlotKind.cook || s.kind == SlotKind.leftover)
+                  Meal(slot: s.meal, dishId: id, time: times[s.meal] ?? ''),
+            ],
+            free: {
+              for (final s in byDay[d] ?? const <PlannedSlot>[])
+                if (s.kind == SlotKind.free) s.meal,
+            },
+          ),
+      ],
+      planned: {
+        for (final MapEntry(key: day, value: slots) in byDay.entries)
+          if (slots.any((s) => s.kind != SlotKind.empty))
+            day: {
+              for (final s in slots)
+                if (s.kind == SlotKind.free)
+                  s.meal: ''
+                else if (s.recipeId case final id? when s.kind != SlotKind.empty)
+                  s.meal: id,
+            },
+      },
+    );
+  });
 }
 
 /// Each eater's share of the pot in quarters of a serving (1,5 portions →

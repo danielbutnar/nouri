@@ -1,7 +1,8 @@
 // The plan the Plan tab shows: its length, start day, selected day and the
 // user's swaps. The days themselves come from the engine: on real data from
-// the planner (planFromLibrary, 0013 Q14), kept the same from one opening
-// to the next; in the demo from mockup A's weekly rotation (buildPlan).
+// the planner (planFromLibrary, 0013 Q14; in time slices on the web), kept
+// the same from one opening to the next; in the demo from mockup A's
+// weekly rotation (buildPlan).
 import 'dart:async';
 import 'dart:convert';
 
@@ -112,6 +113,12 @@ final planRecord = RecordType<StoredPlan>(
 
 final planSettingsProvider = NotifierProvider<PlanController, PlanSettings>(PlanController.new);
 
+/// Whether the planner runs in time slices, yielding to the screen between
+/// them (0013 Q14): on the web, where the engine shares the screen's one
+/// thread. The plan is the same either way (engine `LibraryPlanRun`); on the
+/// other platforms it is made at once, as before.
+final planInSlicesProvider = Provider<bool>((ref) => kIsWeb);
+
 /// The person's own hard rules for planned dishes (0013 Q14 hard filters;
 /// 0002 #9 Orthodox fasting): their eating pattern and fasting answer, their
 /// conditions (kept only with consent; coeliac disease rules out gluten) and
@@ -133,7 +140,9 @@ final dietRulesProvider = Provider<DietRules>(
 /// changes something the plan depends on (food preferences, pregnancy, eating
 /// pattern, fasting, conditions, the private recipes). Each slot keeps its dish while that dish still exists
 /// and is allowed; a stored id that has left the catalogue is dropped, never
-/// an error.
+/// an error. On the web ([planInSlicesProvider]) the planner runs in time
+/// slices, yielding to the screen between them (0013 Q14): the dates show at
+/// once and the same plan follows a few milliseconds later.
 class PlanController extends Notifier<PlanSettings> {
   late DateTime _today;
 
@@ -156,7 +165,7 @@ class PlanController extends Notifier<PlanSettings> {
       );
     }
     if (library == null) return settings;
-    final made = _make(
+    final run = _start(
       settings,
       library,
       allows: ref.watch(dishAllowedProvider),
@@ -164,41 +173,87 @@ class PlanController extends Notifier<PlanSettings> {
       rules: ref.watch(dietRulesProvider),
     );
     // Keep what the planner chose, so the next opening shows the same plan.
-    if (stored == null || _key(made.planned) != _key(stored.planned)) _save(made);
+    bool changed(PlanSettings made) => stored == null || _key(made.planned) != _key(stored.planned);
+    if (ref.watch(planInSlicesProvider)) {
+      _inSlices(run, save: changed);
+      return settings.copyWith(days: _waiting(settings));
+    }
+    _job++;
+    final made = _made(settings, run.complete());
+    if (changed(made)) _save(made);
     return made;
   }
 
-  PlanSettings _make(
+  /// The plan's runs: a sliced run applies its plan only while it is the latest.
+  int _job = 0;
+
+  LibraryPlanRun _start(
     PlanSettings settings,
     RecipeLibrary library, {
     required bool Function(String) allows,
     required bool pregnant,
     required DietRules rules,
-  }) {
-    final plan = planFromLibrary(
-      library,
-      start: addDays(_today, settings.startOffset),
-      length: settings.length,
-      swaps: settings.swaps,
-      planned: settings.planned,
-      allows: allows,
-      pregnant: pregnant,
-      rules: rules,
+  }) => startLibraryPlan(
+    library,
+    start: addDays(_today, settings.startOffset),
+    length: settings.length,
+    swaps: settings.swaps,
+    planned: settings.planned,
+    allows: allows,
+    pregnant: pregnant,
+    rules: rules,
+  );
+
+  static PlanSettings _made(PlanSettings settings, LibraryPlan plan) =>
+      settings.copyWith(planned: plan.planned, days: plan.days);
+
+  /// The days shown while the first plan is being made in slices: the dates,
+  /// nothing planned yet (a few milliseconds).
+  List<PlanDay> _waiting(PlanSettings settings) => [
+    for (var d = 0; d < settings.length; d++)
+      PlanDay(date: addDays(_today, settings.startOffset + d), meals: const [], fixed: d < fixedDays),
+  ];
+
+  /// Runs [run] in slices, yielding to the screen between them, then shows
+  /// its plan (and saves it when [save] says so). A newer run, or a rebuild,
+  /// cancels it.
+  void _inSlices(LibraryPlanRun run, {required bool Function(PlanSettings made) save}) {
+    final job = ++_job;
+    bool stale() => job != _job || !ref.mounted;
+    unawaited(
+      run
+          .inSlices(cancelled: stale)
+          .then((plan) {
+            if (plan == null || stale()) return;
+            final made = _made(state, plan);
+            super.state = made;
+            if (save(made)) _save(made);
+          })
+          .catchError((Object error) => debugPrint('Nouri: could not make the plan ($error).')),
     );
-    return settings.copyWith(planned: plan.planned, days: plan.days);
   }
 
-  /// The plan made again from [settings], on real data; unchanged in the demo.
+  /// The plan made again from [settings], on real data; unchanged in the
+  /// demo. In slices, [settings] (with the last days) shows until the new
+  /// plan is made.
   PlanSettings _remade(PlanSettings settings) {
     final library = ref.read(repositoryProvider).library;
     if (library == null) return settings;
-    return _make(
+    final run = _start(
       settings,
       library,
       allows: ref.read(dishAllowedProvider),
       pregnant: ref.read(profileProvider).pregnancy == Pregnancy.pregnant,
       rules: ref.read(dietRulesProvider),
     );
+    if (ref.read(planInSlicesProvider)) {
+      _inSlices(run, save: (_) => true);
+      return settings.days == null || settings.days!.length != settings.length
+          ? settings.copyWith(days: _waiting(settings))
+          : settings;
+    }
+    _job++;
+    return _made(settings, run.complete());
   }
 
   static String _key(Map<int, Map<MealSlot, String>> byDay) => jsonEncode(_encodeSlots(byDay));
