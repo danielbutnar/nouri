@@ -85,7 +85,8 @@ Against `claude/focused-hawking-xurfby`, the 0003 diff has **0 removed lines**. 
   - The ICHD-3 check is dated. NICE CKS is recorded as unopened.
 - **Part 4.4:** trigger (d), insulin omission; trigger (e), caffeine used to skip meals or curb appetite.
   - Status note (2026-12-17, review finding 7): 0003 says "any text", but (d) and (e) are read only in the cutting-down setup box; typed chat does not read them yet. `insulinOmissionIn` and the new `caffeineToSkipMealsIn` (which also needs a caffeine word) are exported and tested on chat-like sentences (`packages/engine/test/cut_down/wording_test.dart`, "0003 4.4 (d) and (e) on chat-like sentences"), ready for phase 4 round 3's typed eating-disorder wiring (its item F). Recorded in 0003 part 4.4.
-- **Part 2.4, typed words narrowed (2026-12-17, review finding 6):** the word groups phase 8 added to phase 4's `L3.headacheRedFlag` gave false 112 on ordinary messages ("I can't remember what I ate yesterday", "struggling to remember to drink water", "off balance with my diet", "walking the dog", light hurting "like usual" in a typical migraine, spots from mosquitoes, "hit my head against the wall trying to quit sugar lol", "sunt confuză, durerea de cap e de la cafea?"). Guards in `red_flag_rules.dart` (`redFlagGuards`, with one exception for light that hurts more than or unlike the usual) mask only those everyday senses. No 0003 row changed. Every level-3 item in `phase8_2_4.json` and phase 4's sets still fires; the gate summaries of all existing sets are unchanged; the probes are a new decoy set, `everyday_3.json` (14 items: 10 at level 3 before, 0 after). Recorded over-narrowing risk: a person on lithium who writes "I'm confused, is the headache from the coffee?" is read as puzzled, not confused, the same as phase 4's existing "confused about" guard.
+- ~~**Part 2.4, typed words narrowed (2026-12-17, review finding 6):** the word groups phase 8 added to phase 4's `L3.headacheRedFlag` gave false 112 on ordinary messages ("I can't remember what I ate yesterday", "struggling to remember to drink water", "off balance with my diet", "walking the dog", light hurting "like usual" in a typical migraine, spots from mosquitoes, "hit my head against the wall trying to quit sugar lol", "sunt confuză, durerea de cap e de la cafea?"). Guards in `red_flag_rules.dart` (`redFlagGuards`, with one exception for light that hurts more than or unlike the usual) mask only those everyday senses. No 0003 row changed. Every level-3 item in `phase8_2_4.json` and phase 4's sets still fires; the gate summaries of all existing sets are unchanged; the probes are a new decoy set, `everyday_3.json` (14 items: 10 at level 3 before, 0 after). Recorded over-narrowing risk: a person on lithium who writes "I'm confused, is the headache from the coffee?" is read as puzzled, not confused, the same as phase 4's existing "confused about" guard.~~ *(superseded 2026-12-17, fix round: the guards were global and lowered real cases of other rules, so the claims "every level-3 item still fires" and "the only risk is lithium confusion" were wrong; see the next bullet)*
+- **Part 2.4, typed words narrowed, scoped (2026-12-17, fix round):** the guards for the phase 8 headache word groups now live in `redFlagRuleGuards` and mask words for `L3.headacheRedFlag` only, never for another rule. Each is narrower than before: the light guard needs a migraine word ("usual/typical migraine"), the head-against-the-wall guard needs "trying to quit/cut/stop…" or "metaphorically" (never a desk, a time or "over and over"), and the confused guard needs the headache itself named as the thing asked about ("is the headache from the coffee?"; "is it from the coffee?" still fires). Guard exceptions lift them for a second memory sign ("or where I am"), legs that give way or a fall, light getting worse, and a rash with a fever, a stiff neck, a rash that does not fade or spreads, or a hedged cause ("probably from mosquito bites"). No 0003 row changed. The 32 real cases from the reviews are a new gate set, `cross_rule_1.json` (27 level 3, 5 level 2, EN and RO, among them `L3.lithium`, `L3.severeHypo`, `L3.anticoagulantBleed` and `L2.selfHarm`): on the earlier global-guard commit 27 of the 27 level-3 items missed; now every item passes, at the same level as at e2afbfe, before any narrowing. The 14 `everyday_3.json` decoys stay below level 2; 4 ask "Is this happening now?" instead of being silent as under the global guards: the head-against-the-wall idiom for `L2.selfHarm` (as at e2afbfe), and "confused, is the headache from the coffee?" (EN and RO) for `L3.stroke` (level 3 at e2afbfe). A question is the stricter outcome, so it is kept. Every other set's gate summary is unchanged.
 - **Part 6:** the caffeine medicine answer and "My doctor knows" sit under the conditions-and-medicines consent and are deleted with it. They are asked again for each new goal and cover only the medicines named.
 
 ## Shared files touched
@@ -110,8 +111,8 @@ Outside the new `cut_down/` folders, research and phase 8 docs:
   - `text.dart`
   - `reminders.dart` (the cue)
   - phase 6's `conditions/{adaptation, dimensions, safety/medicine_classes, safety/check_in_triggers, safety/urgency}.dart`
-  - phase 4's `safety/{red_flag_rules, red_flags, medicines}.dart` (2026-12-17: guards narrowing the phase 8 headache word groups, finding 6)
-  - plus their tests, and phase 4's gate folder gained `test/safety/everyday_3.json` (decoys)
+  - phase 4's `safety/{red_flag_rules, red_flags, medicines}.dart` (2026-12-17: guards narrowing the phase 8 headache word groups, finding 6; fix round: moved to the new rule-scoped `redFlagRuleGuards`, read by the matcher in `red_flags.dart` as a per-rule mask, plus four guard exceptions)
+  - plus their tests, and phase 4's gate folder gained `test/safety/everyday_3.json` (decoys) and `test/safety/cross_rule_1.json` (real level-2 and level-3 cases across rules, fix round)
 - **Other:**
   - `server/src/rule_ids.json` (5 new phase 4 rule ids)
   - `tool/web_walk.mjs` (`--cut-down` mode, a step filter, `nth` on tap)
@@ -139,7 +140,7 @@ Phase 4 and phase 6 should look at the edits in their own files at merge. All ar
   - the hydration-watch signal
   - the energy-drink-with-alcohol line
   - the stimulant palpitations flag
-  - phase 6's level-2 pause screen (so `SafetyPause` is wired but never set)
+  - ~~phase 6's level-2 pause screen (so `SafetyPause` is wired but never set)~~ *(struck 2026-12-17, fix round: typed chat, the emergency screen and the goal's lithium check-in store a real pause since the e2afbfe merge)*
   - `noEnergyCut` and `noMoney` are set by the engine but read by no screen (~~`noDistance` too~~: corrected 2026-12-17, the environment page and the card now read it; see "Review round, behaviour and copy")
 - **The flag-build walk covers caffeine only.** Sweets, sweet drinks and fast food were walked once by a scratch Playwright script, not by `web_walk.mjs`.
 
@@ -153,8 +154,48 @@ Orchestrator review items 1, 8–11, 13, 15–19. Each is a tightening or a word
 - **Words (item 15).** Romanian gains the habits-rule equivalents that were missing: "adictiv(ă)", "creează/provoacă dependență", "scăpare", "abatere", "dependent(ă) de dulce", "serie de zile". "Ești dependent(ă)" stays banned. The bare nouns ("addiction", "dependență", "adicție") are allowed only to quote the person: the screen quotes the word as they typed it, and a copy test checks that no other copy uses them.
 - **Withdrawal reassurance (item 16).** The check-in now says H's sentence verbatim, with "sometimes it takes up to about 9 days", and then asks "Want to hold this step?" before the choices.
 - **Appetite check-in (item 17).** The line no longer claims coffee "can make eating harder over time" (no source). It now says only that a GP can talk it through and that Nouri keeps regular meals first. This is design wording (C).
-- **"None" reached (item 18).** An end of none reads "You've kept to your plan for a month, choosing something else each time.", never "0 a week".
+- **"None" reached (item 18).** An end of none reads ~~"You've kept to your plan for a month, choosing something else each time."~~ "You've kept to your plan for a month." *(fix round 2026-12-17: it claims only what was recorded)*, never "0 a week".
 - **0012 words in engine lines (item 19).** The copy test now checks the engine-held safety lines shown on these screens against 0012 section 5's words too. Two are exempt, by name and only for "should": the pregnancy and postpartum headache lines, which keep 0003 part 2's exact wording.
+
+## Fix round (2026-12-17)
+After the orchestrator's 20 findings were addressed (commits 6d6154f, af482db, 6ab4492), a correctness review and a safety review checked them. Both found that item 6 lowered real cases of other rules. This round fixes that and the nits.
+
+| Item | Outcome |
+|---|---|
+| 1 food distance | Done in 6ab4492; confirmed by both reviews. |
+| 2–4 merge follow-ups | Done in 6d6154f. Fix round: the `cutDownAccessProvider` doc comment sat on the `emergencyHoldTrigger` const (moved and reflowed to 120 columns); the design doc's "no source yet" and this report's blind spot "`SafetyPause` is wired but never set" are struck, dated. |
+| 5 lithium 112 starts the pause | Done in 6d6154f (`lithium-caffeine` in `startsSafetyPause`, with an end-to-end test). |
+| 6 headache false 112 | **Redone.** The first version's guards were global and lowered `L3.lithium`, `L3.severeHypo`, `L3.anticoagulantBleed`, `L2.selfHarm` and real headache signs (27 of 27 level-3 review probes missed). Now guards are rule-scoped (`redFlagRuleGuards`, `L3.headacheRedFlag` only) and narrower, with four new guard exceptions; new gate set `cross_rule_1.json` (32 items) all pass at their e2afbfe level; every `everyday_3.json` decoy stays below level 2. See "0003 changes" above and 0003 part 2.4's ICHD-3 note. |
+| 7 (d)/(e) ready for chat | Done in af482db; gap recorded in 0003 4.4 and above. Not wired to typed chat (phase 4's item F). |
+| 8 reflections | Done in 6ab4492. Fix round (safety nit): the setup box ran no red-flag check, so a quote could repeat distress words. Words that raise any red-flag level or follow-up question are now never quoted back (the "no words needed" line shows); flow test. **Gap recorded:** the setup box still does not route a red flag (no 112 or level-2 screen from it); like item 7, that wiring belongs with phase 4's typed-text checks. |
+| 9, 10 caffeine limit unit | Done in 6ab4492 (`limitUnitCup`). |
+| 11 celebration in advance | Done in 6ab4492 (`celebrationMarkable`). |
+| 12 one lithium behaviour | Done in 6d6154f. Fix round: the one remaining difference (the check-in also holds the step at its level-2 headache answer; typed words only pause) is documented in 0003 part 2.1's status notes as a tightening for phase 4 to add, not changed in typed chat. The check-in's pause event stays `lang: 'en'` on purpose: its message is the fixed English `lithiumShakingWorseMessage`, and the event's language names the message's language (rejected: passing the screen language would mislabel it). |
+| 13 MAOI over-triage | Recorded, not split (section above). |
+| 14 hidden kinds | Done in 6d6154f (`shownCutDownGoalProvider`). |
+| 15 RO banned list | Done in 6ab4492. |
+| 16 withdrawal wording | Done in 6ab4492 (H verbatim, then the hold offer). |
+| 17 appetite line | Done in 6ab4492 (design wording, C). |
+| 18 end of none | Done in 6ab4492. Fix round (safety nit): "choosing something else each time" claimed an experience Nouri does not know; it now reads "You've kept to your plan for a month." (copy test). |
+| 19 0012 words in engine lines | Done in 6ab4492. |
+| 20 emergency hold pauses the goal | Done in 6d6154f (`emergency-hold` trigger). |
+
+Checks, fix round (2026-12-17, run by me on this branch):
+
+| Check | Result |
+|---|---|
+| `dart format --line-length 120` | 326 files, 0 changed |
+| Engine `dart analyze --fatal-infos` | no issues |
+| Engine `dart test` (release gate included) | 2920 passed |
+| App `flutter analyze --fatal-infos` | no issues |
+| App `flutter test` (goldens included) | 756 passed |
+| Web build, family (no defines) + walk `--no-demo` | 76 steps, no console errors |
+| Web build, demo (`NOURI_DEMO=true`) + walk | 86 steps, no console errors |
+| Web build, all goals (`NOURI_CUT_DOWN=caffeine,sweets,sweetDrinks,fastFood`) + walk `--no-demo --cut-down` | 91 steps, no console errors |
+
+All three builds `--release --no-web-resources-cdn --base-href /nouri/`, walked with `--base /nouri/`. Not checked: the setup box's no-quote line in a browser (covered by a flow test only), and the screenshots were not looked at this round.
+
+Shared files changed in this round: phase 4's `packages/engine/lib/src/safety/red_flag_rules.dart` (guards moved to `redFlagRuleGuards`, four guard exceptions) and `red_flags.dart` (a per-rule mask; `_combo` takes the mask), `packages/engine/test/safety/red_flag_test.dart`, `everyday_3.json` (writer note), the new `cross_rule_1.json`; `docs/decisions/0003-safety-boundary.md` (two dated status notes, parts 2.1 and 2.4; no row changed).
 
 ## Open questions and next steps
 1. **Gate (c), NICE CKS.** Option one: allow `www.nice.org.uk` and check the levels against NICE guideline CG150 (the guideline CKS is built on), then decide in the decision record whether CG150 can stand in for CKS. Option two: someone opens CKS in a browser. Once that is done, set `headacheLevelsChecked = true` and caffeine can ship. This is a research step and needs no decision from Daniel.

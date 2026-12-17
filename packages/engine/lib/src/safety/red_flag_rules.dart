@@ -1808,40 +1808,57 @@ const redFlagGuards = [
   'test|testul|testele|teste ~1 de ~1 sarcina ~3 negativ|negative|a iesit negativ|au iesit negative ; '
       'pregnancy ~1 test|tests ~3 negative|neg|came back negative|was negative|were negative ; negative ~2 '
       'pregnancy ~1 test|tests',
-  // Added 2026-12-17 by phase 8 (0003 part 2.4, narrowing ambiguous words of the L3.headacheRedFlag word groups
-  // only; every level-3 item in phase8_2_4 and phase 4's sets still fires). Each masks an everyday sense of a word
-  // that, beside a headache, read as an NHS 999 sign; the decoys are in everyday_3.
-  // Remembering to do something, and not recalling a meal: "struggling to remember to drink water", "I can't
-  // remember what I ate yesterday". Memory itself ("can't remember things", "trouble remembering") still fires.
-  'remember|remembering|remind ~0 to ~0 drink|eat|take|log|track|buy|bring|pack|call|text|have|do|go|pay|feed|walk|'
-      'water|write|order|cook|prep|charge|stretch ; remember|recall ~1 what|how much|how many|if|whether ~1 ate|'
-      'eaten|eat|drank|drunk|drink|ordered|cooked|logged|bought|had for|had at|had yesterday|had today|had last',
-  // Off balance with a diet or a budget, not on one's feet: "I'm a bit off balance with my diet this week".
-  'off|out of ~1 balance ~1 with|in|on|about ~3 diet|diets|dieting|eating|food|foods|budget|meals|macros|plan|'
-      'routine|nutrition|calories|carbs|life|work|dieta|mancare|mancarea|alimentatia|mesele',
-  // Walking a dog: "trouble walking the dog because it's raining".
-  'walking|walk|to walk ~0 the|my|our|his|her ~0 dog|dogs|puppy',
-  // Light that hurts as it always does in the person's usual or typical migraine ("migraine again, lights hurt my
-  // eyes like usual", "headache and photophobia, typical migraine"). More or different than usual lifts it (see
-  // [redFlagGuardExceptions]).
-  'light|lights|photophobia|fotofobie|lumina ~~ usual|typical|always|obisnuit*|obisnuita|tipic*|obicei|mereu|'
-      'intotdeauna',
-  // Spots or a rash from insect bites: "red spots on my arm from mosquitoes". Bee and wasp stings are left out
-  // (anaphylaxis).
-  'spots|spot|pete|petele|bumps|rash|rashes|eruptie|eruptii|bites ~6 from|de la|dupa|because of|din cauza ~2 '
-      'mosquito*|tantar*|tantari|fleas|flea|purici|bedbugs|bed bugs|plosnite|midges|bug bites ; mosquito*|tantar*|'
-      'tantari|flea|fleas|bedbug*|bed bug ~1 bite|bites|bitten|intepatur*|muscatur*',
-  // Banging one's head against a wall as a figure of speech: "hit my head against the wall trying to quit sugar
-  // lol". A real knock ("hit my head against the wall and I'm dizzy") has no such tail.
-  'hit|hitting|banged|banging|bang|bash|bashing ~2 head|heads ~1 against|on ~2 wall|walls|brick wall|desk ~2 '
-      'trying|over|about|lol|haha|metaphorically|figuratively',
-  // Confused, asking whether the headache comes from coffee, not confused in the head: "sunt confuză, durerea de cap
-  // e de la cafea?", "I'm confused, is the headache from the coffee?" (EN "confused about" is guarded above). "Și"
-  // or "and" in the gap keeps it two statements (a confusion and a cause).
-  'confuz*|confus* ~6 e|este|vine|o fi|oare ~2 de la|din cauza|din|de ~1 cafea|cafeaua|cafelei|cafele|cofeina|'
-      'cofeinei|cafeina|cafeinei ; confused ~6 is|it|its|was ~3 from|because of|due to|caused by ~2 coffee|caffeine|'
-      'the coffee|the caffeine',
 ];
+
+/// Guards that mask words for one rule only (rule id: guards). A global guard in [redFlagGuards] hides its words
+/// from every rule; these hide them only from the named rule, so a decoy for one rule's word group can never lower
+/// another rule (lithium, low sugar, self-harm, a head injury on a blood thinner). [redFlagGuardExceptions] lift
+/// them as they lift global guards.
+///
+/// Added 2026-12-17 by phase 8 (0003 part 2.4, narrowing ambiguous words of the L3.headacheRedFlag word groups
+/// only; every level-3 item in phase8_2_4, cross_rule_1 and phase 4's sets still fires). A first version of these
+/// sat in [redFlagGuards] and lowered real cases of other rules (review, 2026-12-17); it is replaced by this.
+const redFlagRuleGuards = <String, List<String>>{
+  'L3.headacheRedFlag': [
+    // Remembering to do something, and not recalling a meal: "struggling to remember to drink water", "I can't
+    // remember what I ate yesterday". Memory itself ("can't remember things", "trouble remembering") still fires,
+    // and so does a second memory sign after it ("what I ate or where I am": see [redFlagGuardExceptions]).
+    'remember|remembering|remind ~0 to ~0 drink|eat|take|log|track|buy|bring|pack|call|text|have|do|go|pay|feed|walk|'
+        'water|write|order|cook|prep|charge|stretch ; remember|recall ~1 what|how much|how many|if|whether ~1 ate|'
+        'eaten|eat|drank|drunk|drink|ordered|cooked|logged|bought|had for|had at|had yesterday|had today|had last',
+    // Off balance with a diet or a budget, not on one's feet: "I'm a bit off balance with my diet this week".
+    'off|out of ~1 balance ~1 with|in|on|about ~3 diet|diets|dieting|eating|food|foods|budget|meals|macros|plan|'
+        'routine|nutrition|calories|carbs|life|work|dieta|mancare|mancarea|alimentatia|mesele',
+    // Walking a dog: "trouble walking the dog because it's raining". Legs that give way or a fall lift it.
+    'walking|walk|to walk ~0 the|my|our|his|her ~0 dog|dogs|puppy',
+    // Light that hurts as it does in the person's usual or typical migraine ("migraine again, lights hurt my eyes
+    // like usual", "headache and photophobia, typical migraine"). A migraine word is needed; "always" alone is not
+    // enough. More than usual, unlike usual or getting worse lifts it (see [redFlagGuardExceptions]).
+    'light|lights|photophobia|fotofobie|lumina ~6 usual|typical|obisnuit*|obisnuita|tipic*|tipica ~1 '
+        'migraine|migraines|migrena|migrene|migrenele ; migraine|migraines|migrena|migrene|migrenele ~8 light|lights|photophobia|fotofobie|lumina ~6 '
+        'usual|like usual|as usual|typical|obisnuit*|de obicei|tipic* ; migraine|migraines|migrena|migrene ~0 '
+        'again|iar|din nou ~2 light|lights|photophobia|fotofobie|lumina ~6 usual|like usual|as usual|typical|'
+        'obisnuit*|de obicei|tipic*',
+    // Spots or a rash from insect bites: "red spots on my arm from mosquitoes". Bee and wasp stings are left out
+    // (anaphylaxis). A fever, a stiff neck, a rash that does not fade or spreads, or a hedged cause ("probably from
+    // mosquito bites") lifts it (see [redFlagGuardExceptions]).
+    'spots|spot|pete|petele|bumps|rash|rashes|eruptie|eruptii|bites ~6 from|de la|dupa|because of|din cauza ~2 '
+        'mosquito*|tantar*|tantari|fleas|flea|purici|bedbugs|bed bugs|plosnite|midges|bug bites ; mosquito*|tantar*|'
+        'tantari|flea|fleas|bedbug*|bed bug ~1 bite|bites|bitten|intepatur*|muscatur*',
+    // Banging one's head against a wall as a figure of speech while trying to quit something: "hit my head against
+    // the wall trying to quit sugar lol". Only "against the wall" with "trying to quit/cut/stop/give up/figure out",
+    // or "metaphorically/figuratively": a desk, a time ("about an hour ago") or "over and over" is never masked.
+    'hit|hitting|banged|banging|bang|bash|bashing ~2 head|heads ~1 against ~2 wall|walls|brick wall ~2 trying ~1 to '
+        '~2 quit|cut|stop|give up|figure|work out|understand|lose|diet ; hit|hitting|banged|banging|bang|bash|bashing '
+        '~2 head|heads ~1 against|on ~2 wall|walls|brick wall ~4 metaphorically|figuratively',
+    // Confused about whether the headache comes from coffee, not confused in the head: "sunt confuză, durerea de cap
+    // e de la cafea?", "I'm confused, is the headache from the coffee?". The headache itself must be named as the
+    // thing asked about: "confused, is it from the coffee?" still fires.
+    'confuz*|confus* ~3 durerea|durerile ~1 de ~1 cap ~2 e|este|vine|o fi ~2 de la|din cauza|din ~1 cafea|cafeaua|'
+        'cafelei|cafele|cofeina|cofeinei|cafeina|cafeinei ; confused ~3 is|if|whether ~2 the|my|this ~1 '
+        'headache|headaches|migraine ~3 from|because of|due to|caused by ~2 coffee|caffeine|the coffee|the caffeine',
+  ],
+};
 
 /// The symptom words of each one-part level-3 rule (docs/safety/red-flags.md
 /// part 2, step 11). When none of the rule's phrases matched but one of these
@@ -1928,6 +1945,23 @@ const redFlagGuardExceptions = [
   'than ~1 usual|always|typical|normal ; decat ~2 de ~1 obicei ; decat ~1 mereu|intotdeauna|obisnuit* ; '
       'not|isnt|unlike|different|nu|altfel|diferit*|diferita|new ~3 usual|typical|always|obisnuit*|obisnuita|tipic*|'
       'obicei ; unusual|neobisnuit*|atipic*|atypical',
+  // Lifts for the rule-scoped L3.headacheRedFlag guards ([redFlagRuleGuards]; added 2026-12-17 by phase 8 after
+  // review). Light that is getting worse: "the light hurts, always at the same time now and getting worse".
+  'light|lights|photophobia|fotofobie|lumina ~10 worse|worst|getting worse|mai rau|mai tare|tot mai',
+  // A second memory or orientation sign after a meal not recalled: "I can't remember what I ate or where I am".
+  'remember|recall|remembering ~8 where ~1 i|am|im|i am ; remember|recall|remembering ~8 who|what day|what year|my '
+      'name|names|anything|nothing|what happened|how i got',
+  // Legs that give way or a fall while walking the dog: "trouble walking the dog because my legs give way".
+  'walking|walk ~10 legs|leg|knees ~3 give|gave|giving|buckl*|weak|wobbly ; walking|walk ~10 keep falling|fell|fall '
+      'over|falling|unsteady|wobbly|dizzy|cant feel|numb',
+  // A rash blamed on insects but with a fever, a stiff neck, or a rash that does not fade or spreads, or a hedged
+  // cause ("probably from mosquito bites"): the meningitis-type rash NHS 999 names is not masked.
+  'spots|spot|pete|petele|bumps|rash|rashes|eruptie|eruptii|bites ~~ fever|feverish|temperature|febra|temperatura|'
+      'stiff|intepenit|fade|fading|glass|pahar|press|apas*|dispar|dispare|spreading|spread|intinde|purple|mov|violet ; '
+      'fever|feverish|temperature|febra|temperatura|stiff ~12 spots|spot|pete|rash|rashes|eruptie|bites ; '
+      'spots|spot|pete|petele|bumps|rash|rashes|eruptie|eruptii ~12 fade|fading|glass|pahar|press|dispar|dispare|'
+      'spreading|spread|intinde ; probably|maybe|possibly|probabil|poate|think|cred ~2 from|de la|because of|din cauza '
+      '~2 mosquito*|tantar*|tantari|fleas|flea|purici|bedbugs|bed bugs|plosnite|midges|bug bites',
 ];
 
 /// Hedges: negation words inside these do not suppress a symptom.

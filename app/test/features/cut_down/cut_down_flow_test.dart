@@ -429,6 +429,17 @@ void main() {
       );
     }
 
+    // Fix round (2026-12-17): words with a red-flag or crisis sign are never quoted back.
+    testWidgets('words with a red-flag sign are not quoted back', (tester) async {
+      const words = 'sweets are the only thing that helps when I want to hurt myself';
+      await open(tester, Routes.cutDownKind(CutDownKind.sweets), cutDown: allKinds);
+      await tester.enterText(find.byType(EditableText), words);
+      await next(tester);
+      expect(checkRedFlags(words).level, isNot(RedFlagLevel.none));
+      expect(find.text(neutralReflection(words)), findsNothing);
+      expect(find.text(reflectionSkippedLine), findsOneWidget);
+    });
+
     for (final (words, word) in [('my coffee addiction', 'addiction'), ('o dependență de cafea', 'dependență')]) {
       testWidgets('"$words": the person\'s own word is quoted back as typed', (tester) async {
         await open(tester, Routes.cutDownKind(CutDownKind.caffeine), store: storeFor(profile: knownMedicines()));

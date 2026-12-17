@@ -229,7 +229,7 @@ void main() {
   test('an end of none is worded as an action, not a zero count', () {
     for (final k in CutDownKind.values) {
       expect(reachedLine(k, 0), isNot(contains('0')), reason: k.name);
-      expect(reachedLine(k, 0), contains('choosing something else'));
+      expect(reachedLine(k, 0), "You've kept to your plan for a month.", reason: k.name);
     }
   });
 

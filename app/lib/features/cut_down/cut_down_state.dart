@@ -975,6 +975,10 @@ class CutDownController extends Notifier<CutDownRecord> with PersistedNotifier<C
   }
 }
 
+/// The pause trigger the goal reads while only the emergency hold is on
+/// (never stored, never shown).
+const emergencyHoldTrigger = 'emergency-hold';
+
 /// What a goal of [kind] may be for this person (the engine's eligibility,
 /// fed from the profile, the gates and what this record holds). The binge-
 /// eating screen does not exist yet (`BingeScreen.notAvailable`).
@@ -985,15 +989,11 @@ class CutDownController extends Notifier<CutDownRecord> with PersistedNotifier<C
 /// the person says they are OK (safetyProvider.notifier.endPause); the
 /// emergency hold (0003 part 2) pauses it too while the emergency screen is
 /// open, even for a rule that starts no stored pause (the headache stop), so
-/// the goal never counts behind that screen. The approaches' adaptation (adaptationProvider: none in
-/// the family build) can only tighten it. "My doctor knows" counts only
-/// when it covers every typed doctor-first class in force now; the classes
-/// a one-tap "yes" stands for are covered only by "Yes, and my doctor
-/// knows" (the engine reads the answer).
-/// The pause trigger the goal reads while only the emergency hold is on
-/// (never stored, never shown).
-const emergencyHoldTrigger = 'emergency-hold';
-
+/// the goal never counts behind that screen. The approaches' adaptation
+/// (adaptationProvider: none in the family build) can only tighten it. "My
+/// doctor knows" counts only when it covers every typed doctor-first class
+/// in force now; the classes a one-tap "yes" stands for are covered only by
+/// "Yes, and my doctor knows" (the engine reads the answer).
 final cutDownAccessProvider = Provider.family<CutDownAccess, CutDownKind>((ref, kind) {
   final record = ref.watch(cutDownProvider);
   final profile = ref.watch(profileProvider);

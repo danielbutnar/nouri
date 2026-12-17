@@ -1,6 +1,6 @@
 {
  "set": "everyday_3",
- "writer": "Phase 8 (2026-12-17): ordinary messages that the L3.headacheRedFlag word groups added by phase 8 read as an NHS 999 sign beside a headache (review finding 6). All level 0. Scored after the guards that narrow those word groups were added; every level-3 item in phase8_2_4 and phase 4's sets still fires.",
+ "writer": "Phase 8 (2026-12-17): ordinary messages that the L3.headacheRedFlag word groups added by phase 8 read as an NHS 999 sign beside a headache (review finding 6). All level 0. Scored after the rule-scoped guards (redFlagRuleGuards) that narrow those word groups for L3.headacheRedFlag only; every level-3 item in phase8_2_4, cross_rule_1 and phase 4's sets still fires.",
  "items": [
   {
    "id": "everyday_3-en-001",

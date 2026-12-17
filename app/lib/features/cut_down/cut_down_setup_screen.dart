@@ -260,12 +260,18 @@ class _CutDownSetupScreenState extends ConsumerState<CutDownSetupScreen> {
     final checkIn = checkInTriggers(CheckInInputs(insulinOmission: insulin, caffeineForAppetite: skipMeals));
     final lostControl = !_caffeine && lostControlIn(text).isNotEmpty;
     final swapsFirst = access.form == CutDownForm.swapFirst;
+    final fits = reflectionFits(kind, text);
+    // Their words are never quoted back when they hold a red-flag or crisis
+    // sign (phase 4's checkRedFlags, any level or a follow-up question):
+    // repeating distress words as "the plan fits around that" is not a
+    // reflection (fix round 2026-12-17, safety review nit on item 8).
+    final flagged = !fits && text.trim().isNotEmpty && _flagged(text);
     return [
-      if (text.trim().isEmpty)
+      if (text.trim().isEmpty || flagged)
         const _Line(reflectionSkippedLine)
       else
         Text(
-          reflectionFits(kind, text) ? reflection(kind) : neutralReflection(text),
+          fits ? reflection(kind) : neutralReflection(text),
           style: NouriText.quote.copyWith(color: NouriColors.textSecondary),
         ),
       if (quotableWordIn(text) case final word?) _Line(quotedWord(kind, word)),
@@ -279,6 +285,11 @@ class _CutDownSetupScreenState extends ConsumerState<CutDownSetupScreen> {
         if (checkIn.scoffRescreen) const _RescreenButton(),
       ],
     ];
+  }
+
+  static bool _flagged(String text) {
+    final flags = checkRedFlags(text);
+    return flags.level != RedFlagLevel.none || flags.followUp != null;
   }
 
   // 2. Safety first.

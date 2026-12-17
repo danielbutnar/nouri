@@ -629,10 +629,12 @@ String fastFoodStepLine(FastFoodStep step) => switch (step) {
 };
 
 /// The goal reached (H S9). An end of none is worded as what the person did,
-/// not as a count of zero (H "Progress feedback": identity from action).
+/// not as a count of zero (H "Progress feedback": identity from action), and
+/// claims only what was recorded: the plan kept, never how (H "Reflect,
+/// don't confirm"; fix round 2026-12-17).
 String reachedLine(CutDownKind kind, int? weekly) => switch (weekly) {
   null => "You've kept to your goal for a month.",
-  0 => "You've kept to your plan for a month, choosing something else each time.",
+  0 => "You've kept to your plan for a month.",
   final n => "You've kept to ${perWeek(n)} for a month.",
 };
 

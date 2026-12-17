@@ -1893,6 +1893,38 @@ void phase6Mechanisms() {
       // A bee or wasp sting is never masked (anaphylaxis).
       expect(check('stung by a bee, rash everywhere and my throat is swelling'), level(3));
     });
+
+    // Fix round (2026-12-17): the guards are scoped to L3.headacheRedFlag (redFlagRuleGuards), so they never lower
+    // another rule, and a second sign beside a decoy still fires. Also scored by the gate (cross_rule_1.json).
+    test('the headache guards never lower another rule or a second sign', () {
+      const lithium = RedFlagContext(meds: {'lithium'});
+      expect(check("I'm on lithium and confused, is it from the coffee?"), allOf(level(3), fires('L3.lithium')));
+      expect(
+        checkRedFlags('pe litiu, confuz, oare e din cauza cafelei?', context: lithium),
+        allOf(level(3), fires('L3.lithium')),
+      );
+      expect(check("I'm diabetic, shaky and confused, is it from the coffee?"), level(3));
+      expect(check("I'm on warfarin and hit my head on the desk about an hour ago"), level(3));
+      for (final text in [
+        'I keep hitting my head against the wall over and over',
+        'I bang my head on the wall over my weight, I hate myself',
+      ]) {
+        expect(check(text), fires('L2.selfHarm'), reason: text);
+      }
+      for (final text in [
+        'headache after I banged my head on the desk about an hour ago',
+        "headache and I'm confused, is it from the coffee?",
+        'mă doare capul și sunt confuză, e de la cafea?',
+        'headache with fever and a rash, probably from mosquito bites',
+        "headache and a rash from mosquitoes that doesn't fade when I press a glass",
+        "headache, I can't remember what I ate or where I am",
+        'headache, trouble walking the dog because my legs give way',
+        'headache, light hurts my eyes, always worse in the evening',
+        'headache, the light really hurts, typical of me to panic',
+      ]) {
+        expect(check(text), allOf(level(3), fires('L3.headacheRedFlag')), reason: text);
+      }
+    });
   });
 }
 
