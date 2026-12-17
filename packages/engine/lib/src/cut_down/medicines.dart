@@ -113,3 +113,13 @@ Set<MedicineClass> effectiveMedicineClasses(Profile profile, {CaffeineMedicineAn
   if (medicinesKnown(profile)) ...medicineClassesOfAll(profile.medicines),
   if (answer == CaffeineMedicineAnswer.yes || answer == CaffeineMedicineAnswer.yesDoctorKnows) ...answeredYesClasses,
 };
+
+/// The medicine words a caffeine [answer] gives phase 4's free-text red-flag
+/// check (`RedFlagContext.meds`): a "yes" stands for each class in
+/// [answeredYesClasses], so lithium's and the MAO inhibitors' two-part rules
+/// apply to typed words too (more protective; C). Added 2026-12-17 (0003
+/// parts 2.1 and 2.4: the most urgent level wins). Only adds context.
+Set<String> redFlagMedsForAnswer(CaffeineMedicineAnswer? answer) =>
+    answer == CaffeineMedicineAnswer.yes || answer == CaffeineMedicineAnswer.yesDoctorKnows
+    ? const {'lithium', 'maoi', 'clozapine', 'theophylline'}
+    : const {};

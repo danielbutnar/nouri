@@ -206,7 +206,8 @@ String noteLine(CutDownNote note, {required bool mgShown}) => switch (note) {
   CutDownNote.treatLowNeverCounts => 'Sugar you take to treat a low is never counted.',
   CutDownNote.tellTeamBeforeCut => tellTeamLine,
   CutDownNote.maoiHeadacheRedFlag =>
-    'On your medicine, a severe headache needs a doctor soon. Nouri never puts it down to less coffee.',
+    'On your medicine, a severe headache, a pounding heart or a stiff neck means call 112 now. Nouri never puts it '
+        'down to less coffee.',
   CutDownNote.riseWarning => 'Nouri mentions it if your caffeine suddenly goes up.',
   CutDownNote.proteinFastNight => 'Quick meals on your usual night keep enough protein.',
 };
@@ -745,7 +746,11 @@ String redFlagQuestion(RedFlag flag) => switch (flag) {
   RedFlag.lithiumConfusion => 'Are you confused, or is your thinking muddled?',
   RedFlag.lithiumUnsteady => 'Is your walking unsteady?',
   RedFlag.lithiumShaking => 'Any large, jerky shaking, worse than usual?',
+  RedFlag.lithiumShakingMild => 'Are you a bit more shaky than usual?',
   RedFlag.lithiumVomitingOrDiarrhoea => 'Have you been sick or had diarrhoea in the last few days?',
+  RedFlag.maoiHeartOrNeck => 'Is your heart pounding, or is your neck stiff?',
+  RedFlag.pregnancyFever =>
+    'If you are pregnant or gave birth in the last 6 weeks: do you have a fever, or feel flu-like?',
 };
 
 /// The one screening question after "a bit" (the engine's asksScreening).

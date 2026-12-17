@@ -60,6 +60,7 @@ class _HeadacheCheckInState extends ConsumerState<HeadacheCheckIn> {
       answer: _answer!,
       lithium: access.lithium,
       pregnancyAsked: profile.asksPregnancy,
+      maoi: access.maoi,
       unusual: _unusual ?? false,
     );
   }
@@ -103,12 +104,13 @@ class _HeadacheCheckInState extends ConsumerState<HeadacheCheckIn> {
     controller.recordCheckIn(_answer!);
     if (urgency == Urgency.emergency) {
       // The lithium stop text for every lithium reason at 112: confusion,
-      // unsteady walking, or shaking after vomiting or diarrhoea.
+      // unsteady walking, or large, jerky shaking (with or without vomiting
+      // or diarrhoea; 0003 part 2.1, raised 2026-12-17).
       final lithiumStop =
           access.lithium &&
           (yes.contains(RedFlag.lithiumConfusion) ||
               yes.contains(RedFlag.lithiumUnsteady) ||
-              (yes.contains(RedFlag.lithiumShaking) && yes.contains(RedFlag.lithiumVomitingOrDiarrhoea)));
+              yes.contains(RedFlag.lithiumShaking));
       final router = GoRouter.of(context);
       Navigator.of(context).pop();
       // The emergency screen pauses the rest; holding first keeps this rule.
@@ -223,12 +225,15 @@ class _HeadacheCheckInState extends ConsumerState<HeadacheCheckIn> {
         if (pregnant && answer.any) ...[
           NouriNote(text: pregnancyOrPostpartumHeadacheText(profile)),
           const NouriNote(text: pregnancyReliefText),
-          if (_flags[RedFlag.lithiumShaking] ?? false) const NouriNote(text: lithiumShakingText),
+          if (access.lithium && (_flags[RedFlag.lithiumShakingMild] ?? false))
+            const NouriNote(text: lithiumShakingText),
         ] else ...[
-          // "See a doctor soon" is dropped only when lithium shaking is the
-          // sole level-2 reason (the engine names a non-lithium reason first).
+          // "See a doctor soon" is dropped only when a bit more shaking on
+          // lithium is the sole level-2 reason (the engine names a
+          // non-lithium reason first).
           if (_found?.messageKey != CutDownSafetyMessages.lithiumShakingSeeSoon) const NouriNote(text: levelTwoLine),
-          if (access.lithium && (_flags[RedFlag.lithiumShaking] ?? false)) const NouriNote(text: lithiumShakingText),
+          if (access.lithium && (_flags[RedFlag.lithiumShakingMild] ?? false))
+            const NouriNote(text: lithiumShakingText),
         ],
         if (_held) Text(stepHeldLine, style: NouriText.body),
         done,

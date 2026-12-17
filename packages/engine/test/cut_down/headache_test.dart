@@ -70,17 +70,48 @@ void main() {
       expect(_level(HeadacheAnswer.veryBad, pregnant: true, flags: {RedFlag.neurologicalSigns}), 3);
     });
 
-    test('MAO inhibitor (moclobemide included): a severe headache is level 2', () {
-      expect(_level(HeadacheAnswer.hard, maoi: true), 2);
-      expect(_level(HeadacheAnswer.veryBad, maoi: true), 2);
+    test('MAO inhibitor (moclobemide included): a severe headache is level 3, as phase 4 L3.maoiCrisis', () {
+      expect(_level(HeadacheAnswer.hard, maoi: true), 3);
+      expect(_level(HeadacheAnswer.veryBad, maoi: true), 3);
       expect(_level(HeadacheAnswer.aBit, maoi: true), 0);
+      expect(_level(HeadacheAnswer.aBit, maoi: true, flags: {RedFlag.maoiHeartOrNeck}), 3);
+      expect(_level(HeadacheAnswer.aBit, flags: {RedFlag.maoiHeartOrNeck}), 0, reason: 'asked only on an MAOI');
+      expect(
+        headacheFinding(
+          answer: HeadacheAnswer.hard,
+          pregnantOrPostpartum: false,
+          maoi: true,
+          lithium: false,
+          age: 40,
+          daysSinceLastStep: 2,
+        )!.trigger,
+        'maoi-severe',
+      );
     });
 
-    test('lithium: confusion or unsteady walking 3, worse shaking 2, at any answer', () {
+    test('the stricter level wins: phase 4 free text and the check-in agree on MAOI and lithium', () {
+      const maoiContext = RedFlagContext(meds: {'moclobemide'});
+      expect(checkRedFlags('I have a severe headache', context: maoiContext).level.value, 3);
+      expect(_level(HeadacheAnswer.veryBad, maoi: true), 3);
+      const lithiumContext = RedFlagContext(meds: {'lithium'});
+      expect(checkRedFlags('big jerky shaking', context: lithiumContext).level.value, 3);
+      expect(_level(HeadacheAnswer.fine, lithium: true, flags: {RedFlag.lithiumShaking}), 3);
+      expect(checkRedFlags('my hands are shaking more than usual', context: lithiumContext).level.value, 2);
+      expect(_level(HeadacheAnswer.fine, lithium: true, flags: {RedFlag.lithiumShakingMild}), 2);
+    });
+
+    test('lithium: confusion, unsteady walking or large, jerky shaking 3, a bit more shaky 2, at any answer', () {
       expect(_level(HeadacheAnswer.fine, lithium: true, flags: {RedFlag.lithiumConfusion}), 3);
       expect(_level(HeadacheAnswer.fine, lithium: true, flags: {RedFlag.lithiumUnsteady}), 3);
-      expect(_level(HeadacheAnswer.fine, lithium: true, flags: {RedFlag.lithiumShaking}), 2);
+      expect(_level(HeadacheAnswer.fine, lithium: true, flags: {RedFlag.lithiumShaking}), 3);
+      expect(_level(HeadacheAnswer.fine, lithium: true, flags: {RedFlag.lithiumShakingMild}), 2);
       expect(_level(HeadacheAnswer.fine, flags: {RedFlag.lithiumShaking}), 0, reason: 'asked only on lithium');
+      expect(_level(HeadacheAnswer.fine, flags: {RedFlag.lithiumShakingMild}), 0, reason: 'asked only on lithium');
+    });
+
+    test('a fever in pregnancy or after birth is level 3, as phase 4 L3.pregnancy; it means nothing otherwise', () {
+      expect(_level(HeadacheAnswer.aBit, pregnant: true, flags: {RedFlag.pregnancyFever}), 3);
+      expect(_level(HeadacheAnswer.aBit, flags: {RedFlag.pregnancyFever}), 0);
     });
 
     test('level 1: still there after day 7, or pain relievers on most days', () {
@@ -126,12 +157,19 @@ void main() {
 
     test('fine asks nothing, except the lithium questions at every check-in', () {
       expect(redFlagQuestions(answer: HeadacheAnswer.fine, lithium: false, pregnancyAsked: true), isEmpty);
-      expect(redFlagQuestions(answer: HeadacheAnswer.fine, lithium: true, pregnancyAsked: true), [
+      expect(redFlagQuestions(answer: HeadacheAnswer.fine, lithium: true, pregnancyAsked: true, maoi: true), [
         RedFlag.lithiumConfusion,
         RedFlag.lithiumUnsteady,
         RedFlag.lithiumShaking,
+        RedFlag.lithiumShakingMild,
         RedFlag.lithiumVomitingOrDiarrhoea,
       ]);
+    });
+
+    test('any headache asks the MAOI question on an MAOI, and the fever question unless male', () {
+      final q = redFlagQuestions(answer: HeadacheAnswer.aBit, lithium: false, pregnancyAsked: true, maoi: true);
+      expect(q, [RedFlag.maoiHeartOrNeck, RedFlag.pregnancyFever]);
+      expect(redFlagQuestions(answer: HeadacheAnswer.aBit, lithium: false, pregnancyAsked: false), isEmpty);
     });
 
     test('the birth question unless male; breastfeeding stands in for postpartum', () {

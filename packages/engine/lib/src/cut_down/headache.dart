@@ -12,6 +12,14 @@
 //
 // Levels: 3 = call 112 now; 2 = see a doctor soon (same day if pregnant);
 // 1 = talk to your GP; 0 = ordinary withdrawal wording may follow.
+//
+// Phase 4's free-text rules (safety/red_flag_rules.dart) read the same rows
+// from typed words; where both apply the stricter level wins. Three levels
+// here were raised to match phase 4 on 2026-12-17 (0003 parts 2.1 and 2.4,
+// tightening only): a hard or very bad headache on an MAO inhibitor, and a
+// pounding heart or stiff neck on one, are level 3 (L3.maoiCrisis); large,
+// jerky shaking on lithium is level 3 (L3.lithium); a fever in pregnancy or
+// after birth is level 3 (L3.pregnancy).
 import '../conditions/safety/messages.dart';
 import '../conditions/safety/urgency.dart';
 import '../plan.dart' show daysBetween;
@@ -80,10 +88,13 @@ enum RedFlag {
   /// Unsteady walking: level 3.
   lithiumUnsteady,
 
-  /// Worse shaking (large, jerky shaking, worse than usual): level 2 ("tell
-  /// your doctor this week; a lithium level may be needed"); level 3 with
-  /// [lithiumVomitingOrDiarrhoea].
+  /// Large, jerky (coarse) shaking, worse than usual: level 3, as phase 4's
+  /// L3.lithium (raised from 2 on 2026-12-17; 0003 part 2.1).
   lithiumShaking,
+
+  /// A bit more shaky than usual (milder): level 2 ("tell your doctor this
+  /// week; a lithium level may be needed"; 0003 part 2.1).
+  lithiumShakingMild,
 
   /// Sick (vomiting) or diarrhoea in the last few days. With confusion,
   /// unsteady walking or coarse shaking it is level 3: 0003 part 2.1's
@@ -91,6 +102,16 @@ enum RedFlag {
   /// caffeine withdrawal can bring on (nausea, and stopping coffee raises
   /// lithium levels [14, 15]). Added at the phase 8 merge (safety review).
   lithiumVomitingOrDiarrhoea,
+
+  // MAO inhibitor, asked with any headache (phase 4's L3.maoiCrisis; added
+  // 2026-12-17).
+  /// A pounding heart or a stiff neck: level 3.
+  maoiHeartOrNeck,
+
+  // Pregnancy and the 6 weeks after birth, asked with any headache unless
+  // the profile's sex is male (phase 4's L3.pregnancy; added 2026-12-17).
+  /// A fever, or feeling flu-like: level 3 when pregnant or after birth.
+  pregnancyFever,
 }
 
 /// The flags that are level 3 on their own.
@@ -102,6 +123,9 @@ const levelThreeFlags = {
   RedFlag.headInjury,
   RedFlag.lithiumConfusion,
   RedFlag.lithiumUnsteady,
+  RedFlag.lithiumShaking,
+  RedFlag.maoiHeartOrNeck,
+  RedFlag.pregnancyFever,
 };
 
 /// The flags that are level 2 on their own ([RedFlag.newKind] needs age).
@@ -111,7 +135,7 @@ const levelTwoFlags = {
   RedFlag.worseDayByDay,
   RedFlag.cancerOrWeakImmunity,
   RedFlag.painfulRedEye,
-  RedFlag.lithiumShaking,
+  RedFlag.lithiumShakingMild,
 };
 
 /// A new headache from this age is level 2 (H level 2).
@@ -124,18 +148,22 @@ const headacheDaysAfterStep = 7;
 /// The red-flag level, 0–3 (H "Caffeine withdrawal headache"; 0003 part
 /// 2.1; C for each level).
 ///
-/// - 3: any level-3 flag; on lithium, confusion or unsteady walking, or
-///   worse shaking after vomiting or diarrhoea (0003 part 2.1).
+/// - 3: any level-3 flag; on lithium, confusion, unsteady walking or large,
+///   jerky shaking (0003 part 2.1); on an MAO inhibitor ([maoi], moclobemide
+///   included), a hard or very bad headache, or a pounding heart or stiff
+///   neck (0003 part 2.4; phase 4's L3.maoiCrisis); a fever when
+///   [pregnantOrPostpartum] (phase 4's L3.pregnancy).
 /// - 2: any level-2 flag; any headache when [pregnantOrPostpartum] (never
-///   explained as withdrawal); a hard or very bad headache on an MAO
-///   inhibitor ([maoi], moclobemide included); a new kind of headache at
-///   [age] 50 or over (an unknown age counts as 50 or over: more
-///   protective); on lithium, worse shaking.
+///   explained as withdrawal); a new kind of headache at [age] 50 or over
+///   (an unknown age counts as 50 or over: more protective); on lithium,
+///   a bit more shaky than usual.
 /// - 1: a headache more than 7 days after the last step; pain relievers on
 ///   most days.
 ///
-/// Lithium flags count only when [lithium] is true (they are asked only
-/// then).
+/// Lithium flags count only when [lithium] is true, the MAO-inhibitor flag
+/// only when [maoi] is, and the pregnancy fever only when
+/// [pregnantOrPostpartum] is (each is asked only then, or its answer means
+/// nothing else).
 int headacheLevel({
   required HeadacheAnswer answer,
   Set<RedFlag> redFlags = const {},
@@ -146,13 +174,12 @@ int headacheLevel({
   required int daysSinceLastStep,
   bool painRelieversMostDays = false,
 }) {
-  bool has(RedFlag flag) => redFlags.contains(flag) && (lithium || !_lithiumFlags.contains(flag));
+  bool has(RedFlag flag) => _counts(flag, redFlags, lithium: lithium, maoi: maoi, pregnant: pregnantOrPostpartum);
   if (levelThreeFlags.any(has)) return 3;
-  if (has(RedFlag.lithiumVomitingOrDiarrhoea) && has(RedFlag.lithiumShaking)) return 3;
+  if (maoi && _severe(answer)) return 3;
   if (levelTwoFlags.any(has)) return 2;
   if (has(RedFlag.newKind) && (age == null || age >= newHeadacheAge)) return 2;
   if (pregnantOrPostpartum && answer.any) return 2;
-  if (maoi && (answer == HeadacheAnswer.hard || answer == HeadacheAnswer.veryBad)) return 2;
   if (answer.any && daysSinceLastStep > headacheDaysAfterStep) return 1;
   if (painRelieversMostDays) return 1;
   return 0;
@@ -162,8 +189,21 @@ const _lithiumFlags = {
   RedFlag.lithiumConfusion,
   RedFlag.lithiumUnsteady,
   RedFlag.lithiumShaking,
+  RedFlag.lithiumShakingMild,
   RedFlag.lithiumVomitingOrDiarrhoea,
 };
+
+bool _severe(HeadacheAnswer answer) => answer == HeadacheAnswer.hard || answer == HeadacheAnswer.veryBad;
+
+/// Whether a yes to [flag] counts: lithium flags on lithium, the MAO-inhibitor
+/// flag on one, the pregnancy fever in pregnancy or after birth.
+bool _counts(RedFlag flag, Set<RedFlag> redFlags, {required bool lithium, required bool maoi, required bool pregnant}) {
+  if (!redFlags.contains(flag)) return false;
+  if (_lithiumFlags.contains(flag)) return lithium;
+  if (flag == RedFlag.maoiHeartOrNeck) return maoi;
+  if (flag == RedFlag.pregnancyFever) return pregnant;
+  return true;
+}
 
 /// The questions to ask, in order: level 3, level 2, cancer, birth (H;
 /// design). Red flags are checked before any withdrawal message (H
@@ -172,19 +212,26 @@ const _lithiumFlags = {
 /// ([asksScreening]) was answered yes, [unusual]. On lithium the lithium
 /// questions come at every check-in. "Have you given birth in the last 6
 /// weeks?" is asked unless the profile's sex is male; its answer is passed
-/// back as `gaveBirthRecently`.
+/// back as `gaveBirthRecently`. With any headache, on an MAO inhibitor
+/// ([maoi]) "a pounding heart or a stiff neck?" is asked, and unless the sex
+/// is male ([pregnancyAsked]) "a fever?" (phase 4's L3.maoiCrisis and
+/// L3.pregnancy; added 2026-12-17).
 List<RedFlag> redFlagQuestions({
   required HeadacheAnswer answer,
   required bool lithium,
   required bool pregnancyAsked,
+  bool maoi = false,
   bool unusual = false,
 }) => [
   if (lithium) ...[
     RedFlag.lithiumConfusion,
     RedFlag.lithiumUnsteady,
     RedFlag.lithiumShaking,
+    RedFlag.lithiumShakingMild,
     RedFlag.lithiumVomitingOrDiarrhoea,
   ],
+  if (maoi && answer.any) RedFlag.maoiHeartOrNeck,
+  if (pregnancyAsked && answer.any) RedFlag.pregnancyFever,
   if (answer == HeadacheAnswer.hard ||
       answer == HeadacheAnswer.veryBad ||
       (answer == HeadacheAnswer.aBit && unusual)) ...[
@@ -287,7 +334,8 @@ String pregnancyOrPostpartumHeadacheText(Profile profile) =>
 /// never names a pain reliever (0003 part 3).
 const pregnancyReliefText = 'Ask your midwife, pharmacist or doctor.';
 
-/// The level-2 lithium line (H row "Lithium").
+/// The level-2 lithium line, for a bit more shaky than usual (H row
+/// "Lithium").
 const lithiumShakingText = 'Tell your doctor this week; a lithium level may be needed.';
 
 // Phase 6's urgency scale (0003 part 2; conditions/safety/urgency.dart).
@@ -297,8 +345,8 @@ const lithiumShakingText = 'Tell your doctor this week; a lithium level may be n
 /// The cutting-down rule groups. Kept out of SafetyRuleIds.all on purpose:
 /// they are not a condition approach's readiness rules, and they are not
 /// `mentalHealth`, so no finding here starts phase 6's pause-all (0003
-/// part 2.1 says "hold the caffeine step" for lithium shaking, part 2.4
-/// "see a doctor" for headache level 2).
+/// part 2.1 says "hold the caffeine step" for milder lithium shaking, part
+/// 2.4 "see a doctor" for headache level 2).
 abstract final class CutDownSafetyRuleIds {
   /// 0003 part 2.4 headache red flags.
   static const headache = 'headache-red-flags';
@@ -313,7 +361,7 @@ abstract final class CutDownSafetyMessages {
   /// Level 2: see a doctor soon (same day if pregnant or after birth).
   static const headacheSeeSoon = 'cutDown.headache.seeSoon';
 
-  /// Level 2, lithium shaking: tell your doctor this week.
+  /// Level 2, a bit more shaky on lithium: tell your doctor this week.
   static const lithiumShakingSeeSoon = 'cutDown.lithium.shaking';
 
   /// Level 1: talk to your GP.
@@ -394,7 +442,7 @@ SafetyFinding? headacheFinding({
     painRelieversMostDays: painRelieversMostDays,
   );
   if (level == 0) return null;
-  bool has(RedFlag flag) => redFlags.contains(flag) && (lithium || !_lithiumFlags.contains(flag));
+  bool has(RedFlag flag) => _counts(flag, redFlags, lithium: lithium, maoi: maoi, pregnant: pregnantOrPostpartum);
   final trigger = _trigger(level, has, answer, pregnantOrPostpartum, maoi, age, daysSinceLastStep);
   final lithiumRule = trigger.startsWith('lithium');
   return SafetyFinding(
@@ -404,7 +452,7 @@ SafetyFinding? headacheFinding({
     messageKey: switch (level) {
       3 => SafetyMessages.call112,
       2 =>
-        trigger == 'lithium-shaking'
+        trigger == 'lithium-shaking-worse'
             ? CutDownSafetyMessages.lithiumShakingSeeSoon
             : CutDownSafetyMessages.headacheSeeSoon,
       _ => CutDownSafetyMessages.headacheAskGp,
@@ -428,19 +476,21 @@ String _trigger(
   if (level == 3) {
     if (has(RedFlag.lithiumConfusion)) return 'lithium-confusion';
     if (has(RedFlag.lithiumUnsteady)) return 'lithium-unsteady';
+    if (has(RedFlag.lithiumShaking)) {
+      return has(RedFlag.lithiumVomitingOrDiarrhoea) ? 'lithium-shaking-after-vomiting' : 'lithium-coarse-shaking';
+    }
     for (final flag in levelThreeFlags) {
       if (has(flag)) return _kebab(flag.name);
     }
-    return 'lithium-shaking-after-vomiting';
+    return 'maoi-severe';
   }
   if (level == 2) {
     for (final flag in levelTwoFlags) {
-      if (flag != RedFlag.lithiumShaking && has(flag)) return _kebab(flag.name);
+      if (flag != RedFlag.lithiumShakingMild && has(flag)) return _kebab(flag.name);
     }
     if (has(RedFlag.newKind) && (age == null || age >= newHeadacheAge)) return 'new-at-50';
     if (pregnant && answer.any) return 'pregnancy-or-after-birth';
-    if (maoi && (answer == HeadacheAnswer.hard || answer == HeadacheAnswer.veryBad)) return 'maoi-severe';
-    return 'lithium-shaking';
+    return 'lithium-shaking-worse';
   }
   return answer.any && days > headacheDaysAfterStep ? 'after-7-days' : 'pain-relievers-most-days';
 }

@@ -55,13 +55,14 @@ const headacheRedFlagStop = RedFlagStop(
   steps: ["Don't drive yourself.", 'Unlock the door so help can get in.', 'Keep the phone with you, on speaker.'],
 );
 
-/// Lithium with confusion or unsteady walking during a caffeine change
-/// (0003 part 2.1, phase 8 row; habits.md "Who gets what", lithium row
-/// [14, 15], C).
+/// Lithium with confusion, unsteady walking or large, jerky shaking during a
+/// caffeine change (0003 part 2.1, phase 8 rows, the shaking raised to 112
+/// on 2026-12-17 as phase 4's L3.lithium; habits.md "Who gets what",
+/// lithium row [14, 15], C).
 const lithiumCaffeineStop = RedFlagStop(
   id: 'lithium-caffeine',
-  message: 'Lithium with confusion or unsteady walking',
-  headline: 'Confusion or unsteady walking on lithium needs a doctor now.',
+  message: 'Lithium with confusion, unsteady walking or bad shaking',
+  headline: 'Confusion, unsteady walking or large, jerky shaking on lithium needs a doctor now.',
   steps: ["Don't drive yourself.", 'Unlock the door so help can get in.', 'Keep the phone with you, on speaker.'],
 );
 

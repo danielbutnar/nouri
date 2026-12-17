@@ -522,6 +522,7 @@ class _Run {
     if (context.pregnant) yes.add(RedFlagNeed.pregnant);
     final age = context.age;
     if (age != null) (age >= 65 ? yes : no).add(RedFlagNeed.age65);
+    if (age != null) (age >= 50 ? yes : no).add(RedFlagNeed.age50);
     final profileText = [
       ...context.meds,
       ...context.conditions.map((c) => c.replaceAllMapped(RegExp('([a-z])([A-Z])'), (m) => '${m[1]} ${m[2]}')),
@@ -583,6 +584,16 @@ class _Run {
         no.add(RedFlagNeed.age65);
       }
     }
+    if (textAge != null) {
+      if (textAge >= 50) {
+        yes.add(RedFlagNeed.age50);
+        textYes.add(RedFlagNeed.age50);
+      } else if (!yes.contains(RedFlagNeed.age50)) {
+        no.add(RedFlagNeed.age50);
+      }
+    }
+    // 65 or older is also 50 or older (the older-person words set both).
+    if (yes.contains(RedFlagNeed.age65)) yes.add(RedFlagNeed.age50);
     if (yes.contains(RedFlagNeed.antipsychotic) || yes.contains(RedFlagNeed.lithium)) yes.add(RedFlagNeed.psychMed);
     no.removeAll(yes);
   }

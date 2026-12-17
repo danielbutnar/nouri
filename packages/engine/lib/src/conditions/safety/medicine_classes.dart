@@ -91,7 +91,19 @@ const wave1MedicineClasses = {
   MedicineClass.psychiatric,
 };
 
-const _lithium = ['lithium', 'litiu', 'priadel', 'camcolit', 'liskonum', 'lithiofor', 'quilonum', 'eskalith'];
+// Lithionit and lithum added 2026-12-17 (phase 8), as in phase 4's red-flag table (safety/red_flag_rules.dart).
+const _lithium = [
+  'lithium',
+  'litiu',
+  'priadel',
+  'camcolit',
+  'liskonum',
+  'lithiofor',
+  'quilonum',
+  'eskalith',
+  'lithionit',
+  'lithum',
+];
 
 /// Clozapine and olanzapine, marked: quitting smoking raises their levels
 /// (conditions README §3.8; area 11 K4).
@@ -211,6 +223,8 @@ const _phrases = <MedicineClass, List<String>>{
     'liskonum',
     'quilonum',
     'eskalith',
+    'lithionit',
+    'lithum',
   ],
   MedicineClass.clozapine: ['clozapine', 'clozapina', 'clozapin', 'leponex', 'clozaril', 'zaponex', 'denzapine'],
   MedicineClass.olanzapine: ['olanzapine', 'olanzapina', 'olanzapin', 'zyprexa', 'zalasta', 'olazax', 'egolanza'],
@@ -326,6 +340,7 @@ const _maoiForDepression = [
   'tranilcipromina',
   'parnate',
   'isocarboxazid',
+  'izocarboxazid',
   'marplan',
   'emsam',
   'maoi',
@@ -334,8 +349,27 @@ const _maoiForDepression = [
   'inhibitor mao',
 ];
 
-/// MAO-B inhibitors (Parkinson's): MAO-inhibitor rules, not antidepressants.
-const _maoB = ['selegiline', 'selegilina', 'jumex', 'rasagiline', 'rasagilina', 'azilect'];
+/// MAO-B inhibitors (Parkinson's), and the antibiotic linezolid, an MAO
+/// inhibitor too: MAO-inhibitor rules, not antidepressants. Eldepryl,
+/// safinamide and linezolid added 2026-12-17 (phase 8), as in phase 4's
+/// red-flag table (safety/red_flag_rules.dart), which counts linezolid as an
+/// MAO inhibitor.
+const _maoB = [
+  'selegiline',
+  'selegilina',
+  'jumex',
+  'eldepryl',
+  'rasagiline',
+  'rasagilina',
+  'azilect',
+  'safinamide',
+  'safinamida',
+  'xadago',
+  'linezolid',
+  'linezolide',
+  'zyvox',
+  'zyvoxid',
+];
 
 /// Insulin names and brands, as whole words (also used by the cutting-down
 /// insulin-omission words, cut_down/wording.dart).

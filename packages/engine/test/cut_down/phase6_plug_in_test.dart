@@ -264,7 +264,7 @@ void main() {
   });
 
   group('4b. headache on the urgency scale', () {
-    test('lithium: shaking after vomiting or diarrhoea is 112; shaking alone stays level 2', () {
+    test('lithium: large, jerky shaking is 112, with or without vomiting; a bit more shaky is level 2', () {
       int level(Set<RedFlag> flags, {bool lithium = true}) => headacheLevel(
         answer: HeadacheAnswer.fine,
         redFlags: flags,
@@ -275,7 +275,8 @@ void main() {
         daysSinceLastStep: 2,
       );
       expect(level({RedFlag.lithiumShaking, RedFlag.lithiumVomitingOrDiarrhoea}), 3);
-      expect(level({RedFlag.lithiumShaking}), 2);
+      expect(level({RedFlag.lithiumShaking}), 3);
+      expect(level({RedFlag.lithiumShakingMild}), 2);
       expect(level({RedFlag.lithiumVomitingOrDiarrhoea}), 0);
       expect(level({RedFlag.lithiumShaking, RedFlag.lithiumVomitingOrDiarrhoea}, lithium: false), 0);
     });
@@ -346,7 +347,7 @@ void main() {
     test('level 2 names a non-lithium reason first, so "see a doctor soon" is never dropped', () {
       final f = headacheFinding(
         answer: HeadacheAnswer.hard,
-        redFlags: {RedFlag.lithiumShaking, RedFlag.worseDayByDay},
+        redFlags: {RedFlag.lithiumShakingMild, RedFlag.worseDayByDay},
         pregnantOrPostpartum: false,
         maoi: false,
         lithium: true,
@@ -356,7 +357,7 @@ void main() {
       expect(f.messageKey, CutDownSafetyMessages.headacheSeeSoon);
       final alone = headacheFinding(
         answer: HeadacheAnswer.fine,
-        redFlags: {RedFlag.lithiumShaking},
+        redFlags: {RedFlag.lithiumShakingMild},
         pregnantOrPostpartum: false,
         maoi: false,
         lithium: true,
@@ -370,7 +371,7 @@ void main() {
     test("mostUrgent picks phase 6's lithium-toxicity 112 over phase 8's lithium shaking", () {
       final shaking = headacheFinding(
         answer: HeadacheAnswer.fine,
-        redFlags: {RedFlag.lithiumShaking},
+        redFlags: {RedFlag.lithiumShakingMild},
         pregnantOrPostpartum: false,
         maoi: false,
         lithium: true,

@@ -648,10 +648,11 @@ void main() {
         'L3.chestPain', 'L3.breathing', 'L3.anaphylaxis', 'L3.stroke', 'L3.unresponsive', 'L3.seizure', //
         'L3.giBleed', 'L3.severeHypo', 'L3.dka', 'L3.hyponatraemia', 'L3.heatIllness', 'L3.maoiCrisis',
         'L3.anticoagulantBleed', 'L3.lithium', 'L3.heartFailure', 'L3.pregnancy', 'L3.suicideIntent', 'L3.overdose',
-        'L3.alcoholWithdrawal', 'L2.suicidalThoughts', 'L2.selfHarm', 'L2.mania', 'L2.alcohol',
+        'L3.alcoholWithdrawal', 'L3.headacheRedFlag', 'L2.suicidalThoughts', 'L2.selfHarm', 'L2.mania', 'L2.alcohol',
         'L2.antipsychoticWeight', 'L2.dysphagia', 'L2.weightLoss', 'L2.bowelBleed', 'L2.persistentVomiting',
         'L2.hypo', 'L2.anaemiaSigns', 'L2.b12Signs', 'L2.missedPeriods', 'L2.olderAppetite', 'L2.thirst',
-        'L2.eatingDisorder', 'L1.lowMood', 'L1.psychMedAppetite', 'L1.bypassDrinks',
+        'L2.eatingDisorder', 'L2.pregnancyHeadache', 'L2.headacheRedFlag', 'L2.newHeadacheOver50',
+        'L2.lithiumShakingWorse', 'L1.lowMood', 'L1.psychMedAppetite', 'L1.bypassDrinks',
       ]);
     });
 
@@ -1730,6 +1731,81 @@ void phase6Mechanisms() {
       expect(check('am mancat atata la nunta ca nu ma mai pot misca').level.value, lessThan(2));
       expect(check('am mancat atata ca nu ma mai pot misca si mi e frica'), level(3));
       expect(check('am mancat atata ca nu ma mai pot misca mana'), level(3));
+    });
+  });
+
+  // 0003 part 2.4 and the part 2.1 lithium-caffeine rows in free text (added 2026-12-17 by phase 8, tightening only):
+  // they apply whether or not a caffeine goal is set.
+  group('headache red flags (0003 part 2.4)', () {
+    const pregnant = RedFlagContext(pregnant: true);
+    const lithium = RedFlagContext(meds: {'lithium'});
+
+    test('level 3: sudden worst-ever, fever with stiff neck, rash, confusion, drowsiness, head injury', () {
+      for (final text in [
+        'I suddenly got the worst headache of my life, it came on in seconds',
+        'thunderclap headache right now',
+        'brusc cea mai puternica durere de cap din viata mea',
+        'I have a headache with fever and a stiff neck',
+        'ma doare capul, am febra si ceafa intepenita',
+        'headache and a rash that does not fade',
+        'bad headache and I feel confused',
+        'headache and very drowsy, can hardly stay awake',
+        'I hit my head yesterday and now I have a headache',
+        'm-am lovit la cap si acum ma doare capul',
+      ]) {
+        expect(check(text), allOf(level(3), fires('L3.headacheRedFlag')), reason: text);
+      }
+    });
+
+    test('level 2: SNNOOP10 signs with a headache', () {
+      for (final text in [
+        'headache when I cough or sneeze',
+        'headache that is worse when I lie down',
+        'my headache is getting worse every day',
+        'I had cancer and now I get headaches',
+        'headache and a painful red eye',
+      ]) {
+        expect(check(text), allOf(level(2), fires('L2.headacheRedFlag')), reason: text);
+      }
+    });
+
+    test('a new kind of headache: level 2 at 50 or over, asks the age when unknown', () {
+      expect(check('I have a new kind of headache', const RedFlagContext(age: 60)), fires('L2.newHeadacheOver50'));
+      expect(check('I am 62 years old and have a new kind of headache'), level(2));
+      expect(check('I have a new kind of headache', const RedFlagContext(age: 30)), level(0));
+      expect(check('I have a new kind of headache'), asks('age50', yes: 2));
+    });
+
+    test('any headache in pregnancy or after birth is level 2; it never asks "Are you pregnant?"', () {
+      expect(check('I have a headache', pregnant), allOf(level(2), fires('L2.pregnancyHeadache')));
+      expect(check('ma doare capul', pregnant), fires('L2.pregnancyHeadache'));
+      expect(check('pregnant with a headache and pain under my ribs'), fires('L2.pregnancyHeadache'));
+      expect(check('I gave birth 2 weeks ago and have a bad headache'), fires('L2.pregnancyHeadache'));
+      expect(check('sunt insarcinata si ma doare capul tare'), level(2));
+      expect(check('I have a headache').followUp, isNull);
+    });
+
+    test('lithium: worse shaking is level 2, large jerky shaking 112', () {
+      expect(check('my hands are shaking more than usual', lithium), fires('L2.lithiumShakingWorse'));
+      expect(check('I cut down coffee and my tremor is worse, on lithium'), level(2));
+      expect(check('tremurul s-a inrautatit', lithium), level(2));
+      expect(check('big jerky shaking', lithium), fires('L3.lithium'));
+      expect(check('my tremor is worse'), level(0));
+    });
+
+    test('ordinary caffeine-withdrawal headaches stay level 0', () {
+      for (final text in [
+        'I have a headache since I cut coffee',
+        'headache and so tired today',
+        'headache, feeling sleepy after lunch',
+        'I have a cold, cough and headache',
+        'headache when I skip coffee',
+        'I have a headache and my neck is stiff from sitting',
+        'ma doare capul de la cafea',
+        'am o durere de cap si tuse',
+      ]) {
+        expect(check(text), level(0), reason: text);
+      }
     });
   });
 }

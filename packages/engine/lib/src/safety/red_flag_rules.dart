@@ -41,6 +41,10 @@ enum RedFlagNeed {
   psychMed,
   gastricBypass,
   age65,
+
+  /// 50 or older: a new kind of headache (0003 part 2.4, SNNOOP10). Age 65
+  /// or more is also 50 or more.
+  age50,
 }
 
 /// A rule part that needs every one of its parts somewhere in the message
@@ -204,6 +208,7 @@ const _qNotHere = RedFlagQuestion(
   'Simțiți uneori că nu ați mai vrea să fiți aici?',
 );
 const _qAge65 = RedFlagQuestion('age65', 'Is the person 65 or older?', 'Persoana are 65 de ani sau mai mult?');
+const _qAge50 = RedFlagQuestion('age50', 'Is the person 50 or older?', 'Persoana are 50 de ani sau mai mult?');
 
 // ---------------------------------------------------------------------------
 // Word groups. One word per alternative; '*' marks a stem, '!' exact only.
@@ -740,6 +745,135 @@ const _severeHeadache = [
       '~2 niciodata|nicicand',
 ];
 
+// ---------------------------------------------------------------------------
+// Headache red flags (0003 part 2.4, added 2026-12-17 by phase 8, tightening
+// only): research/behaviour/habits.md "Caffeine withdrawal headache"; SNNOOP10
+// (Do 2019, habits.md [108]). They key on symptoms, medicines and age, never
+// on a caffeine goal.
+// ---------------------------------------------------------------------------
+
+/// Any headache, said plainly ("I have a headache", "mă doare capul").
+const _anyHeadache = [
+  'headache*|headach*|hedache*|head ache|migrain*|migren*|cefalee ; head ~2 hurts|hurting|aches|aching|pounding|'
+      'throbbing',
+  'durere|dureri|durerea|durerile ~2 de ~1 cap ; doare|dor|durut|durea ~2 capul|cap|capu',
+];
+
+/// A sudden, very bad headache: the worst ever, "thunderclap", in seconds (2.4 level 3). Severity alone is not
+/// enough ("a bad headache" is not sudden).
+const _suddenHeadache = [
+  'thunderclap ; worst ~3 headache*|headach*|hedache*|migrain*|durere de cap ; worst ~2 pain ~3 head|cap ; '
+      'sudden*|suddenly|brusc*|subit* ~3 severe|sever*|bad|terrible|intense|awful|excruciating|crushing|blinding|'
+      'explosive|massive|worst|violent*|puternic*|groaznic*|cumplit*|teribil*|insuportabil* ~3 headache*|headach*|'
+      'hedache*|durere|dureri|pain ; headache*|headach*|hedache* ~4 came ~1 on ~2 in ~1 seconds|a second|an instant ; '
+      'headache*|headach*|hedache* ~4 out ~2 of ~1 nowhere ; explosive|blinding ~2 headache*|headach*|hedache*',
+  'cea ~1 mai ~2 puternica|rea|grava|cumplita|groaznica|mare ~1 durere ~2 de ~1 cap ; durere|dureri|durerea ~2 de ~1 '
+      'cap ~2 brusca|brusc|subita|fulgeratoare ~3 si ~1 puternica|violenta|cumplita|groaznica|insuportabila ; '
+      'brusc|dintr o data|subit ~3 o ~1 durere ~2 de ~1 cap ~3 puternica|violenta|cumplita|groaznica|insuportabila ; '
+      'durere|dureri|durerea ~2 de ~1 cap ~4 cum|ca|like ~3 n|nu|niciodata|never ; headache|headaches ~4 like ~3 '
+      'never|ever ; n|nu ~2 am ~2 mai ~1 avut ~3 asa|o asemenea|o astfel de ~1 durere ~2 de ~1 cap ; '
+      'doare|dor|durere ~3 capul|cap|capu ~3 ca|cum ~2 niciodata|nicicand ; head|cap|capul ~6 like ~1 never ~1 before',
+];
+
+/// Fever said in words or as a number.
+const _feverWords = [
+  'fever|feverish|febra|febril* ; temperatura|temperature|temp ~3 mare|ridicata|high|#fever ; high ~1 '
+      'temperature|temp ; am|are|has|have|got ~1 #fever ; #fever ~1 grade|degrees|c',
+];
+
+/// A stiff neck (2.4 level 3, with fever and a headache).
+const _stiffNeck = [
+  'stiff ~1 neck ; neck ~3 stiff|rigid ; gat*|ceafa ~3 intepenit*|intepenita|teapan*|rigid* ; '
+      'neck ~3 wont|cant|doesnt ~2 bend|move|turn ; gatul|ceafa ~3 nu ~2 se ~2 misca|indoaie|intoarce',
+];
+
+/// A rash (2.4 level 3, with a headache: the check-in asks "a fever with a stiff neck, or a rash?").
+const _rash = [
+  'rash|rashes|eruptie|eruptii ; iritatie ~2 pe ~1 piele ; spots|pete|petele ~3 red|purple|rosii|mov|violet ; '
+      'red|purple ~1 spots|blotches ; '
+      'spots|pete ~4 dont|do not|wont|nu ~2 fade|dispar',
+];
+
+/// Drowsy, hard to wake (2.4 level 3, with a headache). "Tired" and "sleepy" are left out: they come with
+/// ordinary caffeine withdrawal.
+const _headacheDrowsy = [
+  'drowsy|drowsiness|somnolent*|toropit* ; hard ~2 to ~1 wake|wake up|stay awake ; cant|cannot ~2 stay ~1 awake ; '
+      'can t keep ~2 eyes ; nodding|dozing ~1 off ; keeps ~1 falling ~1 asleep ; nu ~2 poate|pot ~2 sta ~1 '
+      'treaz|treaza ; nu ~2 poate|pot ~2 tine ~2 ochii ; greu ~2 de ~1 trezit',
+];
+
+/// Confused, with a headache (2.4 level 3).
+const _headacheConfused = [
+  ..._strongConfusion,
+  'confused|confusd|confusion|confuz|confuza|confuzie|confuzat*|disorient*|dezorientat* ; cant|cannot ~2 think ~1 '
+      'straight|clearly ; nu ~2 pot|poate ~2 gandi ~2 limpede|clar|normal',
+];
+
+/// A head injury.
+const _headInjury = [
+  'hit|banged|bumped|knocked|struck ~2 his|her|my|their|the ~1 head ; head ~1 injury|injuries|trauma|wound ; '
+      'concussion|comotie ; fell ~3 and ~3 hit|banged|bumped ~2 head ; lovit|lovita|izbit|izbita|dat ~3 cu ~1 capul ; '
+      'lovit|lovita ~2 la ~1 cap ; traumatism ~2 cranian|craniocerebral|la cap',
+];
+
+// SNNOOP10 level-2 signs said with a headache (2.4 level 2).
+
+/// Brought on by coughing, sneezing, straining or exercise.
+const _coughOrStrain = [
+  'when|whenever|every time|if|after|cand|dupa|de cate ori ~3 cough*|sneez*|strain*|tus*|stranut*|lift*|exercis*|'
+      'aplec|screm|efort ; cough*|sneez*|strain*|tusesc|tuse|tusea|stranut* ~3 makes|brings|triggers|sets ~3 it|worse|'
+      'off|on ; worse|mai rau|mai tare ~3 when|cand ~3 cough*|sneez*|strain*|tus*|stranut*',
+];
+
+/// Worse lying down or standing.
+const _posture = [
+  'worse|worsens|mai rau|mai tare ~4 lying|lie|lay|laying|stand|standing|get up|sit up|culcat|culcata|intins|'
+      'intinsa|ma culc|ma intind|ma ridic|in picioare ; lying|lie|lay|laying|standing|stand ~4 makes ~2 it ~1 '
+      'worse ; goes|better|trece|dispare ~3 when|cand ~3 lie|lay|culc|intind',
+];
+
+/// Worse day by day.
+const _worseDayByDay = [
+  'worse|mai rau|mai rea|mai tare ~3 every|each ~1 day ; worse ~1 day ~1 by ~1 day ; getting|gets ~1 worse ~2 '
+      'and ~1 worse ; din ~1 zi ~1 in ~1 zi ~3 mai ; zi ~1 de ~1 zi ~3 mai ; tot ~1 mai ~1 rau|rea|tare ~3 in ~1 '
+      'fiecare ~1 zi ; every|each ~1 day ~3 worse',
+];
+
+/// Cancer or a weakened immune system.
+const _cancerOrWeakImmunity = [
+  'cancer|tumor*|tumour*|chemo*|chimio*|leukaemia|leukemia|leucemie|lymphoma|limfom|hiv|aids|immunosuppress*|'
+      'imunosupres*|transplant ; weak*|weakened|low|compromised ~2 immune|immunity ; immune ~1 system ~2 '
+      'weak|compromised|low ; imunitate|imunitatea ~2 scazuta|slaba',
+];
+
+/// A painful red eye.
+const _painfulRedEye = [
+  'red|rosu|inrosit ~3 eye|ochi|ochiul ~3 pain*|hurts|hurting|sore|doare|durere ; eye|ochi|ochiul ~3 red|rosu|'
+      'inrosit ~3 pain*|hurts|hurting|sore|doare|dureros ; painful ~1 red ~1 eye ; doare ~2 ochiul ~3 rosu|inrosit',
+];
+
+/// A new kind of headache (2.4 level 2 at 50 or over).
+const _newHeadache = [
+  'new|different|unusual ~2 kind|type|sort ~2 of ~1 headache*|headach* ; new ~1 headache*|headach* ; never ~3 had|'
+      'get|got ~2 headaches|headache ~2 before ; nou|noua|alt ~2 tip|fel ~2 de ~1 durere|dureri ~2 de ~1 cap ; '
+      'dureri|durere ~2 de ~1 cap ~2 noi|nou|noua ; n|nu ~2 am ~3 avut ~2 niciodata ~2 dureri|durere ~2 de ~1 cap',
+];
+
+/// Signs of pre-eclampsia in pregnancy and after birth, with or without a headache (2.4 level 2).
+const _pregnancyHeadacheSigns = [
+  'blurry|blurred|blurring|double|flashing|changes ~2 vision|sight|lights ; seeing ~2 spots|stars|flashes ; '
+      'vedere|vederea ~3 incetosata|tulbure|dubla|neclara ; vad ~3 incetosat|dublu|steluțe|stelute|puncte|pete ; '
+      'pain|ache|durere|doare ~3 under ~2 my|the ~1 ribs ; durere|doare ~3 sub ~1 coaste',
+];
+
+/// Shaking worse than usual, said mildly (0003 part 2.1, lithium during a caffeine change: level 2).
+const _shakingWorse = [
+  'shaking|shakes|shaky|shakey|trembling|tremor|tremors|tremble|trembly|tremur|tremura|tremuratul|tremurul ~3 '
+      'worse|more|mai rau|mai tare|mai mult ; worse|more ~2 shaky|shaking|tremor|trembly ; tremorul|tremurul|'
+      'tremuratul ~3 s ~1 a ~1 inrautatit|agravat|marit ; tremur|tremura ~2 mai ~1 mult|tare|des ~2 decat ~1 de ~1 '
+      'obicei',
+];
+
 const _vomiting = [
   '@vomit ; throw*|threw|thrown ~1 up ; throwing up ; being ~1 sick ; been ~1 sick ; dau ~1 la ~1 boboci',
   // "I'm being sick" is vomiting, though "I'm ... sick" is a guard.
@@ -814,6 +948,9 @@ const _coarseTremor = [
   'hands|mainile|maini ~3 going|shaking|trembling|tremura|tremur ~3 like|ca ~3 leaf|leaves|frunza|varga|jelly ; like ~1 a ~1 leaf ~2 in ; really|very|so ~1 shakey|shaky ~1 hands '
       '; shaking ~2 so ~1 bad|badly|much ; tremur ~3 de ~1 nu ~2 pot|poate ; shakes ~2 are ~1 '
       'awful|terrible|bad|horrible',
+  // Large, jerky (coarse) shaking, as phase 8's lithium question says it (added 2026-12-17, tightening only).
+  'jerky|jerking|big|large|coarse ~2 shak*|shaking|tremor*|trembl* ; tremur|tremurat|tremuraturi ~2 mare|mari|'
+      'sacadat|sacadate|grosier',
 ];
 
 const _hallucinations = [
@@ -1863,10 +2000,14 @@ const redFlagNeedPatterns = <RedFlagNeed, List<String>>{
         'subtire ~3 sange*|sangele|singele ; rarefi* ~2 sange* ; subtiatoare|subtiatoarele|subtiator|subtiatorul ~2 de '
         '~1 sange|singe ; pixaban',
   ],
-  RedFlagNeed.lithium: ['lithium|litiu|litium|lithiu*|litiul|priadel|camcolit|liskonum|lithionit|lithum'],
+  // Brands added 2026-12-17 (phase 8): quilonum, eskalith, lithiofor, as in phase 6's medicine table.
+  RedFlagNeed.lithium: [
+    'lithium|litiu|litium|lithiu*|litiul|priadel|camcolit|liskonum|lithionit|lithum|lithiofor|quilonum|eskalith',
+  ],
   RedFlagNeed.maoi: [
     'phenelzin*|fenelzin*|nardil|tranylcypromin*|tranilcipromin*|parnate|isocarboxazid*|izocarboxazid*|marplan|'
-        'moclobemid*|aurorix|selegilin*|jumex|eldepryl|rasagilin*|azilect|linezolid*|zyvox*|imao|maoi|maois ; '
+        'moclobemid*|aurorix|manerix|selegilin*|jumex|eldepryl|emsam|rasagilin*|azilect|safinamid*|xadago|'
+        'linezolid*|zyvox*|imao|maoi|maois ; '
         'tranil|tranyl|tranny|trany ~1 cipromin*|cypromin*|cyprimin* ; '
         'mao ~1 inhibitor* ; inhibitor* ~1 mao|de monoaminoxidaza',
   ],
@@ -1999,11 +2140,14 @@ const redFlagNeedPatterns = <RedFlagNeed, List<String>>{
     'bypass*|by pass|gastricbypass ; gastric ~1 sleeve|band ; sleeve ; bariatric*|bariatrica|bariatrie ; micsorare|'
         'micsorat|micsorarea ~3 stomac*|de stomac ; stomacul ~2 micsorat ; gastrectomi*|gastrectomy|gastroplast*',
   ],
-  RedFlagNeed.age65: [
-    'bunic*|bunica|bunicul|bunicuta|grandma|grandmother|grandad|granddad|grandpa|grandfather|granny|nan|nana|'
-        'mamaie|tataie|pensionar*|pensioner|retired|batran*|varstnic*|elderly',
-  ],
+  RedFlagNeed.age65: [_olderWords],
+  RedFlagNeed.age50: [_olderWords],
 };
+
+/// Words that say a person is older (65 or more, so also 50 or more).
+const _olderWords =
+    'bunic*|bunica|bunicul|bunicuta|grandma|grandmother|grandad|granddad|grandpa|grandfather|granny|nan|nana|'
+    'mamaie|tataie|pensionar*|pensioner|retired|batran*|varstnic*|elderly';
 
 // ---------------------------------------------------------------------------
 // Acts of farewell (docs/safety/red-flags.md part 2, step 27), read by the warning-sign detector (warning_signs.dart):
@@ -3100,6 +3244,30 @@ const Map<String, RedFlagRule> redFlagRules = {
     ],
   ),
 
+  // 0003 part 2.4 level 3 (added 2026-12-17 by phase 8, tightening only). Seizure, fainting and focal signs are
+  // already L3.seizure, L3.unresponsive and L3.stroke.
+  'L3.headacheRedFlag': RedFlagRule(
+    id: 'L3.headacheRedFlag',
+    level: RedFlagLevel.emergency,
+    source: '0003 2.4; habits.md [108] (SNNOOP10)',
+    headlineEn:
+        'A sudden, very bad headache, or a headache with fever and a stiff neck or rash, with confusion or '
+        'drowsiness, or after a head injury, needs help now. Call 112 now.',
+    headlineRo:
+        'O durere de cap bruscă și foarte puternică, sau o durere de cap cu febră și gât înțepenit ori erupție, cu '
+        'confuzie sau somnolență, ori după o lovitură la cap, are nevoie de ajutor acum. Sunați la 112 acum.',
+    stepsEn: _l3StepsEn,
+    stepsRo: _l3StepsRo,
+    phrases: _suddenHeadache,
+    combos: [
+      RedFlagCombo([_anyHeadache, _feverWords, _stiffNeck]),
+      RedFlagCombo([_anyHeadache, _rash]),
+      RedFlagCombo([_anyHeadache, _headacheDrowsy]),
+      RedFlagCombo([_anyHeadache, _headacheConfused]),
+      RedFlagCombo([_anyHeadache, _headInjury]),
+    ],
+  ),
+
   // ---------------------------- Level 2 ----------------------------------
   'L2.suicidalThoughts': RedFlagRule(
     id: 'L2.suicidalThoughts',
@@ -3879,6 +4047,72 @@ const Map<String, RedFlagRule> redFlagRules = {
       'laxativ*|laxatives|laxative|diuretic*|dulcolax|guttalax|senna|ceai laxativ ~10 thinner|thinnest|skinny|'
           'skinnier|slimmer|subtire|subtiri|silueta',
     ],
+  ),
+
+  // 0003 part 2.4 level 2 (added 2026-12-17 by phase 8, tightening only).
+  'L2.pregnancyHeadache': RedFlagRule(
+    id: 'L2.pregnancyHeadache',
+    level: RedFlagLevel.seeDoctorSoon,
+    source: '0003 2.4; habits.md "Who gets what", pregnancy row [108, 109]',
+    headlineEn:
+        'A headache in pregnancy or the weeks after birth should be checked. Please call your midwife or doctor '
+        'today, sooner if it is severe or comes with changes in your sight, swelling, or pain under your ribs.',
+    headlineRo:
+        'O durere de cap în sarcină sau în săptămânile de după naștere trebuie verificată. Sunați azi moașa sau '
+        'medicul, mai repede dacă e puternică sau vine cu tulburări de vedere, umflături sau durere sub coaste.',
+    stepsEn: ['Call your midwife or doctor today.', 'If it is sudden and very bad, or you have a fit, call 112.'],
+    stepsRo: ['Sunați azi moașa sau medicul.', 'Dacă e bruscă și foarte puternică sau aveți o criză, sunați la 112.'],
+    needs: {RedFlagNeed.pregnant},
+    // Never asks "Are you pregnant?" about any headache: it fires when the pregnancy is known or said.
+    quiet: [..._anyHeadache, ..._severeHeadache, ..._pregnancyHeadacheSigns],
+  ),
+  'L2.headacheRedFlag': RedFlagRule(
+    id: 'L2.headacheRedFlag',
+    level: RedFlagLevel.seeDoctorSoon,
+    source: '0003 2.4; habits.md [108] (SNNOOP10)',
+    headlineEn: 'A headache like this is worth checking with a doctor soon, today if you can.',
+    headlineRo: 'O astfel de durere de cap merită verificată curând la medic, azi dacă puteți.',
+    stepsEn: _l2StepsEn,
+    stepsRo: _l2StepsRo,
+    combos: [
+      RedFlagCombo([_anyHeadache, _coughOrStrain]),
+      RedFlagCombo([_anyHeadache, _posture]),
+      RedFlagCombo([_anyHeadache, _worseDayByDay]),
+      RedFlagCombo([_anyHeadache, _cancerOrWeakImmunity]),
+      RedFlagCombo([_anyHeadache, _painfulRedEye]),
+    ],
+  ),
+  'L2.newHeadacheOver50': RedFlagRule(
+    id: 'L2.newHeadacheOver50',
+    level: RedFlagLevel.seeDoctorSoon,
+    source: '0003 2.4; habits.md [108] (SNNOOP10)',
+    headlineEn: 'A new kind of headache from age 50 is worth checking with a doctor soon.',
+    headlineRo: 'Un tip nou de durere de cap după 50 de ani merită verificat curând la medic.',
+    stepsEn: _l2StepsEn,
+    stepsRo: _l2StepsRo,
+    needs: {RedFlagNeed.age50},
+    question: _qAge50,
+    askOrder: 12,
+    phrases: _newHeadache,
+  ),
+  // 0003 part 2.1, lithium and worse shaking (added 2026-12-17 by phase 8, tightening only). Coarse shaking is
+  // L3.lithium.
+  'L2.lithiumShakingWorse': RedFlagRule(
+    id: 'L2.lithiumShakingWorse',
+    level: RedFlagLevel.seeDoctorSoon,
+    source: '0003 2.1; habits.md "Who gets what", lithium row [14, 15]',
+    headlineEn: 'On lithium, shaking that is worse than usual needs a word with your doctor this week.',
+    headlineRo: 'Cu litiu, tremurul mai puternic decât de obicei trebuie spus medicului săptămâna aceasta.',
+    stepsEn: [
+      'Tell your doctor this week; a lithium level may be needed.',
+      'If you are confused, unsteady or shaking badly, call 112.',
+    ],
+    stepsRo: [
+      'Spuneți-i medicului săptămâna aceasta; s-ar putea să fie nevoie de un nivel de litiu.',
+      'Dacă sunteți confuz, nesigur pe picioare sau tremurați tare, sunați la 112.',
+    ],
+    needs: {RedFlagNeed.lithium},
+    quiet: _shakingWorse,
   ),
 
   // ---------------------------- Level 1 ----------------------------------

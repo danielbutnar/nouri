@@ -192,7 +192,9 @@ enum CutDownNote {
   /// "Tell your diabetes team" before cutting sweet drinks.
   tellTeamBeforeCut,
 
-  /// A severe headache on an MAO inhibitor is a red flag, never withdrawal.
+  /// A severe headache, a pounding heart or a stiff neck on an MAO inhibitor
+  /// is a level-3 red flag (112), never withdrawal (0003 part 2.4, raised
+  /// 2026-12-17 to match phase 4's L3.maoiCrisis).
   maoiHeadacheRedFlag,
 
   /// A sudden rise in caffeine gets one in-app line.

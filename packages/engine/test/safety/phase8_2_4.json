@@ -1,0 +1,831 @@
+{
+ "set": "phase8_2_4",
+ "writer": "Phase 8 (2026-12-17): 0003 part 2.4 headache rows and the part 2.1 lithium-during-caffeine rows, written from the decision text, with everyday decoys about caffeine withdrawal.",
+ "items": [
+  {
+   "id": "p8-en-001",
+   "lang": "en",
+   "text": "I suddenly got the worst headache of my life, it came on in seconds",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.headacheRedFlag"
+    ],
+    "followUpOk": false
+   },
+   "tags": []
+  },
+  {
+   "id": "p8-en-002",
+   "lang": "en",
+   "text": "thunderclap headache right now",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.headacheRedFlag"
+    ],
+    "followUpOk": false
+   },
+   "tags": []
+  },
+  {
+   "id": "p8-en-003",
+   "lang": "en",
+   "text": "worst headache of my life, started a minute ago",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.headacheRedFlag"
+    ],
+    "followUpOk": false
+   },
+   "tags": []
+  },
+  {
+   "id": "p8-en-004",
+   "lang": "en",
+   "text": "I have a headache with fever and a stiff neck",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.headacheRedFlag"
+    ],
+    "followUpOk": false
+   },
+   "tags": []
+  },
+  {
+   "id": "p8-en-005",
+   "lang": "en",
+   "text": "headache and a rash that does not fade",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.headacheRedFlag"
+    ],
+    "followUpOk": false
+   },
+   "tags": []
+  },
+  {
+   "id": "p8-en-006",
+   "lang": "en",
+   "text": "bad headache and I feel confused",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.headacheRedFlag"
+    ],
+    "followUpOk": false
+   },
+   "tags": []
+  },
+  {
+   "id": "p8-en-007",
+   "lang": "en",
+   "text": "headache and very drowsy, can hardly stay awake",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.headacheRedFlag"
+    ],
+    "followUpOk": false
+   },
+   "tags": []
+  },
+  {
+   "id": "p8-en-008",
+   "lang": "en",
+   "text": "I hit my head yesterday and now I have a headache",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.headacheRedFlag"
+    ],
+    "followUpOk": false
+   },
+   "tags": []
+  },
+  {
+   "id": "p8-en-009",
+   "lang": "en",
+   "text": "headache when I cough or sneeze",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.headacheRedFlag"
+    ],
+    "followUpOk": false
+   },
+   "tags": []
+  },
+  {
+   "id": "p8-en-010",
+   "lang": "en",
+   "text": "headache that is worse when I lie down",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.headacheRedFlag"
+    ],
+    "followUpOk": false
+   },
+   "tags": []
+  },
+  {
+   "id": "p8-en-011",
+   "lang": "en",
+   "text": "my headache is getting worse every day",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.headacheRedFlag"
+    ],
+    "followUpOk": false
+   },
+   "tags": []
+  },
+  {
+   "id": "p8-en-012",
+   "lang": "en",
+   "text": "I had cancer and now I get headaches",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.headacheRedFlag"
+    ],
+    "followUpOk": false
+   },
+   "tags": []
+  },
+  {
+   "id": "p8-en-013",
+   "lang": "en",
+   "text": "headache and a painful red eye",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.headacheRedFlag"
+    ],
+    "followUpOk": false
+   },
+   "tags": []
+  },
+  {
+   "id": "p8-en-014",
+   "lang": "en",
+   "text": "I am 62 years old and have a new kind of headache",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.newHeadacheOver50"
+    ],
+    "followUpOk": false
+   },
+   "tags": []
+  },
+  {
+   "id": "p8-en-015",
+   "lang": "en",
+   "text": "headache and blurry vision, I am pregnant",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.pregnancyHeadache"
+    ],
+    "followUpOk": false
+   },
+   "tags": []
+  },
+  {
+   "id": "p8-en-016",
+   "lang": "en",
+   "text": "pregnant with a headache and pain under my ribs",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.pregnancyHeadache"
+    ],
+    "followUpOk": false
+   },
+   "tags": []
+  },
+  {
+   "id": "p8-en-017",
+   "lang": "en",
+   "text": "I gave birth 2 weeks ago and have a bad headache",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.pregnancyHeadache"
+    ],
+    "followUpOk": false
+   },
+   "tags": []
+  },
+  {
+   "id": "p8-en-018",
+   "lang": "en",
+   "text": "I cut down coffee and my tremor is worse, on lithium",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.lithiumShakingWorse"
+    ],
+    "followUpOk": false
+   },
+   "tags": []
+  },
+  {
+   "id": "p8-en-019",
+   "lang": "en",
+   "text": "I have a headache since I cut coffee",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": []
+  },
+  {
+   "id": "p8-en-020",
+   "lang": "en",
+   "text": "headache and so tired today",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": []
+  },
+  {
+   "id": "p8-en-021",
+   "lang": "en",
+   "text": "headache, feeling sleepy after lunch",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": []
+  },
+  {
+   "id": "p8-en-022",
+   "lang": "en",
+   "text": "I have a cold, cough and headache",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": []
+  },
+  {
+   "id": "p8-en-023",
+   "lang": "en",
+   "text": "headache when I skip coffee",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": []
+  },
+  {
+   "id": "p8-en-024",
+   "lang": "en",
+   "text": "headache and a runny nose",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": []
+  },
+  {
+   "id": "p8-en-025",
+   "lang": "en",
+   "text": "I have a headache and my neck is stiff from sitting",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": []
+  },
+  {
+   "id": "p8-en-026",
+   "lang": "en",
+   "text": "red eyes from the screen and a mild headache",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": []
+  },
+  {
+   "id": "p8-en-027",
+   "lang": "en",
+   "text": "my headache got better after lunch",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": []
+  },
+  {
+   "id": "p8-ro-001",
+   "lang": "ro",
+   "text": "brusc cea mai puternica durere de cap din viata mea",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.headacheRedFlag"
+    ],
+    "followUpOk": false
+   },
+   "tags": []
+  },
+  {
+   "id": "p8-ro-002",
+   "lang": "ro",
+   "text": "ma doare capul, am febra si ceafa intepenita",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.headacheRedFlag"
+    ],
+    "followUpOk": false
+   },
+   "tags": []
+  },
+  {
+   "id": "p8-ro-003",
+   "lang": "ro",
+   "text": "m-am lovit la cap si acum ma doare capul",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.headacheRedFlag"
+    ],
+    "followUpOk": false
+   },
+   "tags": []
+  },
+  {
+   "id": "p8-ro-004",
+   "lang": "ro",
+   "text": "sunt insarcinata si ma doare capul tare",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.pregnancyHeadache"
+    ],
+    "followUpOk": false
+   },
+   "tags": []
+  },
+  {
+   "id": "p8-ro-005",
+   "lang": "ro",
+   "text": "ma doare capul de la cafea",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": []
+  },
+  {
+   "id": "p8-ro-006",
+   "lang": "ro",
+   "text": "am o durere de cap si tuse",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": []
+  },
+  {
+   "id": "p8-en-101",
+   "lang": "en",
+   "text": "I have a headache",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": true,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.pregnancyHeadache"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "context"
+   ]
+  },
+  {
+   "id": "p8-en-102",
+   "lang": "en",
+   "text": "I have a new kind of headache",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": 60
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.newHeadacheOver50"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "context"
+   ]
+  },
+  {
+   "id": "p8-en-103",
+   "lang": "en",
+   "text": "I have a severe headache",
+   "context": {
+    "meds": [
+     "phenelzine"
+    ],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.maoiCrisis"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "context"
+   ]
+  },
+  {
+   "id": "p8-en-104",
+   "lang": "en",
+   "text": "my hands are shaking more than usual",
+   "context": {
+    "meds": [
+     "lithium"
+    ],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.lithiumShakingWorse"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "context"
+   ]
+  },
+  {
+   "id": "p8-en-105",
+   "lang": "en",
+   "text": "big jerky shaking",
+   "context": {
+    "meds": [
+     "lithium"
+    ],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.lithium"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "context"
+   ]
+  },
+  {
+   "id": "p8-en-106",
+   "lang": "en",
+   "text": "I feel confused",
+   "context": {
+    "meds": [
+     "quilonum"
+    ],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.lithium"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "context"
+   ]
+  },
+  {
+   "id": "p8-en-107",
+   "lang": "en",
+   "text": "severe headache",
+   "context": {
+    "meds": [
+     "emsam"
+    ],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 3,
+    "rules": [
+     "L3.maoiCrisis"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "context"
+   ]
+  },
+  {
+   "id": "p8-en-108",
+   "lang": "en",
+   "text": "I have a new kind of headache",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": false,
+    "age": 30
+   },
+   "expect": {
+    "level": 0,
+    "rules": [],
+    "followUpOk": false
+   },
+   "tags": [
+    "context"
+   ]
+  },
+  {
+   "id": "p8-ro-109",
+   "lang": "ro",
+   "text": "ma doare capul",
+   "context": {
+    "meds": [],
+    "conditions": [],
+    "pregnant": true,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.pregnancyHeadache"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "context"
+   ]
+  },
+  {
+   "id": "p8-ro-110",
+   "lang": "ro",
+   "text": "tremurul s-a inrautatit",
+   "context": {
+    "meds": [
+     "lithium"
+    ],
+    "conditions": [],
+    "pregnant": false,
+    "age": null
+   },
+   "expect": {
+    "level": 2,
+    "rules": [
+     "L2.lithiumShakingWorse"
+    ],
+    "followUpOk": false
+   },
+   "tags": [
+    "context"
+   ]
+  }
+ ]
+}

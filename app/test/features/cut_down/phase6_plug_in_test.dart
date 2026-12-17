@@ -404,20 +404,56 @@ void main() {
       expect(app.read(safetyProvider).events.last.rule, lithiumCaffeineStop.id);
     });
 
-    testWidgets('shaking alone: the lithium line only; with another level-2 reason, both lines', (tester) async {
-      await open(tester, Routes.today, store: lithium());
+    testWidgets('large, jerky shaking alone is 112 with the lithium stop, as phase 4 L3.lithium', (tester) async {
+      final app = await open(tester, Routes.today, store: lithium());
       await tap(tester, find.text(somethingWrongLabel, skipOffstage: false));
       await tap(tester, find.text(headacheAnswerLabel(HeadacheAnswer.fine)));
       await answer(tester, yes: {redFlagQuestion(RedFlag.lithiumShaking)});
+      expect(location(tester), Routes.emergency);
+      expect(app.read(safetyProvider).events.last.rule, lithiumCaffeineStop.id);
+    });
+
+    testWidgets('a bit more shaky alone: the lithium line only; with another level-2 reason, both lines', (
+      tester,
+    ) async {
+      await open(tester, Routes.today, store: lithium());
+      await tap(tester, find.text(somethingWrongLabel, skipOffstage: false));
+      await tap(tester, find.text(headacheAnswerLabel(HeadacheAnswer.fine)));
+      await answer(tester, yes: {redFlagQuestion(RedFlag.lithiumShakingMild)});
       expect(find.text(lithiumShakingText), findsOneWidget);
       expect(find.text(levelTwoLine), findsNothing);
       await tap(tester, find.text(doneLabel));
 
       await tap(tester, find.text(somethingWrongLabel, skipOffstage: false));
       await tap(tester, find.text(headacheAnswerLabel(HeadacheAnswer.hard)));
-      await answer(tester, yes: {redFlagQuestion(RedFlag.lithiumShaking), redFlagQuestion(RedFlag.worseDayByDay)});
+      await answer(tester, yes: {redFlagQuestion(RedFlag.lithiumShakingMild), redFlagQuestion(RedFlag.worseDayByDay)});
       expect(find.text(lithiumShakingText), findsOneWidget);
       expect(find.text(levelTwoLine), findsOneWidget);
+    });
+  });
+
+  group('the check-in on an MAO inhibitor (0003 part 2.4, phase 4 L3.maoiCrisis)', () {
+    MemoryUserDataRepository maoi() => store(
+      profile: withMedicines(['Moclobemide']),
+      record: CutDownRecord(goal: caffeine()),
+    );
+
+    testWidgets('a hard headache is 112, never "see a doctor soon"', (tester) async {
+      final app = await open(tester, Routes.today, store: maoi());
+      await tap(tester, find.text(somethingWrongLabel, skipOffstage: false));
+      await tap(tester, find.text(headacheAnswerLabel(HeadacheAnswer.hard)));
+      await answer(tester);
+      expect(location(tester), Routes.emergency);
+      expect(app.read(safetyProvider).events.last.rule, headacheRedFlagStop.id);
+    });
+
+    testWidgets('a bit of a headache asks about a pounding heart or stiff neck; a yes is 112', (tester) async {
+      await open(tester, Routes.today, store: maoi());
+      await tap(tester, find.text(somethingWrongLabel, skipOffstage: false));
+      await tap(tester, find.text(headacheAnswerLabel(HeadacheAnswer.aBit)));
+      expect(find.text(redFlagQuestion(RedFlag.maoiHeartOrNeck)), findsOneWidget);
+      await answer(tester, yes: {redFlagQuestion(RedFlag.maoiHeartOrNeck)});
+      expect(location(tester), Routes.emergency);
     });
   });
 }
